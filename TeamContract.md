@@ -20,44 +20,32 @@
 
 What are your goals for the project? What do you hope to accomplish? What skills will you develop or refine?
 
-- *e.g., Kai wants to pursue a career in UX and wants the project to be a portfolio piece*
-- *e.g., Rachel is taking a full course load – cannot do more than the bare minimum to pass*
-- *e.g., Lin has never done front end engineering but wants to do some script development for the project.*
-
 Our goals: 
 - Zara would like this to be a portfolio piece. However, she is juggling 3 group projects and does not have unlimited time to work on this. She is interested in doing full-stack development for this and additional research as needed.
-- Mateo wants ..
+- Mateo wants to use this project as an opportunity to explore UI/UX design, which is relatively new to him given his background in Computer and Electrical Engineering. His goal is to create something fun, creative, and well-designed while gaining hands-on experience with front-end development and user-centered design. He hopes to develop a better understanding of how to build intuitive and interactive interfaces while keeping the project scope manageable alongside his other commitments.
 - Victor wants ...
 - Chiara wants...
 - Alexandra wants ...
-  
-**TO-DO: fill out your goals**
 
 ## Grading Goals
 
 | Member | Desired Final Grade |
 |--------|---------------------|
 | Zara | A | 
-| Mateo | - |
-| Victor | - |
+| Mateo | A |
+| Victor | A |
 | Chiara | - |
 | Alexandra | - |
 
-** TO-DO: replace the "-" with your desired letter grade ** 
 ---
 
 # Designated Roles
 
 What roles are needed to complete this project? What are the responsibilities of those roles? Who will take on each role? Will the roles rotate or change over time? If so, how often?
 
-- *e.g., Lin will manage the team for the first two weeks, arranging meetings, setting agendas, etc.*
-- *e.g., Each assignment will have an appointed expert who will be thoroughly acquainted with the assignment task and supporting reading.*
-- *e.g., Joe will book the meeting room and bring food to team meetings.*
-- *e.g., Organizer, Note-Taker, Scheduler, etc. roles will change every two weeks.*
-
 - Zara will manage the team and set up all resources such as the doc, GitHub, and communication.
 - Each assignment will have a person responsible for checking quality and submission.
-- All members will contribute to code.
+- Mateo is flexible with his role and is happy to contribute wherever the team needs help. While he is particularly interested in exploring UI/UX design and frontend development, he is also open to taking on other responsibilities depending on the project's needs and workload.
 - All members are expected to attend meetings and contribute to all assignments.
   
 ---
@@ -70,9 +58,9 @@ The primary form of communication will be via email, cc'ing Professor Hofmann. S
 We also have a Google Doc with all the important information summarized, and potentially we will use GitHub Projects for time planning. 
 
 Norms and expectations: 
-- Team members are expected to reply in a timely manner during the work week and join agreed-upon meetings. 
+- Team members are expected to reply promptly (within 24 hours) during the work week and join agreed-upon meetings. 
 - Weekends should be avoided for communication unless it is an emergency.
-- Professor Hofmann should be cc'ed on communication until further notice. 
+- Professor Hofmann should be cc'd on communication until further notice. 
 
 ## Phone Numbers:
 
@@ -94,22 +82,14 @@ Norms and expectations:
 | Chiara Wedd | wedd.c@northeastern.edu |
 | Victor Kang-Wei Feng | feng.vic@northeastern.edu |
 
-
-- *e.g., Member1 activates do not disturb 9pm on weekdays and can be called in an emergency*
-- *e.g., An emergency includes…*
-- *e.g., Member2 prefers to avoid phone calls*
-- *e.g., Member3 cannot be contacted from sundown Friday to sundown Saturday*
-
-- Zara: I'm quite busy during the week, but I prioritize school and I can be flexible to accommodate other schedules if needed. I am more difficult to reach during the weekends, but I remain available, especially over text. I prefer to meet over the phone/videocall at least once a week, as I think it is fastest to agree on logistics that way.
+- Zara: I'm quite busy during the week, but I prioritize school, and I can be flexible to accommodate other schedules if needed. I am more difficult to reach during the weekends, but I remain available, especially over text. I prefer to meet over the phone/videocall at least once a week, as I think it is fastest to agree on logistics that way.
+- Mateo: Pretty flexible during the weekdays anytime before 5PM
 
 ## Meeting Logistics
 
-- *e.g., We will meet every Thursday at 10:00–12:00 at the tables on the first floor of ISEC.*
-- *e.g., If needed, we'll continue the Thursday meeting through lunch, stopping by 15:00.*
-
-We are still finding a good meeting time. 
-**TO-DO: please enter your possible meeting times. We also would benefit from meeting in class** 
-https://www.when2meet.com/?39382549-OA8Ot 
+Update if you are not planning to attend class that day. 
+Meetings happen at the end of classes when possible. 
+Alternate meeting times are Monday 3 pm, after class on Tuesdays, Wednesday 12, and Friday (variable) → One out-of-class meeting a week is expected. 
 
 ---
 
@@ -117,39 +97,26 @@ https://www.when2meet.com/?39382549-OA8Ot
 
 What commitments are we making as a team? What do we expect from each other? How can we put in place guidelines to achieve our goals?
 
-> *Strive to have at least 5 of these.*
-
 1. Answer messages promptly. 
 2. Join all agreed-upon meetings. 
 3. Agree upon sharing work fairly ahead of time and follow through with it. 
-4. Proactively communicate if something is going wrong or you are unable to join class/meeting. 
-5. 
-**TO-DO: Add more** 
+4. Proactively communicate if something is going wrong/are behind on your part or you are unable to join class/meeting. 
+5. Be respectful of other people’s ideas, opinions, and time. 
+6. Strive to have deliverables done 24-48 hours before the deadline. 
 
 ## AI Usage Agreement
 
-Agree as a team how you will use generative Ai (e.g., Claude) in this project. 
-
-- *e.g., We will not use Generative AI*
-- *e.g., We will use Generative AI as a learning tool, but will complete the work ourselves*
-- *e.g., Each team member can decide how to use AI for their work but they are responsible for the output.*
-- *e.g., We are all ok with using Generative AI to the fullest extent, even if it reduces our learning experience*
-
-Learning towards: 
-Each team member can decide how to use AI for their work but they are responsible for the output.
+Each team member can decide how to use AI for their work, but they are responsible for the output.
 
 ---
 
 # Decision-Making
-**TO-DO: leave your thoughts; we can discuss in our first meeting**
 
-In order to make important decisions about the project, we will…
+To make important decisions about the project, we will discuss in our meetings and vote if there is not a clear solution. People who are present get a vote; those who do not attend have no say in that decision. 
 
-- *e.g., voting method*
+If someone disagrees with an idea or decision, they can provide constructive criticism and feedback in a respectful way. This critique should be acknowledged by all the relevant parties. 
 
-If someone changes their mind about an important decision, we will…
-
-- *e.g.,*
+If someone changes their mind about an important decision, we will have a conversation with the entire group and weigh the pros and cons to remake the decision. 
 
 ---
 
@@ -157,10 +124,7 @@ If someone changes their mind about an important decision, we will…
 
 How will we address non-performance in relation to our expectations? How will we address disagreements?
 
-When a conflict arises (e.g., someone is not contributing, disagreement over when to use late days, scheduling issues, etc.), first we will…
+Non-performance will be addressed via email communication - it is the expectation that everyone contributes. After this team agreement, all those who did not attend the meetings surrounding it will be omitted from decision-making and work distribution unless they reach out themselves. Disagreements will be addressed in person and should be discussed respectfully. It is expected that members communicate proactively about conflicts before they snowball.
 
-- communicate proactively about conflicts before they snowball.
-I think these too: 
-- *e.g., bring up expectations – "You had mentioned you'd complete this feature by Thursday, however by Sunday it was still not done. What can we do next?"*
-- *e.g., have a private 1:1 discussion*
-- *e.g., ask to revisit the team contract*
+When a conflict arises (e.g., someone is not contributing, disagreement over when to use late days, scheduling issues, etc.), first we will discuss in person if around class times or schedule a meeting via email. Conflicts should be recorded in writing if they cannot be resolved in a timely manner (one meeting). Late days will be tracked and should be a group decision - majority wins. 
+
