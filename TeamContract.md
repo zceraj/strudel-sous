@@ -55,18 +55,24 @@ What roles are needed to complete this project? What are the responsibilities of
 - *e.g., Joe will book the meeting room and bring food to team meetings.*
 - *e.g., Organizer, Note-Taker, Scheduler, etc. roles will change every two weeks.*
 
+- Zara will manage the team and set up all resources such as the doc, GitHub, and communication.
+- Each assignment will have a person responsible for checking quality and submission.
+- All members will contribute to code.
+- All members are expected to attend meetings and contribute to all assignments.
+  
 ---
 
 # Communication Methods
 
 How will we get in touch with each other? What norms and boundaries should be established?
   
-We plan to use text for the majority of communication, as emails can get lost in our inboxes. 
+The primary form of communication will be via email, cc'ing Professor Hofmann. Secondary communication may happen over text, but it should be used as a duplication of email. 
 We also have a Google Doc with all the important information summarized, and potentially we will use GitHub Projects for time planning. 
 
-It is expected that team members reply in a timely manner during the work week and join agreed upon meetings. 
-
-**TO-DO: do we have any norms and boundaries that we want established**
+Norms and expectations: 
+- Team members are expected to reply in a timely manner during the work week and join agreed-upon meetings. 
+- Weekends should be avoided for communication unless it is an emergency.
+- Professor Hofmann should be cc'ed on communication until further notice. 
 
 ## Phone Numbers:
 
