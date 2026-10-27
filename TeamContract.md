@@ -24,8 +24,8 @@ Our goals:
 - Zara would like this to be a portfolio piece. However, she is juggling 3 group projects and does not have unlimited time to work on this. She is interested in doing full-stack development for this and additional research as needed.
 - Mateo wants to use this project as an opportunity to explore UI/UX design, which is relatively new to him given his background in Computer and Electrical Engineering. His goal is to create something fun, creative, and well-designed while gaining hands-on experience with front-end development and user-centered design. He hopes to develop a better understanding of how to build intuitive and interactive interfaces while keeping the project scope manageable alongside his other commitments.
 - Victor wants to use this project as an opportunity to strengthen UI/UX design skills and gain more experience creating intuitive and user-friendly interfaces.
-- Chiara wants...
 - Alexandra wants to use this project to develop collaborative development skills and learn more about the psychology behind interface design. She has experience with front-end and UI/UX design, so she would like to work on full-stack integration while balancing with other class commitments.
+- Chiara wants to use this project as an opportunity to strengthen her UI/UX design skills, which is new to her since this is her first class in her concentration of human-centered computing. She hopes to develop a better understanding of user interaction and to put as much time into this project as possible this week, while balancing her 4 other classes and bartending schedule.
 
 ## Grading Goals
 
