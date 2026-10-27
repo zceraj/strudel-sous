@@ -23,7 +23,7 @@ What are your goals for the project? What do you hope to accomplish? What skills
 Our goals: 
 - Zara would like this to be a portfolio piece. However, she is juggling 3 group projects and does not have unlimited time to work on this. She is interested in doing full-stack development for this and additional research as needed.
 - Mateo wants to use this project as an opportunity to explore UI/UX design, which is relatively new to him given his background in Computer and Electrical Engineering. His goal is to create something fun, creative, and well-designed while gaining hands-on experience with front-end development and user-centered design. He hopes to develop a better understanding of how to build intuitive and interactive interfaces while keeping the project scope manageable alongside his other commitments.
-- Victor wants ...
+- Victor wants to use this project as an opportunity to strengthen UI/UX design skills and gain more experience creating intuitive and user-friendly interfaces.
 - Chiara wants...
 - Alexandra wants ...
 
@@ -46,6 +46,7 @@ What roles are needed to complete this project? What are the responsibilities of
 - Zara will manage the team and set up all resources such as the doc, GitHub, and communication.
 - Each assignment will have a person responsible for checking quality and submission.
 - Mateo is flexible with his role and is happy to contribute wherever the team needs help. While he is particularly interested in exploring UI/UX design and frontend development, he is also open to taking on other responsibilities depending on the project's needs and workload.
+- Victor is open to taking on new roles as needed throughout the project. Whether it involves assisting the team with development, testing, or implementation, he is willing to contribute wherever his skills and support would be most useful.
 - All members are expected to attend meetings and contribute to all assignments.
   
 ---
