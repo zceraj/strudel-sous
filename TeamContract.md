@@ -25,7 +25,7 @@ Our goals:
 - Mateo wants to use this project as an opportunity to explore UI/UX design, which is relatively new to him given his background in Computer and Electrical Engineering. His goal is to create something fun, creative, and well-designed while gaining hands-on experience with front-end development and user-centered design. He hopes to develop a better understanding of how to build intuitive and interactive interfaces while keeping the project scope manageable alongside his other commitments.
 - Victor wants to use this project as an opportunity to strengthen UI/UX design skills and gain more experience creating intuitive and user-friendly interfaces.
 - Chiara wants...
-- Alexandra wants ...
+- Alexandra wants to use this project to develop collaborative development skills and learn more about the psychology behind interface design. She has experience with front-end and UI/UX design, so she would like to work on full-stack integration while balancing with other class commitments.
 
 ## Grading Goals
 
@@ -35,7 +35,7 @@ Our goals:
 | Mateo | A |
 | Victor | A |
 | Chiara | - |
-| Alexandra | - |
+| Alexandra | A |
 
 ---
 
@@ -47,6 +47,7 @@ What roles are needed to complete this project? What are the responsibilities of
 - Each assignment will have a person responsible for checking quality and submission.
 - Mateo is flexible with his role and is happy to contribute wherever the team needs help. While he is particularly interested in exploring UI/UX design and frontend development, he is also open to taking on other responsibilities depending on the project's needs and workload.
 - Victor is open to taking on new roles as needed throughout the project. Whether it involves assisting the team with development, testing, or implementation, he is willing to contribute wherever his skills and support would be most useful.
+- Alex is flexible with her role and would like to contribute to design decisions, research, and actual programming implementation. She would like to provide guidance on UI/UX but allow members seeking more experience in that area to take the lead there, while focusing more on full-stack development and integration.
 - All members are expected to attend meetings and contribute to all assignments.
   
 ---
