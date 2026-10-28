@@ -34,7 +34,7 @@ Our goals:
 | Zara | A | 
 | Mateo | A |
 | Victor | A |
-| Chiara | - |
+| Chiara | A |
 | Alexandra | A |
 
 ---
