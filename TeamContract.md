@@ -87,6 +87,7 @@ Norms and expectations:
 
 - Zara: I'm quite busy during the week, but I prioritize school, and I can be flexible to accommodate other schedules if needed. I am more difficult to reach during the weekends, but I remain available, especially over text. I prefer to meet over the phone/videocall at least once a week, as I think it is fastest to agree on logistics that way.
 - Mateo: Pretty flexible during the weekdays anytime before 5 PM
+- Alex: Available Monday and Friday afternoons and during or after class on Tues/Thurs. I am more flexible with video calls or texts but not available on weekends.
 
 ## Meeting Logistics
 
