@@ -32,7 +32,7 @@ We are five students in Northeastern's GUI Programming course (Fall 2026).
 
 - **Zara Ceraj** (Computer Science)
 - **Mateo Wu Chen** (Electrical Engineering)
-- **Alexandra Peterson** (Computer Science and Design)
+- **Alex Peterson** (Computer Science + Media Arts)
 - **Chiara Wedd** (Computer Science)
 - **Victor Kang-Wei Feng** (Computer Science)
 

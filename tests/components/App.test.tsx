@@ -1,38 +1,63 @@
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/components/App';
+import { play, stop } from '../../src/controller/strudelEngine';
 
-// The audio engine needs a real browser + user gesture, so stub it out in component tests.
+// Audio needs a real browser, so replace the Strudel engine with fakes we can inspect.
 vi.mock('../../src/controller/strudelEngine', () => ({ play: vi.fn(), stop: vi.fn() }));
 
-describe('App (hello world)', () => {
-  it('renders the main panels', () => {
-    render(<App />);
-    expect(screen.getByRole('heading', { name: /strudel sous/i })).toBeInTheDocument();
-    expect(screen.getByLabelText(/block palette/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/workspace/i)).toBeInTheDocument();
-    expect(screen.getByLabelText(/generated strudel code/i)).toBeInTheDocument();
-  });
+const code = () => screen.getByTestId('generated-code');
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  render(<App />);
 });
 
-describe('FR: code panel stays in sync with the visual workspace', () => {
-  it('adds a track from the palette and shows it in the code', async () => {
-    render(<App />);
-    await userEvent.click(screen.getByRole('button', { name: /\+ snare/i }));
+describe('F6: adding an instrument creates a track', () => {
+  it('adds a Snare track to the workspace and the code', async () => {
+    await userEvent.click(screen.getByRole('button', { name: '+ Snare' }));
     expect(screen.getAllByTestId('track')).toHaveLength(2);
-    expect(screen.getByTestId('generated-code')).toHaveTextContent('stack(');
-  });
-
-  it('toggling a step updates the generated code', async () => {
-    render(<App />);
-    const firstTrack = screen.getAllByTestId('track')[0];
-    await userEvent.click(within(firstTrack).getByRole('button', { name: 'Step 2' }));
-    expect(screen.getByTestId('generated-code')).toHaveTextContent('s("bd bd ~ ~ bd ~ ~ ~")');
+    expect(screen.getByText('Snare')).toBeInTheDocument();
+    expect(code()).toHaveTextContent('sd');
   });
 });
 
-describe.todo('FR: drag-and-drop sound/effect/pattern blocks');
-describe.todo('FR: sliders, dropdowns, and note pickers replace typed values');
-describe.todo('FR: editable code panel syncs back to blocks');
-describe.todo('FR: friendly error messages');
+describe('F7: toggling a step updates the grid and the code', () => {
+  it('turns step 2 on', async () => {
+    const step = within(screen.getAllByTestId('track')[0]).getByRole('button', { name: 'Step 2' });
+    expect(step).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(step);
+    expect(step).toHaveAttribute('aria-pressed', 'true');
+    expect(code()).toHaveTextContent('s("bd bd ~ ~ bd ~ ~ ~")');
+  });
+});
+
+describe('F13: the code panel follows visual changes without typing', () => {
+  it('removes a muted track from the code', async () => {
+    await userEvent.click(screen.getByRole('checkbox', { name: /mute/i }));
+    expect(code()).toHaveTextContent('silence');
+  });
+
+  it('updates the tempo in the code when the slider moves', () => {
+    fireEvent.change(screen.getByRole('slider', { name: 'Tempo' }), { target: { value: '45' } });
+    expect(code()).toHaveTextContent('setcpm(45)');
+  });
+
+  it('has no text box the user has to type code into', () => {
+    expect(within(screen.getByLabelText('Generated Strudel code')).queryByRole('textbox')).not.toBeInTheDocument();
+  });
+});
+
+describe('F11: Play and Stop control playback', () => {
+  it('Play sends the generated code to Strudel', async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(play).toHaveBeenCalledWith(code().textContent);
+  });
+
+  it('Stop stops playback', async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(stop).toHaveBeenCalled();
+  });
+});

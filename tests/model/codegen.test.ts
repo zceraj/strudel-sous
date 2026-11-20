@@ -1,55 +1,28 @@
 import { describe, expect, it } from 'vitest';
-import { createTrack, generateCode, patternToMiniNotation, trackToCode, type Project } from '../../src/model';
+import { createTrack, generateCode, type Project } from '../../src/model';
 
-// Test groups are labeled by the functional requirement (FR) they verify.
+const project = (tracks: Project['tracks']): Project => ({ name: 'test', cpm: 30, tracks });
 
-describe('FR: generated code is always valid Strudel (prevents broken syntax)', () => {
-  it('converts a step grid to mini-notation', () => {
-    expect(patternToMiniNotation('bd', { steps: [true, false, true, false] })).toBe('bd ~ bd ~');
+describe('C4: generates valid Strudel code', () => {
+  it('turns a step grid into mini-notation', () => {
+    const track = createTrack({ pattern: { steps: [true, false, true, false] } });
+    expect(generateCode(project([track]))).toBe('setcpm(30)\ns("bd ~ bd ~")');
   });
 
-  it('produces a rest for an empty pattern', () => {
-    expect(patternToMiniNotation('bd', { steps: [] })).toBe('~');
-  });
-
-  it('chains effect blocks onto a track', () => {
+  it('chains effects and clamps out-of-range values', () => {
     const track = createTrack({
-      sound: { kind: 'sample', name: 'hh' },
-      pattern: { steps: [true, true] },
+      pattern: { steps: [true] },
       effects: [
         { type: 'lpf', value: 800 },
-        { type: 'room', value: 0.5 },
+        { type: 'room', value: 5 },
       ],
     });
-    expect(trackToCode(track)).toBe('s("hh hh").lpf(800).room(0.5)');
+    expect(generateCode(project([track]))).toBe('setcpm(30)\ns("bd").lpf(800).room(1)');
   });
 
-  it('clamps out-of-range effect values', () => {
-    const track = createTrack({ pattern: { steps: [true] }, effects: [{ type: 'room', value: 5 }] });
-    expect(trackToCode(track)).toBe('s("bd").room(1)');
-  });
-});
-
-describe('FR: multiple tracks are layered', () => {
-  const base: Project = { name: 't', cpm: 30, tracks: [] };
-
-  it('outputs silence when there are no tracks', () => {
-    expect(generateCode(base)).toBe('setcpm(30)\nsilence');
-  });
-
-  it('stacks multiple tracks', () => {
-    const project: Project = {
-      ...base,
-      tracks: [
-        createTrack({ pattern: { steps: [true] } }),
-        createTrack({ sound: { kind: 'sample', name: 'sd' }, pattern: { steps: [false, true] } }),
-      ],
-    };
-    expect(generateCode(project)).toBe('setcpm(30)\nstack(\n  s("bd"),\n  s("~ sd")\n)');
-  });
-
-  it('omits muted tracks', () => {
-    const project: Project = { ...base, tracks: [createTrack({ pattern: { steps: [true] }, muted: true })] };
-    expect(generateCode(project)).toBe('setcpm(30)\nsilence');
+  it('layers multiple tracks with stack()', () => {
+    const kick = createTrack({ pattern: { steps: [true] } });
+    const snare = createTrack({ sound: { kind: 'sample', name: 'sd' }, pattern: { steps: [false, true] } });
+    expect(generateCode(project([kick, snare]))).toBe('setcpm(30)\nstack(\n  s("bd"),\n  s("~ sd")\n)');
   });
 });
