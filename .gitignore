@@ -1,0 +1,10 @@
+node_modules
+dist
+coverage
+*.tsbuildinfo
+.DS_Store
+.env*
+.vscode/*
+!.vscode/extensions.json
+test-results
+playwright-report
