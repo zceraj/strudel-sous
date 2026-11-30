@@ -1,0 +1,60 @@
+/* Panel and code box share one dark background so the panel reads as a single code editor. */
+.code-panel {
+  width: 320px;
+  background: #1e1e2e;
+  border-color: #313244;
+  color: #cdd6f4;
+}
+.code-panel h2 {
+  color: #a6adc8;
+  margin: 0;
+}
+.code-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.code-panel-toggle {
+  background: transparent;
+  color: #cdd6f4;
+  border: 1px solid #45475a;
+  border-radius: 4px;
+  padding: 0.1rem 0.5rem;
+  font-size: 1rem;
+  line-height: 1.2;
+  cursor: pointer;
+}
+.code-panel-toggle:hover {
+  background: #313244;
+}
+.code-panel pre {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 0.85rem;
+}
+
+/* Collapsed: a narrow strip with the toggle on top and the title running vertically. */
+.code-panel.collapsed {
+  width: auto;
+  padding: 0.5rem 0.4rem;
+}
+.code-panel.collapsed .code-panel-header {
+  flex-direction: column;
+  margin: 0;
+}
+.code-panel.collapsed h2 {
+  writing-mode: vertical-rl;
+}
+
+@media (max-width: 800px) {
+  .code-panel {
+    width: auto;
+  }
+  .code-panel.collapsed .code-panel-header {
+    flex-direction: row;
+  }
+  .code-panel.collapsed h2 {
+    writing-mode: horizontal-tb;
+  }
+}

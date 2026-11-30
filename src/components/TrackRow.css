@@ -1,0 +1,27 @@
+.track {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.4rem 0;
+  border-bottom: 1px solid #eee;
+}
+.track-name {
+  width: 70px;
+  font-weight: 600;
+}
+.steps {
+  display: flex;
+  gap: 4px;
+}
+.step {
+  width: 28px;
+  height: 28px;
+  border: 1px solid #bbb;
+  border-radius: 4px;
+  background: #fafafa;
+  cursor: pointer;
+}
+.step.on {
+  background: #6c5ce7;
+  border-color: #6c5ce7;
+}

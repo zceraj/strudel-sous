@@ -1,3 +1,4 @@
+import './TrackRow.css';
 import type { Track } from '../model';
 
 interface Props {

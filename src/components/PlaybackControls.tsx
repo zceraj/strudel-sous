@@ -1,3 +1,4 @@
+import './PlaybackControls.css';
 import { useState } from 'react';
 import { play, stop } from '../controller/strudelEngine';
 
