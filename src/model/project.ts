@@ -8,7 +8,7 @@ export function createTrack(partial: Partial<Track> = {}): Track {
     id: createId(),
     name: 'Drums',
     sound: { kind: 'sample', name: 'bd' },
-    pattern: { steps: [true, false, false, false, true, false, false, false] },
+    pattern: { steps: Array(8).fill(false) }, // new tracks start empty
     effects: [],
     muted: false,
     ...partial,

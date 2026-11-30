@@ -15,11 +15,16 @@ beforeEach(() => {
 });
 
 describe('F6: adding an instrument creates a track', () => {
-  it('adds a Snare track to the workspace and the code', async () => {
-    await userEvent.click(screen.getByRole('button', { name: '+ Snare' }));
+  it('adds a Snare drum track from the Percussion category', async () => {
+    const percussion = screen.getByRole('region', { name: 'Percussion' });
+    await userEvent.click(within(percussion).getByRole('button', { name: '+ Snare drum' }));
     expect(screen.getAllByTestId('track')).toHaveLength(2);
-    expect(screen.getByText('Snare')).toBeInTheDocument();
-    expect(code()).toHaveTextContent('sd');
+    expect(screen.getByText('Snare drum')).toBeInTheDocument();
+    // New tracks start empty: all 8 steps off, and the code layers both tracks.
+    const steps = within(screen.getAllByTestId('track')[1]).getAllByRole('button', { name: /step/i });
+    expect(steps).toHaveLength(8);
+    steps.forEach((step) => expect(step).toHaveAttribute('aria-pressed', 'false'));
+    expect(code()).toHaveTextContent('stack(');
   });
 });
 
@@ -29,7 +34,7 @@ describe('F7: toggling a step updates the grid and the code', () => {
     expect(step).toHaveAttribute('aria-pressed', 'false');
     await userEvent.click(step);
     expect(step).toHaveAttribute('aria-pressed', 'true');
-    expect(code()).toHaveTextContent('s("bd bd ~ ~ bd ~ ~ ~")');
+    expect(code()).toHaveTextContent('s("~ bd ~ ~ ~ ~ ~ ~")');
   });
 });
 
@@ -59,5 +64,29 @@ describe('F11: Play and Stop control playback', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
     await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(stop).toHaveBeenCalled();
+  });
+});
+
+describe('the code panel can be collapsed', () => {
+  it('hides and shows the code with the toggle button', async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Hide code' }));
+    expect(code()).not.toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Show code' }));
+    expect(code()).toBeVisible();
+  });
+});
+
+describe('navigation bar', () => {
+  it('shows the app name and marks Workspace as the current page', () => {
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    expect(screen.getByRole('heading', { name: 'Strudel Sous' })).toBeInTheDocument();
+    expect(within(nav).getByRole('link', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('shows the not-yet-built pages as disabled', () => {
+    const nav = screen.getByRole('navigation', { name: 'Main' });
+    for (const name of ['My Projects', 'Tutorial', 'Community', 'Contact']) {
+      expect(within(nav).getByText(name)).toHaveAttribute('aria-disabled', 'true');
+    }
   });
 });
