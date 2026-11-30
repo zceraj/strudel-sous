@@ -1,3 +1,5 @@
+/* Global base styles and classes shared by several components.
+   Component-specific styles live next to each component (e.g. components/TrackRow.css). */
 :root {
   font-family: system-ui, sans-serif;
   color: #1d1d1f;
@@ -17,29 +19,13 @@ h2 {
   letter-spacing: 0.04em;
   color: #555;
 }
+h3 {
+  font-size: 0.85rem;
+  margin: 0.25rem 0 0.4rem;
+  color: #333;
+}
 
-.app {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-}
-.app-header {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 0.75rem 1rem;
-  background: #fff;
-  border-bottom: 1px solid #ddd;
-  flex-wrap: wrap;
-}
-.app-main {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 180px 1fr 320px;
-  gap: 0.75rem;
-  padding: 0.75rem;
-  min-height: 0;
-}
+/* Card container used by BlockPalette, Workspace, and CodePanel */
 .panel {
   background: #fff;
   border: 1px solid #ddd;
@@ -48,63 +34,17 @@ h2 {
   overflow: auto;
 }
 
-.palette button {
-  display: block;
-  width: 100%;
-  margin-bottom: 0.4rem;
+/* Card container used by BlockPalette, Workspace, and CodePanel */
+.panel-codepanel {
+  background: #030303;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  padding: 0.75rem;
+  overflow: auto;
 }
+
+/* Muted hint text used by BlockPalette and Workspace */
 .placeholder {
   color: #888;
   font-size: 0.9rem;
-}
-
-.track {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid #eee;
-}
-.track-name {
-  width: 70px;
-  font-weight: 600;
-}
-.steps {
-  display: flex;
-  gap: 4px;
-}
-.step {
-  width: 28px;
-  height: 28px;
-  border: 1px solid #bbb;
-  border-radius: 4px;
-  background: #fafafa;
-  cursor: pointer;
-}
-.step.on {
-  background: #6c5ce7;
-  border-color: #6c5ce7;
-}
-
-.code-panel pre {
-  background: #1e1e2e;
-  color: #cdd6f4;
-  padding: 0.75rem;
-  border-radius: 6px;
-  white-space: pre-wrap;
-  font-size: 0.85rem;
-}
-.playback {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-.playback [role='alert'] {
-  color: #c0392b;
-}
-
-@media (max-width: 800px) {
-  .app-main {
-    grid-template-columns: 1fr;
-  }
 }

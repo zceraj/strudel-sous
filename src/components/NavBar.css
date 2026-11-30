@@ -1,0 +1,40 @@
+.navbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1rem;
+  background: #613b81;
+  color: #cdd6f4;
+  flex-wrap: wrap;
+}
+.navbar-brand {
+  color: #fff;
+}
+.navbar-links {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.navbar-links a {
+  color: #a6adc8;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.navbar-links a:hover {
+  color: #fff;
+}
+.navbar-links a[aria-current='page'] {
+  color: #fff;
+  font-weight: 600;
+}
+/* Pages that don't exist yet */
+.navbar-links a.coming-soon,
+.navbar-links a.coming-soon:hover {
+  color: #c8c8c8;
+  opacity: 0.6;
+  cursor: default;
+}

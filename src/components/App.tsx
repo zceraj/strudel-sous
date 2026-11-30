@@ -1,6 +1,8 @@
+import './App.css';
 import { useProject } from '../controller/useProject';
 import BlockPalette from './BlockPalette';
 import CodePanel from './CodePanel';
+import NavBar from './NavBar';
 import PlaybackControls from './PlaybackControls';
 import Workspace from './Workspace';
 
@@ -9,10 +11,10 @@ export default function App() {
 
   return (
     <div className="app">
-      <header className="app-header">
-        <h1>Strudel Sous</h1>
+      <NavBar />
+      <div className="app-toolbar">
         <PlaybackControls code={code} cpm={project.cpm} onCpmChange={setCpm} />
-      </header>
+      </div>
       <main className="app-main">
         <BlockPalette onAddTrack={addTrack} />
         <Workspace tracks={project.tracks} onUpdateTrack={updateTrack} onRemoveTrack={removeTrack} />

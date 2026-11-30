@@ -1,0 +1,8 @@
+.playback {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.playback [role='alert'] {
+  color: #c0392b;
+}
