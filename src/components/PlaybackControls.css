@@ -7,11 +7,33 @@
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
-.toolbar .hint,
-.toolbar-error {
+.toolbar-left {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
   flex: 1 1 16rem;
   min-width: 0;
+}
+.toolbar-error {
   margin: 0;
+}
+.toolbar .btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.clear-confirm {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+.btn.danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
 }
 .toolbar-error {
   color: var(--danger);
@@ -49,8 +71,7 @@
   fill: currentColor;
 }
 @media (max-width: 760px) {
-  .toolbar .hint,
-  .toolbar-error {
+  .toolbar-left {
     order: 3;
     flex-basis: 100%;
   }

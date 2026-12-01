@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import './PlaybackControls.css';
 
 interface Props {
@@ -7,19 +8,61 @@ interface Props {
   onPlay: () => void;
   onStop: () => void;
   error: string | null;
+  /** Remove every track. Disabled when there is nothing to clear. */
+  onClear: () => void;
+  canClear: boolean;
 }
 
 /** Toolbar: a short note on the left, tempo and the Play / Stop button on the right. */
-export default function PlaybackControls({ bpm, onBpmChange, playing, onPlay, onStop, error }: Props) {
+export default function PlaybackControls({
+  bpm,
+  onBpmChange,
+  playing,
+  onPlay,
+  onStop,
+  error,
+  onClear,
+  canClear,
+}: Props) {
+  const [confirming, setConfirming] = useState(false);
+
   return (
     <div className="toolbar" aria-label="Playback controls">
-      {error ? (
-        <p className="toolbar-error" role="alert">
-          {error}
-        </p>
-      ) : (
-        <p className="hint">The first Play loads the sound libraries, so it can take a few seconds.</p>
-      )}
+      <div className="toolbar-left">
+        {confirming ? (
+          <span className="clear-confirm" role="group" aria-label="Confirm clear">
+            Remove every track? This can&apos;t be undone.
+            <button
+              type="button"
+              className="btn danger"
+              onClick={() => {
+                onClear();
+                setConfirming(false);
+              }}
+            >
+              Clear all
+            </button>
+            <button type="button" className="btn" onClick={() => setConfirming(false)}>
+              Cancel
+            </button>
+          </span>
+        ) : (
+          <button
+            type="button"
+            className="btn"
+            disabled={!canClear}
+            title="Remove every track and start again"
+            onClick={() => setConfirming(true)}
+          >
+            Clear workspace
+          </button>
+        )}
+        {error && (
+          <p className="toolbar-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
       <label className="tempo" title="Tempo in beats per minute">
         Tempo
         <input

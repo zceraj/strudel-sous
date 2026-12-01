@@ -279,6 +279,27 @@ describe('F22: deleting a track', () => {
   });
 });
 
+describe('Clear workspace', () => {
+  it('is disabled when there is nothing to clear', () => {
+    expect(screen.getByRole('button', { name: 'Clear workspace' })).toBeDisabled();
+  });
+
+  it('asks first, then removes every track (Cancel keeps them)', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await add('Grand Piano');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(tracks()).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(tracks()).toHaveLength(0);
+    expect(code()).toContain('silence');
+    expect(within(editor()).getByText(/Add a track from the left/)).toBeInTheDocument();
+  });
+});
+
 describe('I2: controls have descriptive tooltips', () => {
   it('Mute, Solo, Play and Tempo', async () => {
     await add('Drum Kit');

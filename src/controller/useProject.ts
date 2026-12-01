@@ -20,5 +20,8 @@ export function useProject(initial: Project = createProject()) {
 
   const setBpm = (bpm: number) => setProject((p) => ({ ...p, bpm }));
 
-  return { project, setProject, lines, code, addTrack, updateTrack, removeTrack, setBpm };
+  /** Wipe the workspace: remove every track. The tempo is kept. */
+  const clearTracks = () => setProject((p) => ({ ...p, tracks: [] }));
+
+  return { project, setProject, lines, code, addTrack, updateTrack, removeTrack, setBpm, clearTracks };
 }

@@ -11,7 +11,7 @@ import TrackList from './TrackList';
 import './App.css';
 
 export default function App() {
-  const { project, lines, code, addTrack, updateTrack, removeTrack, setBpm } = useProject();
+  const { project, lines, code, addTrack, updateTrack, removeTrack, setBpm, clearTracks } = useProject();
   const playback = usePlayback(code);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selected = project.tracks.find((t) => t.id === selectedId);
@@ -37,6 +37,11 @@ export default function App() {
         onPlay={playback.start}
         onStop={playback.stop}
         error={playback.error}
+        canClear={project.tracks.length > 0}
+        onClear={() => {
+          clearTracks();
+          setSelectedId(null);
+        }}
       />
       <main className="app-main">
         <Palette onAdd={add} />
