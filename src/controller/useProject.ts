@@ -1,20 +1,27 @@
 import { useMemo, useState } from 'react';
-import { createProject, createTrack, generateCode, type Project, type Track } from '../model';
+import { createProject, programLines, type Project, type Track } from '../model';
+
+/** Changes for one track. Drum and instrument tracks have different fields, so either shape is accepted. */
+export type TrackChanges = Partial<Track> | Record<string, unknown>;
 
 /** App-level state hook: owns the Project and derives the generated Strudel code. */
 export function useProject(initial: Project = createProject()) {
   const [project, setProject] = useState<Project>(initial);
-  const code = useMemo(() => generateCode(project), [project]);
+  const lines = useMemo(() => programLines(project), [project]);
+  const code = useMemo(() => lines.map((l) => l.text).join('\n'), [lines]);
 
-  const addTrack = (partial?: Partial<Track>) =>
-    setProject((p) => ({ ...p, tracks: [...p.tracks, createTrack(partial)] }));
+  /** New tracks always go at the bottom of the list. */
+  const addTrack = (track: Track) => setProject((p) => ({ ...p, tracks: [...p.tracks, track] }));
 
-  const updateTrack = (id: string, changes: Partial<Track>) =>
-    setProject((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? { ...t, ...changes } : t)) }));
+  const updateTrack = (id: string, changes: TrackChanges) =>
+    setProject((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? ({ ...t, ...changes } as Track) : t)) }));
 
   const removeTrack = (id: string) => setProject((p) => ({ ...p, tracks: p.tracks.filter((t) => t.id !== id) }));
 
-  const setCpm = (cpm: number) => setProject((p) => ({ ...p, cpm }));
+  const setBpm = (bpm: number) => setProject((p) => ({ ...p, bpm }));
 
-  return { project, setProject, code, addTrack, updateTrack, removeTrack, setCpm };
+  /** Wipe the workspace: remove every track. The tempo is kept. */
+  const clearTracks = () => setProject((p) => ({ ...p, tracks: [] }));
+
+  return { project, setProject, lines, code, addTrack, updateTrack, removeTrack, setBpm, clearTracks };
 }

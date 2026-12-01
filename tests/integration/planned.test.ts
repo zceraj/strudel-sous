@@ -7,9 +7,11 @@ import { describe, it } from 'vitest';
 
 describe('D1: saving preserves every part of the project', () => {
   it.todo('stores the project name');
-  it.todo('stores every track with its instrument type and sound selection (kit / instrument / sound + variant)');
-  it.todo('stores patterns: drum rows, piano-roll notes, sound steps, loop length');
-  it.todo('stores effects and track settings (volume, mute, solo, FM, vibrato, key, scale, octave)');
+  it.todo('stores every track with its type and sound selection (kit, or instrument + tone)');
+  it.todo('stores patterns: drum rows (with sample numbers), piano-roll notes with lengths, chord timeline blocks');
+  it.todo(
+    'stores track settings (volume, mute, solo, FM, vibrato, key, scale, octave, chords/notes view, play style, 7ths, range)',
+  );
   it.todo('stores the tempo');
   it.todo('stores the generated Strudel code, and it matches generateCode() of the stored model');
   it.todo('save -> load round-trip produces a project deep-equal to the original');

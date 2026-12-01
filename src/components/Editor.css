@@ -1,0 +1,189 @@
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border-top: 4px solid var(--type, var(--line));
+}
+.editor-title {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.editor-title h2 {
+  font-size: 1.05rem;
+}
+.editor-title span {
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.editor-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+}
+
+/* Chords | Notes toggle */
+.seg {
+  display: inline-flex;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-2);
+}
+.seg button {
+  padding: 0.3rem 0.9rem;
+  border: none;
+  border-radius: 5px;
+  background: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+.seg button[aria-pressed='true'] {
+  background: var(--surface);
+  color: var(--fg);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+}
+
+/* Controls strip */
+.smart-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.2rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.86rem;
+}
+.smart-controls label,
+.smart-controls .control {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.smart-controls input[type='range'] {
+  width: 110px;
+  accent-color: var(--type);
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--cell-line);
+  border-radius: 4px;
+  background: var(--surface);
+}
+.stepper button {
+  width: 1.45rem;
+  height: 1.45rem;
+  padding: 0;
+  border: none;
+  background: none;
+}
+.stepper button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.stepper output {
+  min-width: 1.4rem;
+  text-align: center;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Step grids (drums and piano roll) */
+.grid-scroll {
+  overflow-x: auto;
+  padding-bottom: 2px;
+}
+.grid {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 560px;
+}
+.grid-row {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr) 1.6rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.row-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem;
+  min-width: 0;
+  font-size: 0.84rem;
+}
+.row-label b {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.row-label em {
+  font-style: normal;
+  font-size: 0.72rem;
+  color: var(--danger);
+}
+.grid-row.missing .cells {
+  opacity: 0.3;
+}
+/* Every step is the same width: each beat is an equal group of 4, with a wider gap between groups. */
+.cells,
+.ruler {
+  display: flex;
+  gap: 8px;
+}
+.beat-group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+}
+.cell {
+  height: 26px;
+  min-width: 0;
+  padding: 0;
+  border: 1px solid var(--cell-line);
+  border-radius: 4px;
+  background: var(--cell);
+}
+.cell.alt {
+  background: var(--cell-alt);
+}
+.cell.on {
+  background: var(--type);
+  border-color: var(--type);
+}
+.cell.playing {
+  box-shadow: inset 0 0 0 2px var(--fg);
+}
+.ruler span {
+  font-size: 0.68rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.ruler span.playing {
+  color: var(--fg);
+  font-weight: 700;
+}
+.editor-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  font-size: 0.86rem;
+}
+
+@media (max-width: 760px) {
+  .grid-row {
+    grid-template-columns: 120px minmax(0, 1fr) 1.6rem;
+  }
+}

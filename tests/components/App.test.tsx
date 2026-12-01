@@ -1,78 +1,326 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../../src/components/App';
-import { play, stop } from '../../src/controller/strudelEngine';
+import { getCycle, play, preview, stop } from '../../src/controller/strudelEngine';
 
 // Audio needs a real browser, so replace the Strudel engine with fakes we can inspect.
-vi.mock('../../src/controller/strudelEngine', () => ({ play: vi.fn(), stop: vi.fn() }));
+vi.mock('../../src/controller/strudelEngine', () => ({
+  play: vi.fn(() => Promise.resolve()),
+  stop: vi.fn(),
+  preview: vi.fn(() => Promise.resolve()),
+  getCycle: vi.fn(() => null),
+}));
 
-const code = () => screen.getByTestId('generated-code');
+/** The program exactly as shown (each line ends with a newline in the DOM). */
+const code = () => (screen.getByTestId('generated-code').textContent ?? '').trimEnd();
+const palette = () => screen.getByRole('complementary', { name: 'Instruments' });
+const trackList = () => screen.getByRole('list', { name: 'Tracks' });
+const tracks = () => screen.queryAllByTestId('track');
+const editor = () => screen.getByLabelText('Editor');
+const add = (name: string) => userEvent.click(within(palette()).getByRole('button', { name: `Add ${name} track` }));
+const trackHead = (name: string) => within(trackList()).getByRole('button', { name });
 
 beforeEach(() => {
   vi.clearAllMocks();
   render(<App />);
 });
 
+describe('F4: a new project starts empty', () => {
+  it('has no tracks, nothing selected and plays silence', () => {
+    expect(tracks()).toHaveLength(0);
+    expect(within(editor()).getByText(/Add a track from the left/)).toBeInTheDocument();
+    expect(code()).toBe('setcpm(110/4) // 110 BPM, 4 beats per cycle\nsilence');
+  });
+
+  it('a new track has nothing filled in', async () => {
+    await add('Drum Kit');
+    within(editor())
+      .getAllByRole('button', { name: /step \d+$/ })
+      .forEach((cell) => expect(cell).toHaveAttribute('aria-pressed', 'false'));
+    await add('Grand Piano');
+    expect(within(editor()).queryAllByRole('button', { name: /for \d+ eighth/ })).toHaveLength(0); // no chords
+    expect(code()).toContain('silence');
+  });
+});
+
 describe('F6: adding an instrument creates a track', () => {
-  it('adds a Snare drum track from the Percussion category', async () => {
-    const percussion = screen.getByRole('region', { name: 'Percussion' });
-    await userEvent.click(within(percussion).getByRole('button', { name: '+ Snare drum' }));
-    expect(screen.getAllByTestId('track')).toHaveLength(2);
-    expect(screen.getByText('Snare drum')).toBeInTheDocument();
-    // New tracks start empty: all 8 steps off, and the code layers both tracks.
-    const steps = within(screen.getAllByTestId('track')[1]).getAllByRole('button', { name: /step/i });
-    expect(steps).toHaveLength(8);
-    steps.forEach((step) => expect(step).toHaveAttribute('aria-pressed', 'false'));
-    expect(code()).toHaveTextContent('stack(');
+  it('lists the drum kit and every instrument grouped by type', () => {
+    for (const group of ['Drums', 'Keys', 'Mallets & Bells', 'Strings', 'Winds', 'Synths']) {
+      expect(within(palette()).getByRole('region', { name: group })).toBeInTheDocument();
+    }
+    const strings = within(palette()).getByRole('region', { name: 'Strings' });
+    expect(within(strings).getByRole('button', { name: 'Add Guitar track' })).toBeInTheDocument();
+  });
+
+  it('clicking a tile adds the track at the bottom and selects it', async () => {
+    await add('Drum Kit');
+    await add('Marimba');
+    expect(tracks().map((t) => within(t).getAllByRole('button')[0].textContent)).toEqual(['Drums', 'Marimba']);
+    expect(trackHead('Marimba')).toHaveAttribute('aria-current', 'true');
+    expect(within(editor()).getByRole('heading', { name: 'Marimba' })).toBeInTheDocument();
+  });
+
+  it('dropping a dragged tile adds the track', () => {
+    const data = new Map<string, string>();
+    const dataTransfer = {
+      setData: (k: string, v: string) => data.set(k, v),
+      getData: (k: string) => data.get(k) ?? '',
+    };
+    fireEvent.dragStart(within(palette()).getByRole('button', { name: 'Add Harp track' }), { dataTransfer });
+    fireEvent.drop(screen.getByRole('region', { name: 'Track list' }), { dataTransfer });
+    expect(trackHead('Harp')).toBeInTheDocument();
   });
 });
 
-describe('F7: toggling a step updates the grid and the code', () => {
-  it('turns step 2 on', async () => {
-    const step = within(screen.getAllByTestId('track')[0]).getByRole('button', { name: 'Step 2' });
-    expect(step).toHaveAttribute('aria-pressed', 'false');
-    await userEvent.click(step);
-    expect(step).toHaveAttribute('aria-pressed', 'true');
-    expect(code()).toHaveTextContent('s("~ bd ~ ~ ~ ~ ~ ~")');
+describe('F7 / D4: toggling a step updates the cell and the code together', () => {
+  it('turns a kick step on and off', async () => {
+    await add('Drum Kit');
+    const cell = within(editor()).getByRole('button', { name: 'Kick step 2' });
+    await userEvent.click(cell);
+    expect(cell).toHaveAttribute('aria-pressed', 'true');
+    expect(code()).toContain('s("[~ bd ~ ~] ~ ~ ~").bank("RolandTR808")');
+    await userEvent.click(cell);
+    expect(cell).toHaveAttribute('aria-pressed', 'false');
+    expect(code()).toContain('silence');
+  });
+
+  it('adds a note on the piano roll (default length: an eighth)', async () => {
+    await add('Saxophone'); // opens in the Notes view
+    fireEvent.pointerDown(within(editor()).getByRole('button', { name: 'C4 step 1' }));
+    fireEvent.pointerUp(window);
+    expect(code()).toContain('note("c4 _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~").s("sax")');
   });
 });
 
-describe('F13: the code panel follows visual changes without typing', () => {
-  it('removes a muted track from the code', async () => {
-    await userEvent.click(screen.getByRole('checkbox', { name: /mute/i }));
-    expect(code()).toHaveTextContent('silence');
+describe('Chords view', () => {
+  it('places chords on the timeline with the chord buttons', async () => {
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Use G' }));
+    fireEvent.pointerDown(within(editor()).getByRole('button', { name: 'Add G at bar 1, eighth 1' }));
+    fireEvent.pointerUp(window);
+    expect(code()).toContain('chord("<[G ~] ~ ~ ~>").struct("x x x x").voicing().s("piano")');
   });
 
-  it('updates the tempo in the code when the slider moves', () => {
-    fireEvent.change(screen.getByRole('slider', { name: 'Tempo' }), { target: { value: '45' } });
-    expect(code()).toHaveTextContent('setcpm(45)');
+  it('a progression fills the timeline, and the play style changes the code', async () => {
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: /^Pop/ }));
+    expect(code()).toContain('chord("<C G Am F>")');
+    await userEvent.selectOptions(within(editor()).getByRole('combobox', { name: 'Play style' }), 'arp');
+    expect(code()).toContain('n("0 1 2 3 4 5 6 7").chord("<C G Am F>").voicing()');
   });
 
-  it('has no text box the user has to type code into', () => {
-    expect(within(screen.getByLabelText('Generated Strudel code')).queryByRole('textbox')).not.toBeInTheDocument();
+  it('can switch to the Notes view', async () => {
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Notes' }));
+    expect(within(editor()).getByRole('group', { name: 'Keyboard' })).toBeInTheDocument();
   });
 });
 
-describe('F11: Play and Stop control playback', () => {
-  it('Play sends the generated code to Strudel', async () => {
+describe('Notes view: keyboard', () => {
+  it('playing a key previews it; with Record on it is written into the pattern', async () => {
+    await add('Saxophone');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Play C3' }));
+    expect(preview).toHaveBeenCalled();
+    expect(code()).toContain('silence');
+    await userEvent.click(within(editor()).getByRole('button', { name: /Record into pattern/ }));
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Play C3' }));
+    expect(code()).toContain('note("c3 _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~").s("sax")');
+  });
+
+  it('computer keys play notes (musical typing)', async () => {
+    await add('Saxophone');
+    await userEvent.click(within(editor()).getByRole('button', { name: /Record into pattern/ }));
+    await userEvent.keyboard('a');
+    expect(code()).toContain('c3 _');
+  });
+});
+
+describe('F8 / I11: the editor shows controls that fit the instrument type', () => {
+  it('drums show a drum grid and no pitch controls', async () => {
+    await add('Drum Kit');
+    expect(within(editor()).getByRole('group', { name: 'Kick steps' })).toBeInTheDocument();
+    expect(within(editor()).getByLabelText(/Add drum/)).toBeInTheDocument();
+    expect(within(editor()).queryByRole('combobox', { name: 'Key' })).not.toBeInTheDocument();
+  });
+
+  it('instruments show key and scale and no drum controls; synths also show Grit', async () => {
+    await add('Harp');
+    expect(within(editor()).getByRole('combobox', { name: 'Key' })).toBeInTheDocument();
+    expect(within(editor()).getByRole('combobox', { name: 'Scale' })).toBeInTheDocument();
+    expect(within(editor()).queryByLabelText(/Add drum/)).not.toBeInTheDocument();
+    expect(within(editor()).queryByRole('slider', { name: /Grit/ })).not.toBeInTheDocument();
+    await add('Synth Bass');
+    expect(within(editor()).getByRole('slider', { name: /Grit/ })).toBeInTheDocument();
+  });
+
+  it('the guitar has a Tone control', async () => {
+    await add('Guitar');
+    expect(within(editor()).getByRole('combobox', { name: 'Tone' })).toBeInTheDocument();
+  });
+});
+
+describe('F9: choosing a different sound updates the track and the code', () => {
+  it('switching drum kits changes .bank()', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await userEvent.selectOptions(within(trackList()).getByRole('combobox', { name: 'Drums kit' }), 'RolandTR909');
+    expect(code()).toContain('.bank("RolandTR909")');
+  });
+
+  it('switching instrument changes .s(), the name and the colour', async () => {
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: /^Pop/ }));
+    await userEvent.selectOptions(within(trackList()).getByRole('combobox', { name: 'Grand Piano instrument' }), 'sax');
+    expect(code()).toContain('.s("sax")');
+    expect(trackHead('Saxophone').closest('li')).toHaveClass('cat-winds');
+  });
+});
+
+describe('F10: changing parameters updates the value and the code', () => {
+  it('tempo', () => {
+    fireEvent.change(screen.getByRole('slider', { name: 'Tempo' }), { target: { value: '90' } });
+    expect(code()).toContain('setcpm(90/4)');
+  });
+
+  it('track volume and synth FM', async () => {
+    await add('Synth Bass');
+    await userEvent.click(within(editor()).getByRole('button', { name: /Record into pattern/ }));
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Play C2' }));
+    fireEvent.change(within(trackList()).getByRole('slider', { name: 'Synth Bass volume' }), {
+      target: { value: '0.5' },
+    });
+    fireEvent.change(within(editor()).getByRole('slider', { name: /Grit/ }), { target: { value: '3' } });
+    expect(code()).toContain('.fm(3).gain(0.5)');
+  });
+});
+
+describe('F11 / I6: Play and Stop', () => {
+  it('Play sends the generated code to Strudel, and Stop stops it', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
-    expect(play).toHaveBeenCalledWith(code().textContent);
-  });
-
-  it('Stop stops playback', async () => {
-    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(play).toHaveBeenCalledWith(code());
     await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(stop).toHaveBeenCalled();
   });
+
+  it('shows an error if playback fails', async () => {
+    vi.mocked(play).mockRejectedValueOnce(new Error('network down'));
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('network down');
+    expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument();
+  });
 });
 
-describe('the code panel can be collapsed', () => {
-  it('hides and shows the code with the toggle button', async () => {
+describe('I5: the playhead follows Strudel', () => {
+  it('highlights the current step while playing', async () => {
+    vi.mocked(getCycle).mockReturnValue(0.25); // a quarter of the bar = step 5
+    await add('Drum Kit');
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await act(() => new Promise((r) => setTimeout(r, 100)));
+    expect(within(editor()).getByRole('button', { name: 'Kick step 5' })).toHaveClass('playing');
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(editor().querySelectorAll('.cell.playing')).toHaveLength(0);
+  });
+});
+
+describe('F12: mute and solo', () => {
+  const twoTracks = async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: /^Pop/ }));
+  };
+
+  it('Mute removes only that track from the code', async () => {
+    await twoTracks();
+    await userEvent.click(screen.getByRole('button', { name: 'Mute Drums' }));
+    expect(code()).not.toContain('// Drums');
+    expect(code()).toContain('// Grand Piano');
+  });
+
+  it('Solo plays only the soloed track', async () => {
+    await twoTracks();
+    await userEvent.click(screen.getByRole('button', { name: 'Solo Drums' }));
+    expect(code()).toContain('// Drums');
+    expect(code()).not.toContain('// Grand Piano');
+  });
+});
+
+describe('F13: the code panel follows visual edits without typing', () => {
+  it('has no text box for typing code', () => {
+    expect(within(screen.getByLabelText('Generated Strudel code')).queryByRole('textbox')).not.toBeInTheDocument();
+  });
+
+  it('highlights the lines of the selected track', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    const highlighted = screen.getByTestId('generated-code').querySelectorAll('.hl');
+    expect([...highlighted].map((l) => l.textContent)).toEqual([
+      '// Drums\n',
+      's("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808")\n',
+    ]);
+  });
+
+  it('can be collapsed and shown again', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Hide code' }));
-    expect(code()).not.toBeVisible();
+    expect(screen.getByTestId('generated-code')).not.toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Show code' }));
-    expect(code()).toBeVisible();
+    expect(screen.getByTestId('generated-code')).toBeVisible();
+  });
+});
+
+describe('F22: deleting a track', () => {
+  it('removes it from the list and the code', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Delete Drums' }));
+    expect(tracks()).toHaveLength(0);
+    expect(code()).toContain('silence');
+  });
+});
+
+describe('Clear workspace', () => {
+  it('is disabled when there is nothing to clear', () => {
+    expect(screen.getByRole('button', { name: 'Clear workspace' })).toBeDisabled();
+  });
+
+  it('asks first, then removes every track (Cancel keeps them)', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await add('Grand Piano');
+    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(tracks()).toHaveLength(2);
+
+    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+    expect(tracks()).toHaveLength(0);
+    expect(code()).toContain('silence');
+    expect(within(editor()).getByText(/Add a track from the left/)).toBeInTheDocument();
+  });
+});
+
+describe('I2: controls have descriptive tooltips', () => {
+  it('Mute, Solo, Play and Tempo', async () => {
+    await add('Drum Kit');
+    expect(screen.getByRole('button', { name: 'Mute Drums' })).toHaveAttribute('title', expect.stringMatching(/mute/i));
+    expect(screen.getByRole('button', { name: 'Solo Drums' })).toHaveAttribute('title', expect.stringMatching(/solo/i));
+    expect(screen.getByRole('button', { name: 'Play' })).toHaveAttribute('title', expect.stringMatching(/.+/));
+    expect(screen.getByRole('slider', { name: 'Tempo' })).toHaveAttribute('title', expect.stringMatching(/.+/));
+  });
+});
+
+describe('I3 / I4: the selected track is highlighted and its editor shown, in its category colour', () => {
+  it('moves the highlight and editor to the clicked track', async () => {
+    await add('Drum Kit');
+    await add('Harp');
+    await userEvent.click(trackHead('Drums'));
+    expect(trackHead('Drums')).toHaveAttribute('aria-current', 'true');
+    expect(trackHead('Harp')).toHaveAttribute('aria-current', 'false');
+    expect(within(editor()).getByRole('heading', { name: 'Drums' })).toBeInTheDocument();
+    expect(editor()).toHaveClass('type-drums');
+    await userEvent.click(trackHead('Harp'));
+    expect(editor()).toHaveClass('cat-strings');
   });
 });
 

@@ -1,50 +1,190 @@
-/* Global base styles and classes shared by several components.
-   Component-specific styles live next to each component (e.g. components/TrackRow.css). */
+/* Global tokens, base styles and classes shared by several components.
+   Component-specific styles live next to each component (e.g. components/TrackList.css). */
 :root {
-  font-family: system-ui, sans-serif;
-  color: #1d1d1f;
-  background: #f5f5f7;
+  --bg: #f5f3f8;
+  --surface: #ffffff;
+  --surface-2: #f0edf5;
+  --fg: #1f1a27;
+  --muted: #625b6e;
+  --line: #e2dde9;
+  --accent: #613b81;
+  --accent-soft: #ece4f5;
+  --on-accent: #ffffff;
+  --nav: #613b81;
+  --nav-fg: #ffffff;
+  --nav-dim: rgb(255 255 255 / 0.62);
+  --code-bg: #1e1e2e;
+  --code-fg: #cdd6f4;
+  --code-muted: #a6adc8;
+  --code-hl: #313244;
+  --code-line: #45475a;
+  --cell: #ffffff;
+  --cell-alt: #f1eef6;
+  --cell-line: #d3cddc;
+  --key-black: #2b2533;
+  --key-black-fg: #ffffff;
+  --danger: #c0392b;
+  --on-danger: #ffffff;
+  --solo: #e9b90f;
+  /* One colour per track category, dark enough for white text (WCAG AA). */
+  --drums: #9f6806;
+  --keys: #188352;
+  --mallets: #0a818d;
+  --strings: #c04f38;
+  --winds: #386fd3;
+  --synths: #a83db5;
+  /* Text on a solid category colour. */
+  --on-type: #ffffff;
+  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--fg);
+  background: var(--bg);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #131018;
+    --surface: #1c1823;
+    --surface-2: #241f2d;
+    --fg: #ece8f2;
+    --muted: #aaa2b8;
+    --line: #322c3c;
+    --accent: #a77bd0;
+    --accent-soft: #2f2440;
+    --on-accent: #150f1c;
+    --nav: #3f2656;
+    --code-bg: #0e0c13;
+    --code-hl: #2a2838;
+    --code-line: #3a3850;
+    --cell: #241f2d;
+    --cell-alt: #2b2535;
+    --cell-line: #3d3648;
+    --key-black: #0b090e;
+    --key-black-fg: #e8e3ee;
+    --danger: #ef6b5b;
+    --on-danger: #15121a;
+    --on-type: #15121a;
+    --solo: #f2c94c;
+    --drums: #f0a62a;
+    --keys: #34c27e;
+    --mallets: #2bc2cd;
+    --strings: #ef7d62;
+    --winds: #6797f2;
+    --synths: #d06ad6;
+    color-scheme: dark;
+  }
+}
+
+/* Track colour: drums, or the instrument's category. Components read var(--type). */
+.type-drums {
+  --type: var(--drums);
+}
+.cat-keys {
+  --type: var(--keys);
+}
+.cat-mallets {
+  --type: var(--mallets);
+}
+.cat-strings {
+  --type: var(--strings);
+}
+.cat-winds {
+  --type: var(--winds);
+}
+.cat-synths {
+  --type: var(--synths);
+}
+
+* {
+  box-sizing: border-box;
 }
 body {
   margin: 0;
+  background: var(--bg);
 }
-h1 {
-  font-size: 1.2rem;
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* Card container used by the sidebar, track list, editor and code panel. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.8rem;
+  min-width: 0;
+}
+
+/* Small uppercase section label. */
+.label {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* Muted hint text. */
+.hint {
+  color: var(--muted);
+  font-size: 0.82rem;
   margin: 0;
 }
-h2 {
-  font-size: 0.95rem;
-  margin: 0 0 0.5rem;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: #555;
-}
-h3 {
+
+/* Plain secondary button. */
+.btn {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 0.3rem 0.7rem;
   font-size: 0.85rem;
-  margin: 0.25rem 0 0.4rem;
-  color: #333;
+}
+.btn:hover {
+  background: var(--surface-2);
 }
 
-/* Card container used by BlockPalette, Workspace, and CodePanel */
-.panel {
-  background: #fff;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 0.75rem;
-  overflow: auto;
+/* Borderless icon button (✕ delete etc.). */
+.icon-btn {
+  background: none;
+  border: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+  padding: 0.2rem 0.35rem;
+  border-radius: 4px;
+}
+.icon-btn:hover {
+  color: var(--danger);
 }
 
-/* Card container used by BlockPalette, Workspace, and CodePanel */
-.panel-codepanel {
-  background: #030303;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  padding: 0.75rem;
-  overflow: auto;
+select {
+  padding: 0.2rem 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
 }
 
-/* Muted hint text used by BlockPalette and Workspace */
-.placeholder {
-  color: #888;
-  font-size: 0.9rem;
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
 }
