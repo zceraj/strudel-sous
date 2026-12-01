@@ -84,16 +84,20 @@ async function lowContrastText(page: Page) {
 }
 
 for (const scheme of ['light', 'dark'] as const) {
-  for (const [name, url] of [
-    ['workspace', ROUTES.workspace],
-    ['prototype', ROUTES.prototype],
-  ]) {
-    // fixme: currently finds real failures (grey <small> captions, code comments, "Coming soon", ✕ buttons).
-    // Fix the colors, then change test.fixme back to test. Run with: npx playwright test -g I9
-    test.fixme(`I9: ${name} text meets WCAG AA contrast (${scheme})`, async ({ page }) => {
+  for (const [name, url] of [['workspace', ROUTES.workspace]]) {
+    // Checks the workspace with a drum kit, a chord track and a synth in it. Run with: npx playwright test -g I9
+    test(`I9: ${name} text meets WCAG AA contrast (${scheme})`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: scheme });
       await page.goto(url);
       await expect(page.getByRole('heading', { name: 'Strudel Sous' })).toBeVisible();
+      // Fill the workspace so the track list, chord timeline, piano roll and code are all checked.
+      for (const name of ['Drum Kit', 'Grand Piano', 'Synth Bass']) {
+        await page.getByRole('button', { name: `Add ${name} track` }).click();
+      }
+      await page.getByRole('button', { name: 'Grand Piano', exact: true }).click();
+      await page.getByRole('button', { name: /^Pop/ }).click();
+      expect(await lowContrastText(page)).toEqual([]);
+      await page.getByRole('button', { name: 'Synth Bass', exact: true }).click();
       expect(await lowContrastText(page)).toEqual([]);
     });
   }

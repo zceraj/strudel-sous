@@ -1,54 +1,49 @@
 import './PlaybackControls.css';
-import { useState } from 'react';
-import { play, stop } from '../controller/strudelEngine';
 
 interface Props {
-  code: string;
-  cpm: number;
-  onCpmChange: (cpm: number) => void;
+  bpm: number;
+  onBpmChange: (bpm: number) => void;
+  playing: boolean;
+  onPlay: () => void;
+  onStop: () => void;
+  error: string | null;
 }
 
-export default function PlaybackControls({ code, cpm, onCpmChange }: Props) {
-  const [playing, setPlaying] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const handlePlay = async () => {
-    try {
-      setError(null);
-      await play(code);
-      setPlaying(true);
-    } catch (e) {
-      // TODO: translate Strudel errors into beginner-friendly messages.
-      setError(e instanceof Error ? e.message : String(e));
-    }
-  };
-
-  const handleStop = () => {
-    stop();
-    setPlaying(false);
-  };
-
+/** Toolbar: a short note on the left, tempo and the Play / Stop button on the right. */
+export default function PlaybackControls({ bpm, onBpmChange, playing, onPlay, onStop, error }: Props) {
   return (
-    <div className="playback" aria-label="Playback controls">
-      <button type="button" onClick={handlePlay}>
-        {playing ? 'Update' : 'Play'}
-      </button>
-      <button type="button" onClick={handleStop} disabled={!playing}>
-        Stop
-      </button>
-      <label>
+    <div className="toolbar" aria-label="Playback controls">
+      {error ? (
+        <p className="toolbar-error" role="alert">
+          {error}
+        </p>
+      ) : (
+        <p className="hint">The first Play loads the sound libraries, so it can take a few seconds.</p>
+      )}
+      <label className="tempo" title="Tempo in beats per minute">
         Tempo
         <input
           type="range"
-          min={10}
-          max={80}
-          value={cpm}
-          onChange={(e) => onCpmChange(Number(e.target.value))}
+          min={60}
+          max={180}
+          value={bpm}
+          onChange={(e) => onBpmChange(Number(e.target.value))}
           aria-label="Tempo"
+          title="Tempo in beats per minute"
         />
-        {cpm} cpm
+        <output>{bpm} BPM</output>
       </label>
-      {error && <span role="alert">{error}</span>}
+      <button
+        type="button"
+        className="transport"
+        onClick={playing ? onStop : onPlay}
+        aria-label={playing ? 'Stop' : 'Play'}
+        title={playing ? 'Stop playback' : 'Play all tracks'}
+      >
+        <svg viewBox="0 0 14 14" aria-hidden="true">
+          {playing ? <rect x="2" y="2" width="10" height="10" rx="1" /> : <path d="M3 1.5v11l9.5-5.5z" />}
+        </svg>
+      </button>
     </div>
   );
 }

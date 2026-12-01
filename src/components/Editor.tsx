@@ -1,0 +1,41 @@
+import type { PlayPosition } from '../controller/usePlayback';
+import type { TrackChanges } from '../controller/useProject';
+import type { Track } from '../model';
+import DrumEditor from './DrumEditor';
+import InstrumentEditor from './InstrumentEditor';
+import { trackColor, trackSubtitle } from './trackColor';
+import './Editor.css';
+
+interface Props {
+  track: Track | undefined;
+  onChange: (changes: TrackChanges) => void;
+  position: PlayPosition | null;
+}
+
+/** Editor for the selected track: a drum grid, or chords / notes for instruments. */
+export default function Editor({ track, onChange, position }: Props) {
+  return (
+    <section className={`panel editor ${track ? trackColor(track) : ''}`} aria-label="Editor">
+      {!track ? (
+        <p className="hint">Add a track from the left, then select it to edit it here.</p>
+      ) : (
+        <>
+          <div className="editor-title">
+            <h2>{track.name}</h2>
+            <span>{trackSubtitle(track)}</span>
+          </div>
+          {track.type === 'drums' ? (
+            <DrumEditor track={track} onChange={onChange} playStep={position?.step ?? null} />
+          ) : (
+            <InstrumentEditor
+              track={track}
+              onChange={onChange}
+              playStep={position?.step ?? null}
+              playBar={position?.bar ?? null}
+            />
+          )}
+        </>
+      )}
+    </section>
+  );
+}

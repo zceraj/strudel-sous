@@ -2,39 +2,35 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  padding: 0.6rem 1rem;
-  background: #613b81;
-  color: #cdd6f4;
+  gap: 0.5rem 1.5rem;
+  padding: 0.65rem 1rem;
+  background: var(--nav);
+  color: var(--nav-fg);
   flex-wrap: wrap;
 }
 .navbar-brand {
-  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--nav-fg);
 }
 .navbar-links {
   display: flex;
-  gap: 1.5rem;
+  gap: 0.4rem 1.4rem;
   flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
+  font-size: 0.88rem;
 }
 .navbar-links a {
-  color: #a6adc8;
+  color: var(--nav-fg);
   text-decoration: none;
-  font-size: 0.9rem;
-}
-.navbar-links a:hover {
-  color: #fff;
 }
 .navbar-links a[aria-current='page'] {
-  color: #fff;
   font-weight: 600;
 }
 /* Pages that don't exist yet */
-.navbar-links a.coming-soon,
-.navbar-links a.coming-soon:hover {
-  color: #c8c8c8;
-  opacity: 0.6;
+.navbar-links a.coming-soon {
+  color: var(--nav-dim);
   cursor: default;
 }

@@ -1,24 +1,62 @@
-import './App.css';
+import { useState } from 'react';
+import { usePlayback } from '../controller/usePlayback';
 import { useProject } from '../controller/useProject';
-import BlockPalette from './BlockPalette';
+import { createTrackFromSpec } from '../model';
 import CodePanel from './CodePanel';
+import Editor from './Editor';
 import NavBar from './NavBar';
+import Palette from './Palette';
 import PlaybackControls from './PlaybackControls';
-import Workspace from './Workspace';
+import TrackList from './TrackList';
+import './App.css';
 
 export default function App() {
-  const { project, code, addTrack, updateTrack, removeTrack, setCpm } = useProject();
+  const { project, lines, code, addTrack, updateTrack, removeTrack, setBpm } = useProject();
+  const playback = usePlayback(code);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = project.tracks.find((t) => t.id === selectedId);
+
+  const add = (spec: string) => {
+    const track = createTrackFromSpec(spec);
+    addTrack(track);
+    setSelectedId(track.id);
+  };
+
+  const remove = (id: string) => {
+    removeTrack(id);
+    if (id === selectedId) setSelectedId(null);
+  };
 
   return (
     <div className="app">
       <NavBar />
-      <div className="app-toolbar">
-        <PlaybackControls code={code} cpm={project.cpm} onCpmChange={setCpm} />
-      </div>
+      <PlaybackControls
+        bpm={project.bpm}
+        onBpmChange={setBpm}
+        playing={playback.playing}
+        onPlay={playback.start}
+        onStop={playback.stop}
+        error={playback.error}
+      />
       <main className="app-main">
-        <BlockPalette onAddTrack={addTrack} />
-        <Workspace tracks={project.tracks} onUpdateTrack={updateTrack} onRemoveTrack={removeTrack} />
-        <CodePanel code={code} />
+        <Palette onAdd={add} />
+        <div className="app-center">
+          <TrackList
+            tracks={project.tracks}
+            selectedId={selectedId}
+            playStep={playback.position?.step ?? null}
+            onSelect={setSelectedId}
+            onChange={updateTrack}
+            onRemove={remove}
+            onAdd={add}
+          />
+          <Editor
+            track={selected}
+            onChange={(c) => selected && updateTrack(selected.id, c)}
+            position={playback.position}
+          />
+        </div>
+        <CodePanel lines={lines} selectedId={selectedId} />
       </main>
     </div>
   );
