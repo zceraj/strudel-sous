@@ -1,0 +1,85 @@
+.palette {
+  grid-area: palette;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  align-self: start;
+  position: sticky;
+  top: 0.75rem;
+}
+.palette-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  max-height: calc(100vh - 10rem);
+  overflow-y: auto;
+  margin-right: -0.4rem;
+  padding-right: 0.4rem;
+}
+.pal-group {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.pal-group .label {
+  font-family: var(--font-body);
+  margin-bottom: 2px;
+}
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: 0.38rem 0.6rem;
+  text-align: left;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--type);
+  border-radius: 6px;
+  background: var(--surface);
+  cursor: grab;
+  font-size: 0.87rem;
+}
+.tile:hover {
+  border-color: var(--type);
+  background: color-mix(in srgb, var(--type) 8%, var(--surface));
+}
+.tile:active {
+  cursor: grabbing;
+}
+.tile b {
+  font-weight: 600;
+}
+.tile small {
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+.tile.dragging {
+  opacity: 0.45;
+}
+
+@media (max-width: 760px) {
+  .palette {
+    position: static;
+  }
+  .palette-body {
+    max-height: none;
+    overflow: visible;
+    margin-right: 0;
+    padding-right: 0;
+  }
+  .pal-group {
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+  .pal-group .label {
+    flex: none;
+    width: 4.5rem;
+  }
+  .tile {
+    width: auto;
+    flex: none;
+  }
+}

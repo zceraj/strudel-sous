@@ -14,13 +14,15 @@ Everything in Strudel happens in a text editor. Beginners have to learn JavaScri
 
 **Strudel Sous** is a visual interface for Strudel that replaces typing with direct actions, lays patterns out visually, gives immediate feedback, and prevents invalid code. It always shows the Strudel code it generates, so users can connect what they see and hear to the actual language and learn it over time.
 
-Planned features:
+What the workspace does now:
 
-- Drag-and-drop **sound blocks** (drums, synths, samples) to start tracks
-- **Effect blocks** (filter, reverb, delay) and **pattern blocks** for rhythm
-- Sliders, dropdowns, and note pickers instead of typed values
-- A live, editable **code panel** that stays in sync with the blocks
-- **Multiple tracks**, a timeline view, and familiar playback controls
+- **Drag a drum kit or an instrument** from the sidebar onto the tracks (or click it). Instruments are grouped by type (keys, mallets, strings, winds, synths), each with its own colour.
+- **Drum kits** use a step sequencer: one row per drum, 68 drum machines to choose from, and a sample picker per drum.
+- **Instruments** have two views: **Chords** (pick chords that fit the key and place them on a 4-bar timeline, down to eighth notes) and **Notes** (a piano roll with held notes, a playable keyboard and computer-key "musical typing", with optional recording into the pattern).
+- Sliders, dropdowns and steppers instead of typed values: tempo, volume, mute/solo, key, scale, chord style, FM and vibrato for synths.
+- A **code panel** that shows the generated Strudel code live and highlights the selected track's lines.
+
+Planned: saving projects, accounts, a community page, and an editable code panel that syncs back to the workspace.
 
 ### Target Users
 

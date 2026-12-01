@@ -1,0 +1,121 @@
+.track-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.track {
+  display: grid;
+  grid-template-columns: minmax(170px, 220px) auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.35rem 0.45rem;
+  border-left: 4px solid var(--type);
+  border-radius: 4px;
+  background: var(--surface-2);
+  cursor: pointer;
+}
+.track.selected {
+  background: color-mix(in srgb, var(--type) 16%, var(--surface));
+  box-shadow: 0 0 0 2px var(--type);
+}
+.track.muted {
+  opacity: 0.55;
+}
+.track-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.track-name {
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  font-weight: 700;
+  font-size: 0.92rem;
+}
+.track-sound {
+  width: 100%;
+  max-width: 180px;
+  font-size: 0.76rem;
+  padding: 0.1rem 0.25rem;
+  border-color: color-mix(in srgb, var(--type) 45%, var(--line));
+}
+.track-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.track-ctrls input[type='range'] {
+  width: 72px;
+  accent-color: var(--accent);
+}
+.ms {
+  width: 1.65rem;
+  height: 1.65rem;
+  padding: 0;
+  border: 1px solid var(--cell-line);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.ms.m[aria-pressed='true'] {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--on-danger);
+}
+.ms.s[aria-pressed='true'] {
+  background: var(--solo);
+  border-color: var(--solo);
+  color: #2a2100;
+}
+/* Small overview of the bar, like a region in a DAW timeline. */
+.region {
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 2px;
+  height: 2rem;
+  padding: 4px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--type) 22%, var(--surface));
+}
+.region i {
+  border-radius: 2px;
+}
+.region i.on {
+  background: var(--type);
+}
+.region i.playing {
+  box-shadow: 0 0 0 2px var(--fg) inset;
+}
+.drop {
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  padding: 0.6rem;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+.tracks-panel.drag-over .drop {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--fg);
+}
+
+@media (max-width: 760px) {
+  .track {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .track-ctrls {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .region {
+    grid-column: 1 / -1;
+  }
+}

@@ -9,7 +9,6 @@ import { expect, type Page } from '@playwright/test';
 
 export const ROUTES = {
   workspace: '/',
-  prototype: '/prototype.html',
   register: '/register',
   login: '/login',
   home: '/home',
@@ -72,8 +71,15 @@ export async function saveProject(page: Page) {
 
 export const generatedCode = (page: Page) => page.getByTestId('generated-code');
 
-/** Prototype: the track header button in the track list (its name starts with the track name). */
+/** The track's name button in the track list. */
 export const trackHead = (page: Page, name: string) =>
-  page.getByRole('list', { name: 'Tracks' }).getByRole('button', { name: new RegExp(`^${name}`) });
+  page.getByRole('list', { name: 'Tracks' }).getByRole('button', { name, exact: true });
+
+/** Click a sidebar tile to add a track ("Drum Kit", "Grand Piano", ...). */
+export const addTrack = (page: Page, name: string) =>
+  page
+    .getByRole('complementary', { name: 'Instruments' })
+    .getByRole('button', { name: `Add ${name} track` })
+    .click();
 
 export const editor = (page: Page) => page.getByLabel('Editor');
