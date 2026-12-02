@@ -4,7 +4,7 @@ import react from '@vitejs/plugin-react';
 
 export default defineConfig({
   plugins: [react()],
-  // CI sets BASE_PATH (e.g. /gui-project-group4/) for GitHub Pages; local dev and tests use '/'.
+  // CI sets BASE_PATH (e.g. /strudel-sous/) for GitHub Pages; local dev and tests use '/'.
   base: process.env.BASE_PATH ?? '/',
   // Vitest (unit + component tests). Browser end-to-end tests live in tests/e2e and run with Playwright.
   test: {
