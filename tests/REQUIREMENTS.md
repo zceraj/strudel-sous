@@ -10,31 +10,31 @@ The workspace tests run against the real app (`/`), with the audio engine stubbe
 
 ## Functional
 
-| ID  | Status | Tests                                                                                                                                            |
-| --- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| F1  | ⏳     | `e2e/auth.spec.ts`                                                                                                                               |
-| F2  | ⏳     | `e2e/auth.spec.ts` (missing fields, mismatched passwords, bad email, duplicate email, wrong password)                                            |
-| F3  | ⏳     | `e2e/auth.spec.ts`                                                                                                                               |
-| F4  | ✅     | `model/project.test.ts`, `components/App.test.tsx`, `e2e/workspace.spec.ts` (new project and new tracks start empty) · ⏳ `e2e/projects.spec.ts` |
-| F5  | ⏳     | `e2e/auth.spec.ts` (shown, skip, complete, not shown again)                                                                                      |
-| F6  | ✅     | `components/App.test.tsx` (click and drag-and-drop), `model/project.test.ts`, `e2e/workspace.spec.ts` (drag onto the tracks)                     |
-| F7  | ✅     | `components/App.test.tsx` (drum step, piano-roll note, chord), `model/codegen.test.ts`, `e2e/workspace.spec.ts`                                  |
-| F8  | ✅     | `components/App.test.tsx`, `e2e/workspace.spec.ts`                                                                                               |
-| F9  | ✅     | `components/App.test.tsx` (kit, instrument), `model/project.test.ts` (kit → `.bank()`), `model/codegen.test.ts`                                  |
-| F10 | ✅     | `components/App.test.tsx` (tempo, volume, FM, play style), `model/project.test.ts`, `model/codegen.test.ts`                                      |
-| F11 | ✅ 👤  | `components/App.test.tsx`, `e2e/workspace.spec.ts` (code sent to Strudel) · manual: audio is heard                                               |
-| F12 | ✅ 👤  | `components/App.test.tsx`, `model/codegen.test.ts`, `e2e/workspace.spec.ts` · manual: audio is heard                                             |
-| F13 | ✅     | `components/App.test.tsx` (no text box, selected track highlighted, collapse), `model/codegen.test.ts`                                           |
-| F14 | ⏳     | `e2e/projects.spec.ts`, `integration/planned.test.ts`                                                                                            |
-| F15 | ⏳     | `e2e/projects.spec.ts` (in-app navigation, closing the tab, no warning after save)                                                               |
-| F16 | ⏳     | `e2e/projects.spec.ts`                                                                                                                           |
-| F17 | ⏳     | `e2e/projects.spec.ts`                                                                                                                           |
-| F18 | ⏳     | `e2e/community.spec.ts` (success + missing title)                                                                                                |
-| F19 | ⏳     | `e2e/community.spec.ts`                                                                                                                          |
-| F20 | ⏳     | `e2e/community.spec.ts`                                                                                                                          |
-| F21 | ⏳     | `e2e/projects.spec.ts` (Strudel code + project file)                                                                                             |
-| F22 | 🟡     | delete: `components/App.test.tsx`, `model/project.test.ts` · rename/duplicate/reorder: `it.todo`                                                 |
-| F23 | ⏳     | `integration/planned.test.ts` (the code panel is not editable yet)                                                                               |
+| ID  | Status | Tests                                                                                                                                               |
+| --- | ------ | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| F1  | ⏳     | `e2e/auth.spec.ts`                                                                                                                                  |
+| F2  | ⏳     | `e2e/auth.spec.ts` (missing fields, mismatched passwords, bad email, duplicate email, wrong password)                                               |
+| F3  | ⏳     | `e2e/auth.spec.ts`                                                                                                                                  |
+| F4  | ✅     | `model/project.test.ts`, `components/App.test.tsx`, `e2e/workspace.spec.ts` (new project and new tracks start empty) · ⏳ `e2e/projects.spec.ts`    |
+| F5  | ⏳     | `e2e/auth.spec.ts` (shown, skip, complete, not shown again)                                                                                         |
+| F6  | ✅     | `components/App.test.tsx` (click and drag-and-drop), `model/project.test.ts`, `e2e/workspace.spec.ts` (drag onto the tracks)                        |
+| F7  | ✅     | `components/App.test.tsx` (drum step, piano-roll note, chord), `model/codegen.test.ts`, `e2e/workspace.spec.ts`                                     |
+| F8  | ✅     | `components/App.test.tsx`, `e2e/workspace.spec.ts`                                                                                                  |
+| F9  | ✅     | `components/App.test.tsx` (kit, instrument), `model/project.test.ts` (kit → `.bank()`), `model/codegen.test.ts`                                     |
+| F10 | ✅     | `components/App.test.tsx` (tempo, volume, FM, play style), `model/project.test.ts`, `model/codegen.test.ts`                                         |
+| F11 | ✅ 👤  | `components/App.test.tsx`, `e2e/workspace.spec.ts` (code sent to Strudel), `e2e/mobile-audio.spec.ts` (phone audio unlock) · manual: audio is heard |
+| F12 | ✅ 👤  | `components/App.test.tsx`, `model/codegen.test.ts`, `e2e/workspace.spec.ts` · manual: audio is heard                                                |
+| F13 | ✅     | `components/App.test.tsx` (no text box, selected track highlighted, collapse), `model/codegen.test.ts`                                              |
+| F14 | ⏳     | `e2e/projects.spec.ts`, `integration/planned.test.ts`                                                                                               |
+| F15 | ⏳     | `e2e/projects.spec.ts` (in-app navigation, closing the tab, no warning after save)                                                                  |
+| F16 | ⏳     | `e2e/projects.spec.ts`                                                                                                                              |
+| F17 | ⏳     | `e2e/projects.spec.ts`                                                                                                                              |
+| F18 | ⏳     | `e2e/community.spec.ts` (success + missing title)                                                                                                   |
+| F19 | ⏳     | `e2e/community.spec.ts`                                                                                                                             |
+| F20 | ⏳     | `e2e/community.spec.ts`                                                                                                                             |
+| F21 | ⏳     | `e2e/projects.spec.ts` (Strudel code + project file)                                                                                                |
+| F22 | 🟡     | delete: `components/App.test.tsx`, `model/project.test.ts` · rename/duplicate/reorder: `it.todo`                                                    |
+| F23 | ⏳     | `integration/planned.test.ts` (the code panel is not editable yet)                                                                                  |
 
 ## Data
 

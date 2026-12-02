@@ -44,8 +44,8 @@ We are five students in Northeastern's GUI Programming course (Fall 2026).
 
 1. Clone the repository and install dependencies:
    ```bash
-   git clone https://github.com/zceraj/gui-project-group4.git
-   cd gui-project-group4
+   git clone https://github.com/zceraj/strudel-sous.git
+   cd strudel-sous
    npm install
    ```
 2. Start the app:
