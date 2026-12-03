@@ -139,32 +139,33 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             );
           })}
         </ol>
-        <select
-          className="song-add"
-          value=""
-          aria-label="Add section"
-          title="Add section"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (!v) return;
-            if (v === 'new') onChange((p) => addSection(p, at));
-            else if (v === 'copy') onChange((p) => addSection(p, at, section?.id));
-            else onChange((p) => repeatSection(p, v.slice('repeat:'.length), at));
-            onIndex(at);
-          }}
-        >
-          {/* Shown on the closed control only: a plain "+". The list holds the real choices. */}
-          <option value="" hidden>
-            +
-          </option>
-          <option value="new">New empty section</option>
-          {section && <option value="copy">New section, copied from {section.name}</option>}
-          {unique.map((s) => (
-            <option key={s.id} value={`repeat:${s.id}`}>
-              Play {s.name} again
-            </option>
-          ))}
-        </select>
+        {/* The "+" is drawn over the control, so the menu itself can use small text. */}
+        <span className="song-add-wrap">
+          <select
+            className="song-add"
+            value=""
+            aria-label="Add section"
+            title="Add section"
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v) return;
+              if (v === 'new') onChange((p) => addSection(p, at));
+              else if (v === 'copy') onChange((p) => addSection(p, at, section?.id));
+              else onChange((p) => repeatSection(p, v.slice('repeat:'.length), at));
+              onIndex(at);
+            }}
+          >
+            {/* Empty on the closed control (the "+" is drawn over it); not listed in the menu. */}
+            <option value="" hidden></option>
+            <option value="new">New empty section</option>
+            {section && <option value="copy">New section, copied from {section.name}</option>}
+            {unique.map((s) => (
+              <option key={s.id} value={`repeat:${s.id}`}>
+                Play {s.name} again
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
 
       {section && (
