@@ -445,12 +445,36 @@ describe('sections and the song', () => {
     expect(code()).toContain('const verse = drums.mask("<0 0 1 1 1 1 1 1>")');
 
     // Rename (picked from a list, no typing), shorten, and play the intro again at the end.
-    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Name' }), 'Drop');
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Section name' }), 'Drop');
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Length' }), '4');
     const again = within(song()).getByRole('option', { name: 'Play Intro again' }) as HTMLOptionElement;
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), again.value);
     expect(code()).toContain('arrange(\n  [8, intro],\n  [4, drop],\n  [8, intro],\n)');
     expect(within(sections()).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('a section can have a custom name typed in, from the bottom of the name list', async () => {
+    const name = () => within(song()).getByRole('combobox', { name: 'Section name' });
+    expect(within(song()).queryByRole('textbox')).toBeNull(); // no text box until asked for
+    await userEvent.selectOptions(name(), 'Custom name…');
+    const box = within(song()).getByRole('textbox', { name: 'Custom section name' });
+    expect(box).toHaveFocus();
+    await userEvent.type(box, 'Pre-chorus{Enter}');
+    expect(within(sections()).getByRole('button', { name: 'Pre-chorus, 8 bars' })).toBeInTheDocument();
+    expect(name()).toHaveValue('Pre-chorus');
+
+    // Esc cancels, and an empty name changes nothing.
+    await userEvent.selectOptions(name(), 'Custom name…');
+    await userEvent.type(within(song()).getByRole('textbox', { name: 'Custom section name' }), ' again{Escape}');
+    expect(name()).toHaveValue('Pre-chorus');
+    await userEvent.selectOptions(name(), 'Custom name…');
+    await userEvent.clear(within(song()).getByRole('textbox', { name: 'Custom section name' }));
+    await userEvent.keyboard('{Enter}');
+    expect(name()).toHaveValue('Pre-chorus');
+
+    // Its code name follows: a second section makes the song use named sections.
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
+    expect(code()).toContain('[8, preChorus],');
   });
 
   it('new tracks join the selected section, and a section can loop on its own', async () => {

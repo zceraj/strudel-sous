@@ -116,3 +116,7 @@
   border-color: var(--accent);
   color: var(--on-accent);
 }
+.section-name {
+  font-weight: 600;
+  width: 9rem;
+}
