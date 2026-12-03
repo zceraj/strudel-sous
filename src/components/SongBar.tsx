@@ -14,8 +14,64 @@ import {
   type PlayPosition,
   type Project,
 } from '../model';
+import { useState } from 'react';
 import { Select } from './EditorParts';
 import './SongBar.css';
+
+/** The last option of the name list: switches to a text box for a name of your own. */
+const CUSTOM = '__custom__';
+
+/**
+ * The section's name: picked from a list (no typing needed), or "Custom name…" at the bottom of the
+ * list, which shows a text box until you press Enter (save) or Esc (cancel).
+ */
+function SectionName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = () => {
+    const typed = draft?.trim();
+    if (typed) onRename(typed);
+    setDraft(null);
+  };
+
+  if (draft != null) {
+    return (
+      <input
+        type="text"
+        className="section-name"
+        aria-label="Custom section name"
+        placeholder="Type a name, then Enter"
+        maxLength={24}
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    );
+  }
+
+  const names = SECTION_NAMES.includes(name) ? SECTION_NAMES : [name, ...SECTION_NAMES];
+  return (
+    <select
+      className="section-name"
+      aria-label="Section name"
+      value={name}
+      onChange={(e) =>
+        e.target.value === CUSTOM ? setDraft(SECTION_NAMES.includes(name) ? '' : name) : onRename(e.target.value)
+      }
+    >
+      {names.map((n) => (
+        <option key={n} value={n}>
+          {n}
+        </option>
+      ))}
+      <option value={CUSTOM}>Custom name…</option>
+    </select>
+  );
+}
 
 interface Props {
   project: Project;
@@ -110,14 +166,10 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
 
       {section && (
         <div className="section-tools" role="group" aria-label={`${section.name} section`}>
-          <Select
-            label="Name"
-            value={section.name}
-            // Picked from a list, not typed: the workspace never needs the keyboard.
-            options={(SECTION_NAMES.includes(section.name) ? SECTION_NAMES : [section.name, ...SECTION_NAMES]).map(
-              (n) => [n, n],
-            )}
-            onChange={(name) => onChange((p) => renameSection(p, section.id, name))}
+          <SectionName
+            key={section.id}
+            name={section.name}
+            onRename={(name) => onChange((p) => renameSection(p, section.id, name))}
           />
           <Select
             label="Length"
