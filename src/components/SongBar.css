@@ -29,32 +29,42 @@
   flex: 1;
   min-width: 0;
 }
-/* "+": a square as tall as the section blocks. Opening it lists the ways to add a section. */
-.song-add {
+/*
+ * "+": a square as tall as the section blocks. It is a dropdown of the ways to add a section; the menu
+ * takes its text size from the control, so the control has small text and the "+" is drawn on top.
+ */
+.song-add-wrap {
   --block-h: 2.9rem;
+  position: relative;
   flex: none;
   width: var(--block-h);
   height: var(--block-h);
+}
+.song-add-wrap::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 600;
+  pointer-events: none;
+}
+.song-add {
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
   border-radius: 5px;
   background: var(--surface);
-  color: var(--accent);
-  font-size: 1.4rem;
-  font-weight: 600;
-  text-align: center;
-  text-align-last: center;
+  color: var(--fg);
+  font-size: 0.78rem;
   appearance: none;
   cursor: pointer;
 }
 .song-add:hover {
   background: var(--accent-soft);
-}
-.song-add option {
-  font-size: 0.86rem;
-  font-weight: 400;
-  color: var(--fg);
-  text-align: left;
 }
 
 .song-lane {
