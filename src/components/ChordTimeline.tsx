@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { chordPreviewNotes, previewChord, previewNotes } from '../controller/preview';
 import {
-  CHORD_BARS,
-  CHORD_EIGHTHS,
   CHORD_LENGTHS,
+  BAR_OPTIONS,
   CHORD_SETS,
   EIGHTHS_PER_BAR,
+  MAX_BARS,
   NOTE_NAMES,
   chordFamily,
   chordName,
@@ -18,17 +18,17 @@ import './ChordTimeline.css';
 interface Props {
   track: InstrumentTrack;
   onChange: (changes: Partial<InstrumentTrack>) => void;
-  /** Playhead: bar of the timeline and sixteenth step within it, or null when stopped. */
+  /** Playhead: bar (counted up to MAX_BARS; this track uses it modulo its own length) and sixteenth step, or null when stopped. */
   playBar: number | null;
   playStep: number | null;
 }
 
 const blockAt = (chords: ChordBlock[], e: number) => chords.find((c) => e >= c.start && e < c.start + c.len);
-/** Longest a chord starting at `start` can be without running into the next chord. */
-const maxLen = (chords: ChordBlock[], start: number, except?: ChordBlock) =>
-  chords.filter((c) => c !== except && c.start > start).reduce((m, c) => Math.min(m, c.start), CHORD_EIGHTHS) - start;
+/** Longest a chord starting at `start` can be without running into the next chord or past the end of the loop. */
+const maxLen = (chords: ChordBlock[], start: number, total: number, except?: ChordBlock) =>
+  chords.filter((c) => c !== except && c.start > start).reduce((m, c) => Math.min(m, c.start), total) - start;
 
-/** Chords view: pick a chord that fits the key, then click or drag on a 4-bar timeline (smallest step: an eighth). */
+/** Chords view: pick a chord that fits the key, then click or drag on the track's timeline (smallest step: an eighth). */
 export default function ChordTimeline({ track, onChange, playBar, playStep }: Props) {
   const set = CHORD_SETS[chordFamily(track.scale)];
   const [armed, setArmed] = useState(0);
@@ -40,13 +40,15 @@ export default function ChordTimeline({ track, onChange, playBar, playStep }: Pr
   const drag = useRef<{ start: number } | null>(null);
 
   const chords = track.chords;
+  const total = track.bars * EIGHTHS_PER_BAR;
   const selected = selStart == null ? undefined : chords.find((c) => c.start === selStart);
   const setChords = (next: ChordBlock[]) => onChange({ chords: [...next].sort((a, b) => a.start - b.start) });
-  const playEighth = playBar == null || playStep == null ? null : playBar * EIGHTHS_PER_BAR + Math.floor(playStep / 2);
+  const bar = playBar == null ? null : playBar % track.bars;
+  const playEighth = bar == null || playStep == null ? null : bar * EIGHTHS_PER_BAR + Math.floor(playStep / 2);
 
   const place = (start: number): ChordBlock | null => {
     if (blockAt(chords, start)) return null;
-    const block = { degree: armed, start, len: Math.max(1, Math.min(newLen, maxLen(chords, start))) };
+    const block = { degree: armed, start, len: Math.max(1, Math.min(newLen, maxLen(chords, start, total))) };
     setChords([...chords, block]);
     setSelStart(start);
     previewChord(track, armed);
@@ -63,14 +65,12 @@ export default function ChordTimeline({ track, onChange, playBar, playStep }: Pr
     const move = (e: PointerEvent) => {
       if (!drag.current || !lane.current) return;
       const r = lane.current.getBoundingClientRect();
-      const pos = Math.max(
-        0,
-        Math.min(CHORD_EIGHTHS - 1, Math.floor(((e.clientX - r.left) / r.width) * CHORD_EIGHTHS)),
-      );
+      const end = latest.current.bars * EIGHTHS_PER_BAR;
+      const pos = Math.max(0, Math.min(end - 1, Math.floor(((e.clientX - r.left) / r.width) * end)));
       const cs = latest.current.chords;
       const block = cs.find((c) => c.start === drag.current!.start);
       if (!block) return;
-      const len = Math.max(1, Math.min(pos - block.start + 1, maxLen(cs, block.start, block)));
+      const len = Math.max(1, Math.min(pos - block.start + 1, maxLen(cs, block.start, end, block)));
       if (len !== block.len) onChange({ chords: cs.map((c) => (c === block ? { ...c, len } : c)) });
     };
     const up = () => (drag.current = null);
@@ -142,20 +142,20 @@ export default function ChordTimeline({ track, onChange, playBar, playStep }: Pr
         2 · Click or drag on the timeline to place it · drag a chord&apos;s right edge to make it longer · smallest step
         is an eighth note
       </span>
-      <div className="lane-scroll">
+      <div className="lane-scroll" style={{ '--eighths': total } as CSSProperties}>
         <div className="lane-ruler" aria-hidden="true">
-          {Array.from({ length: CHORD_BARS }, (_, b) => (
+          {Array.from({ length: track.bars }, (_, b) => (
             <span
               key={b}
               style={{ gridColumn: `${b * EIGHTHS_PER_BAR + 1} / span ${EIGHTHS_PER_BAR}` }}
-              className={b === playBar ? 'playing' : undefined}
+              className={b === bar ? 'playing' : undefined}
             >
               Bar {b + 1}
             </span>
           ))}
         </div>
         <div className="lane" ref={lane} role="group" aria-label="Chord timeline">
-          {Array.from({ length: CHORD_EIGHTHS }, (_, e) => (
+          {Array.from({ length: total }, (_, e) => (
             <button
               key={e}
               type="button"
@@ -218,7 +218,11 @@ export default function ChordTimeline({ track, onChange, playBar, playStep }: Pr
             className="chip"
             onClick={() => {
               let at = 0;
-              setChords(list.map(([degree, len]) => ({ degree, start: (at += len) - len, len })));
+              const next = list.map(([degree, len]) => ({ degree, start: (at += len) - len, len }));
+              // A progression longer than the loop makes the loop longer (to the next allowed length).
+              const needed = Math.ceil(at / EIGHTHS_PER_BAR);
+              const bars = BAR_OPTIONS.find((b) => b >= Math.max(needed, track.bars)) ?? MAX_BARS;
+              onChange({ chords: next, ...(bars !== track.bars && { bars }) });
               setSelStart(null);
             }}
           >

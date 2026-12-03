@@ -13,9 +13,37 @@
 .editor-title h2 {
   font-size: 1.05rem;
 }
-.editor-title span {
+.editor-title > span {
   color: var(--muted);
   font-size: 0.82rem;
+}
+/* Loop length sits at the right of the title row. */
+.loop-length {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.6rem;
+  font-size: 0.86rem;
+}
+.confirm {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+/* Bar tabs above a step grid when the loop is longer than one bar. */
+.bar-tabs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.8rem;
+}
+.bar-tabs .seg button {
+  padding: 0.25rem 0.7rem;
+}
+.bar-tabs .seg button.playing {
+  box-shadow: inset 0 -3px 0 var(--type, var(--accent));
 }
 .editor-top {
   display: flex;

@@ -2,18 +2,11 @@ import './NavBar.css';
 
 interface NavLink {
   label: string;
-  /** Leave out for pages that don't exist yet; they show greyed out and can't be clicked. */
-  href?: string;
+  href: string;
   current?: boolean;
 }
 
-const LINKS: NavLink[] = [
-  { label: 'Workspace', href: '#', current: true },
-  { label: 'My Projects' },
-  { label: 'Tutorial' },
-  { label: 'Community' },
-  { label: 'Contact' },
-];
+const LINKS: NavLink[] = [{ label: 'Workspace', href: '#', current: true }];
 
 /** Top navigation bar: app name on the left, page links on the right. */
 export default function NavBar() {
@@ -24,15 +17,9 @@ export default function NavBar() {
         <ul className="navbar-links">
           {LINKS.map((link) => (
             <li key={link.label}>
-              {link.href ? (
-                <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-                  {link.label}
-                </a>
-              ) : (
-                <a className="coming-soon" aria-disabled="true" title="Coming soon">
-                  {link.label}
-                </a>
-              )}
+              <a href={link.href} aria-current={link.current ? 'page' : undefined}>
+                {link.label}
+              </a>
             </li>
           ))}
         </ul>

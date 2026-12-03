@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
-import { STEPS, STEPS_PER_BEAT } from '../model';
+import { useState, type ReactNode } from 'react';
+import type { TrackChanges } from '../controller/useProject';
+import { BAR_OPTIONS, STEPS_PER_BAR, STEPS_PER_BEAT, resizeLosesContent, resizeTrack, type Track } from '../model';
 
 /**
  * Wrap step cells into one group per beat. Every group is the same width and the gap sits between
@@ -22,7 +23,7 @@ export function Ruler({ playStep }: { playStep: number | null }) {
   return (
     <div className="ruler" aria-hidden="true">
       <BeatGroups>
-        {Array.from({ length: STEPS }, (_, i) => (
+        {Array.from({ length: STEPS_PER_BAR }, (_, i) => (
           <span key={i} className={i === playStep ? 'playing' : undefined}>
             {i % STEPS_PER_BEAT === 0 ? i / STEPS_PER_BEAT + 1 : ''}
           </span>
@@ -81,5 +82,76 @@ export function Select<T extends string | number>({ label, value, options, onCha
         ))}
       </select>
     </label>
+  );
+}
+
+const barsLabel = (n: number) => `${n} bar${n > 1 ? 's' : ''}`;
+
+/**
+ * The track's loop length. Longer repeats what is there; shorter asks first if it would delete anything.
+ */
+export function LoopLength({ track, onChange }: { track: Track; onChange: (changes: TrackChanges) => void }) {
+  const [pending, setPending] = useState<number | null>(null);
+  const apply = (bars: number) => {
+    onChange(resizeTrack(track, bars));
+    setPending(null);
+  };
+  return (
+    <div className="loop-length">
+      <Select
+        label="Loop length"
+        value={track.bars}
+        options={BAR_OPTIONS.map((n) => [n, barsLabel(n)])}
+        onChange={(bars) => (resizeLosesContent(track, bars) ? setPending(bars) : apply(bars))}
+      />
+      {pending != null && (
+        <span className="confirm" role="group" aria-label="Confirm shorter loop">
+          Shortening to {barsLabel(pending)} deletes what is in bar{track.bars - pending > 1 ? 's' : ''} {pending + 1}
+          {track.bars - pending > 1 ? `–${track.bars}` : ''}.
+          <button type="button" className="btn danger" onClick={() => apply(pending)}>
+            Shorten
+          </button>
+          <button type="button" className="btn" onClick={() => setPending(null)}>
+            Cancel
+          </button>
+        </span>
+      )}
+    </div>
+  );
+}
+
+interface BarTabsProps {
+  bars: number;
+  /** The bar being edited (0-based). */
+  view: number;
+  onView: (bar: number) => void;
+  /** The bar of this track that is playing, or null. */
+  playBar: number | null;
+  /** Copy the bar being edited into every other bar. */
+  onCopy: () => void;
+}
+
+/** Which bar of a longer loop the grid shows: one tab per bar, the playing bar marked. */
+export function BarTabs({ bars, view, onView, playBar, onCopy }: BarTabsProps) {
+  if (bars <= 1) return null;
+  return (
+    <div className="bar-tabs">
+      <div className="seg" role="group" aria-label="Bar to edit">
+        {Array.from({ length: bars }, (_, b) => (
+          <button
+            key={b}
+            type="button"
+            aria-pressed={b === view}
+            className={b === playBar ? 'playing' : undefined}
+            onClick={() => onView(b)}
+          >
+            Bar {b + 1}
+          </button>
+        ))}
+      </div>
+      <button type="button" className="btn" onClick={onCopy} title="Replace every other bar with this one">
+        Copy bar {view + 1} to all bars
+      </button>
+    </div>
   );
 }

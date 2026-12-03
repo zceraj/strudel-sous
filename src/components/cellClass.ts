@@ -13,3 +13,7 @@ export function cellClass(on: boolean, step: number, playStep: number | null, ex
     .filter(Boolean)
     .join(' ');
 }
+
+/** The playhead step to show in a one-bar grid: only when the bar on screen is the one playing. */
+export const visibleStep = (playStep: number | null, playBar: number | null, view: number) =>
+  playBar === view ? playStep : null;

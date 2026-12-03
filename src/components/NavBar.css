@@ -2,25 +2,25 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1.5rem;
-  padding: 0.65rem 1rem;
+  gap: 0.6rem 1.8rem;
+  padding: 0.78rem 1.2rem;
   background: var(--nav);
   color: var(--nav-fg);
   flex-wrap: wrap;
 }
 .navbar-brand {
-  font-size: 1.2rem;
+  font-size: 1.44rem;
   font-weight: 700;
   color: var(--nav-fg);
 }
 .navbar-links {
   display: flex;
-  gap: 0.4rem 1.4rem;
+  gap: 0.48rem 1.68rem;
   flex-wrap: wrap;
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.88rem;
+  font-size: 1.06rem;
 }
 .navbar-links a {
   color: var(--nav-fg);
@@ -28,9 +28,4 @@
 }
 .navbar-links a[aria-current='page'] {
   font-weight: 600;
-}
-/* Pages that don't exist yet */
-.navbar-links a.coming-soon {
-  color: var(--nav-dim);
-  cursor: default;
 }

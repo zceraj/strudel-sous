@@ -221,6 +221,27 @@ describe('I5: the playhead follows Strudel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(editor().querySelectorAll('.cell.playing')).toHaveLength(0);
   });
+
+  it('the track area has a bar ruler as long as the longest loop, and one playhead line through every track', async () => {
+    const ruler = () => [...trackList().querySelectorAll('.timeline-ruler span')].map((s) => s.textContent);
+    expect(trackList().querySelector('.timeline-ruler')).toBeNull(); // no tracks, no ruler
+    await add('Drum Kit');
+    expect(ruler()).toEqual(['1']); // a 1-bar loop
+    await add('Grand Piano');
+    expect(ruler()).toEqual(['1', '2', '3', '4']); // chords loop over 4 bars
+    // Each strip covers the whole timeline: the 1-bar drum loop repeats across it.
+    for (const strip of trackList().querySelectorAll('.region')) expect(strip.children).toHaveLength(64);
+
+    expect(screen.queryByTestId('playhead')).toBeNull();
+    vi.mocked(getCycle).mockReturnValue(2.5); // bar 3, halfway through
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await act(() => new Promise((r) => setTimeout(r, 100)));
+    const line = screen.getByTestId('playhead').firstElementChild as HTMLElement;
+    expect(line.style.left).toBe('62.5%'); // (2 bars + 8 steps) of 64 steps
+    expect(trackList().querySelector('.timeline-ruler .playing')).toHaveTextContent('3');
+    await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
+    expect(screen.queryByTestId('playhead')).toBeNull();
+  });
 });
 
 describe('F12: mute and solo', () => {
@@ -331,10 +352,130 @@ describe('navigation bar', () => {
     expect(within(nav).getByRole('link', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
   });
 
-  it('shows the not-yet-built pages as disabled', () => {
+  it('does not show links to pages that are not built yet', () => {
     const nav = screen.getByRole('navigation', { name: 'Main' });
     for (const name of ['My Projects', 'Tutorial', 'Community', 'Contact']) {
-      expect(within(nav).getByText(name)).toHaveAttribute('aria-disabled', 'true');
+      expect(within(nav).queryByText(name)).not.toBeInTheDocument();
     }
+  });
+});
+
+describe('loop length and bar tabs', () => {
+  const lengthSelect = () => within(editor()).getByRole('combobox', { name: 'Loop length' });
+
+  it('a longer drum loop repeats the beat, and each bar can then be edited on its own', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    expect(within(editor()).queryByRole('group', { name: 'Bar to edit' })).toBeNull(); // 1 bar: no tabs
+    await userEvent.selectOptions(lengthSelect(), '4');
+    expect(code()).toContain('s("[bd ~ ~ ~] ~ ~ ~")'); // still the same every bar
+
+    const tabs = within(editor()).getByRole('group', { name: 'Bar to edit' });
+    await userEvent.click(within(tabs).getByRole('button', { name: 'Bar 4' }));
+    expect(within(editor()).getByRole('button', { name: 'Kick step 1' })).toHaveAttribute('aria-pressed', 'true');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Snare step 13' }));
+    expect(code()).toContain('s("[bd ~ ~ ~] ~ ~ ~, <~ ~ ~ [~ ~ ~ [sd ~ ~ ~]]>")'); // a fill in bar 4 only
+
+    // Copying bar 4 to every bar puts the snare everywhere.
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Copy bar 4 to all bars' }));
+    expect(code()).toContain('~ ~ ~ [sd ~ ~ ~]").bank');
+  });
+
+  it('asks before a shorter loop deletes bars', async () => {
+    await add('Drum Kit');
+    await userEvent.selectOptions(lengthSelect(), '2');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Bar 2' }));
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await userEvent.selectOptions(lengthSelect(), '1');
+    const confirm = within(editor()).getByRole('group', { name: 'Confirm shorter loop' });
+    expect(confirm).toHaveTextContent('deletes what is in bar 2');
+    await userEvent.click(within(confirm).getByRole('button', { name: 'Cancel' }));
+    expect(lengthSelect()).toHaveValue('2');
+    await userEvent.selectOptions(lengthSelect(), '1');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Shorten' }));
+    expect(lengthSelect()).toHaveValue('1');
+    expect(code()).not.toContain('bd');
+  });
+
+  it('a piano switched to Notes can use all 4 bars of its loop', async () => {
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Notes' }));
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Bar 3' }));
+    await userEvent.click(within(editor()).getByRole('button', { name: 'C4 step 1' }));
+    expect(code()).toContain('note("<~ ~ [c4 _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] ~>")');
+  });
+});
+
+describe('sections and the song', () => {
+  const song = () => screen.getByRole('region', { name: 'Song' });
+  const sections = () => within(song()).getByRole('list', { name: 'Sections in order' });
+
+  it('makes a song from the loop, adds sections, and chooses which tracks play in each', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await add('Grand Piano');
+    await userEvent.click(within(editor()).getByRole('button', { name: /^Pop/ }));
+    expect(code()).not.toContain('arrange(');
+
+    await userEvent.click(within(song()).getByRole('button', { name: 'Make a song' }));
+    expect(within(sections()).getByRole('button', { name: 'Intro, 8 bars' })).toHaveAttribute('aria-pressed', 'true');
+    expect(code()).toContain('arrange(\n  [8, intro],\n)');
+
+    // A new empty section after the intro; the drums play in it from bar 3.
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
+    expect(within(sections()).getByRole('button', { name: 'Verse, 8 bars' })).toHaveAttribute('aria-pressed', 'true');
+    expect(code()).toContain('const verse = silence');
+    await userEvent.click(within(trackList()).getByRole('checkbox', { name: 'Drums plays in Verse' }));
+    const bars = within(trackList()).getByRole('group', { name: 'Drums bars in Verse' });
+    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 1' }));
+    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 2' }));
+    expect(code()).toContain('const verse = drums.mask("<0 0 1 1 1 1 1 1>")');
+
+    // Rename, shorten, and play the intro again at the end.
+    await userEvent.clear(within(song()).getByRole('textbox', { name: 'Name' }));
+    await userEvent.type(within(song()).getByRole('textbox', { name: 'Name' }), 'Groove');
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Length' }), '4');
+    const again = within(song()).getByRole('option', { name: 'Play Intro again' }) as HTMLOptionElement;
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), again.value);
+    expect(code()).toContain('arrange(\n  [8, intro],\n  [4, groove],\n  [8, intro],\n)');
+    expect(within(sections()).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('new tracks join the selected section, and a section can loop on its own', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    await userEvent.click(within(song()).getByRole('button', { name: 'Make a song' }));
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
+    await add('Harp');
+    expect(within(trackList()).getByRole('checkbox', { name: 'Harp plays in Verse' })).toBeChecked();
+    await userEvent.click(within(sections()).getByRole('button', { name: 'Intro, 8 bars' }));
+    expect(within(trackList()).getByRole('checkbox', { name: 'Harp plays in Intro' })).not.toBeChecked();
+
+    await userEvent.click(within(song()).getByRole('button', { name: '⟳ Loop this section' }));
+    expect(code()).toContain('// Playing only "Intro", on repeat\nintro');
+    expect(code()).not.toContain('arrange(');
+  });
+
+  it('shows the playhead in the section that is playing', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(song()).getByRole('button', { name: 'Make a song' }));
+    await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
+    vi.mocked(getCycle).mockReturnValue(10); // bar 3 of the second section (8 + 2)
+    await userEvent.click(screen.getByRole('button', { name: 'Play' }));
+    await act(() => new Promise((r) => setTimeout(r, 100)));
+    expect(within(sections()).getByRole('button', { name: 'Verse, 8 bars, playing' })).toBeInTheDocument();
+    expect((screen.getByTestId('song-playhead') as HTMLElement).style.left).toBe('25%');
+    // The track area shows the Verse, so its playhead line is at bar 3 too.
+    expect((screen.getByTestId('playhead').firstElementChild as HTMLElement).style.left).toBe('25%');
+    await userEvent.click(within(sections()).getByRole('button', { name: /^Intro/ }));
+    expect(screen.queryByTestId('playhead')).toBeNull(); // the Intro isn't playing
+  });
+
+  it('removing the last section goes back to a plain loop', async () => {
+    await add('Drum Kit');
+    await userEvent.click(within(song()).getByRole('button', { name: 'Make a song' }));
+    await userEvent.click(within(song()).getByRole('button', { name: 'Remove from song' }));
+    expect(within(song()).getByRole('button', { name: 'Make a song' })).toBeInTheDocument();
+    expect(within(trackList()).queryByRole('checkbox')).toBeNull();
   });
 });
