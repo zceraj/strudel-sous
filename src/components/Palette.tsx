@@ -45,7 +45,7 @@ function Tile({
 export default function Palette({ onAdd }: Props) {
   return (
     <aside className="panel palette" aria-label="Instruments">
-      <p className="hint">Drag onto the tracks, or click to add.</p>
+      <p className="hint">Drag or click to add tracks.</p>
       <div className="palette-body">
         <section className="pal-group" aria-label="Drums">
           <h2 className="label">Drums</h2>

@@ -1,21 +1,126 @@
 import {
   SECTION_BAR_OPTIONS,
+  SECTION_NAMES,
   STEPS_PER_BAR,
   addSection,
   isSong,
-  moveInSong,
   removeFromSong,
   renameSection,
   repeatSection,
   sectionById,
   setSectionBars,
   songBars,
-  startSong,
   type PlayPosition,
   type Project,
 } from '../model';
+import { useState } from 'react';
 import { Select } from './EditorParts';
 import './SongBar.css';
+
+/** The song's name as the bar's title. Double-click it (or press Enter on it) to type a new one. */
+function SongName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = () => {
+    const typed = draft?.trim();
+    if (typed) onRename(typed);
+    setDraft(null);
+  };
+
+  if (draft != null) {
+    return (
+      <input
+        type="text"
+        className="song-name"
+        aria-label="Song name"
+        placeholder="Name your song"
+        maxLength={40}
+        autoFocus
+        value={draft}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    );
+  }
+
+  return (
+    <h2 className="song-name">
+      <button
+        type="button"
+        title="Double-click to rename your song"
+        aria-label={`${name}, rename song`}
+        onDoubleClick={() => setDraft(name)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            setDraft(name);
+          }
+        }}
+      >
+        {name}
+      </button>
+    </h2>
+  );
+}
+
+/** The last option of the name list: switches to a text box for a name of your own. */
+const CUSTOM = '__custom__';
+
+/**
+ * The section's name: picked from a list (no typing needed), or "Custom name…" at the bottom of the
+ * list, which shows a text box until you press Enter (save) or Esc (cancel).
+ */
+function SectionName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = () => {
+    const typed = draft?.trim();
+    if (typed) onRename(typed);
+    setDraft(null);
+  };
+
+  if (draft != null) {
+    return (
+      <input
+        type="text"
+        className="section-name"
+        aria-label="Custom section name"
+        placeholder="Type a name"
+        maxLength={24}
+        autoFocus
+        value={draft}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    );
+  }
+
+  const names = SECTION_NAMES.includes(name) ? SECTION_NAMES : [name, ...SECTION_NAMES];
+  return (
+    <select
+      className="section-name"
+      aria-label="Section name"
+      value={name}
+      onChange={(e) =>
+        e.target.value === CUSTOM ? setDraft(SECTION_NAMES.includes(name) ? '' : name) : onRename(e.target.value)
+      }
+    >
+      {names.map((n) => (
+        <option key={n} value={n}>
+          {n}
+        </option>
+      ))}
+      <option value={CUSTOM}>Custom name…</option>
+    </select>
+  );
+}
 
 interface Props {
   project: Project;
@@ -33,29 +138,11 @@ const barsLabel = (n: number) => `${n} bar${n > 1 ? 's' : ''}`;
 
 /**
  * The song: its sections in order, as blocks as wide as they are long (like a DAW's arrangement),
- * and the tools for the selected section. With no sections, an invitation to start one.
+ * and the tools for the selected section.
  */
 export default function SongBar({ project, index, onIndex, onChange, loopSection, onLoopSection, position }: Props) {
-  if (!isSong(project)) {
-    return (
-      <section className="panel song-bar" aria-label="Song">
-        <p className="hint">
-          Right now every track loops together. To build a whole song, split it into sections (intro, verse, drop…) and
-          choose which tracks play in each.
-        </p>
-        <button
-          type="button"
-          className="btn"
-          onClick={() => {
-            onChange(startSong);
-            onIndex(0);
-          }}
-        >
-          Make a song
-        </button>
-      </section>
-    );
-  }
+  // Every project starts with a section (createProject), and the last one can't be removed.
+  if (!isSong(project)) return null;
 
   const section = sectionById(project, project.arrangement[index]);
   const total = songBars(project);
@@ -67,33 +154,11 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
   return (
     <section className="panel song-bar" aria-label="Song">
       <div className="song-head">
-        <h2 className="label">Song</h2>
+        <SongName name={project.name} onRename={(name) => onChange((p) => ({ ...p, name }))} />
         <span className="song-length">{barsLabel(total)}</span>
-        <select
-          className="song-add"
-          value=""
-          aria-label="Add section"
-          onChange={(e) => {
-            const v = e.target.value;
-            if (!v) return;
-            if (v === 'new') onChange((p) => addSection(p, at));
-            else if (v === 'copy') onChange((p) => addSection(p, at, section?.id));
-            else onChange((p) => repeatSection(p, v.slice('repeat:'.length), at));
-            onIndex(at);
-          }}
-        >
-          <option value="">+ Add section…</option>
-          <option value="new">New empty section</option>
-          {section && <option value="copy">New section, copied from {section.name}</option>}
-          {unique.map((s) => (
-            <option key={s.id} value={`repeat:${s.id}`}>
-              Play {s.name} again
-            </option>
-          ))}
-        </select>
       </div>
 
-      <div>
+      <div className="song-row">
         <ol className="song-lane" aria-label="Sections in order">
           {project.arrangement.map((id, i) => {
             const s = sectionById(project, id);
@@ -124,77 +189,75 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             );
           })}
         </ol>
+        {/* The "+" is drawn over the control, so the menu itself can use small text. */}
+        <span className="song-add-wrap">
+          <select
+            className="song-add"
+            value=""
+            aria-label="Add section"
+            title="Add section"
+            onChange={(e) => {
+              const v = e.target.value;
+              if (!v) return;
+              if (v === 'new') onChange((p) => addSection(p, at));
+              else if (v === 'copy') onChange((p) => addSection(p, at, section?.id));
+              else onChange((p) => repeatSection(p, v.slice('repeat:'.length), at));
+              onIndex(at);
+            }}
+          >
+            {/* Empty on the closed control (the "+" is drawn over it); not listed in the menu. */}
+            <option value="" hidden></option>
+            <option value="new">New empty section</option>
+            {section && <option value="copy">New section, copied from {section.name}</option>}
+            {unique.map((s) => (
+              <option key={s.id} value={`repeat:${s.id}`}>
+                Play {s.name} again
+              </option>
+            ))}
+          </select>
+        </span>
       </div>
 
       {section && (
         <div className="section-tools" role="group" aria-label={`${section.name} section`}>
-          <label>
-            Name{' '}
-            <input
-              type="text"
-              value={section.name}
-              maxLength={24}
-              onChange={(e) => onChange((p) => renameSection(p, section.id, e.target.value))}
-            />
-          </label>
+          <SectionName
+            key={section.id}
+            name={section.name}
+            onRename={(name) => onChange((p) => renameSection(p, section.id, name))}
+          />
           <Select
             label="Length"
             value={section.bars}
             options={SECTION_BAR_OPTIONS.map((n) => [n, barsLabel(n)])}
             onChange={(bars) => onChange((p) => setSectionBars(p, section.id, bars))}
           />
-          <span className="section-move">
+          <span className="section-actions">
             <button
               type="button"
               className="btn"
-              disabled={index === 0}
-              aria-label="Move earlier in the song"
-              title="Move earlier in the song"
-              onClick={() => {
-                onChange((p) => moveInSong(p, index, -1));
-                onIndex(index - 1);
-              }}
+              aria-pressed={loopSection}
+              title="Play only this section, over and over, while you work on it"
+              onClick={() => onLoopSection(!loopSection)}
             >
-              ←
+              <span className="loop-icon">⟳</span> {loopSection ? 'Looping this section' : 'Loop this section'}
             </button>
             <button
               type="button"
               className="btn"
-              disabled={index === project.arrangement.length - 1}
-              aria-label="Move later in the song"
-              title="Move later in the song"
+              disabled={project.arrangement.length === 1}
+              title={
+                project.arrangement.length === 1
+                  ? 'A song needs at least one section'
+                  : 'Take this section out of the song'
+              }
               onClick={() => {
-                onChange((p) => moveInSong(p, index, 1));
-                onIndex(index + 1);
+                onChange((p) => removeFromSong(p, index));
+                onIndex(Math.max(0, index - 1));
               }}
             >
-              →
+              Remove from song
             </button>
           </span>
-          <button
-            type="button"
-            className="btn"
-            aria-pressed={loopSection}
-            title="Play only this section, over and over, while you work on it"
-            onClick={() => onLoopSection(!loopSection)}
-          >
-            {loopSection ? '⟳ Looping this section' : '⟳ Loop this section'}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            title={
-              project.arrangement.length === 1
-                ? 'Remove the last section: the tracks go back to looping together'
-                : 'Take this section out of the song'
-            }
-            onClick={() => {
-              onChange((p) => removeFromSong(p, index));
-              onIndex(Math.max(0, index - 1));
-            }}
-          >
-            Remove from song
-          </button>
         </div>
       )}
     </section>

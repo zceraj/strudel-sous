@@ -170,12 +170,6 @@ export default function TrackList({
         if (spec === 'drums' || /^instrument:\w+$/.test(spec)) onAdd(spec);
       }}
     >
-      {section && tracks.length > 0 && (
-        <p className="hint section-hint">
-          Editing <b>{section.name}</b>: tick the tracks that play in it, and click a bar of a strip to silence that
-          track there. New tracks join this section.
-        </p>
-      )}
       <ul className="track-list" aria-label="Tracks" style={timeline}>
         {tracks.length > 0 && (
           <li className="timeline-row" aria-hidden="true">
@@ -222,49 +216,45 @@ export default function TrackList({
                   {t.name}
                 </button>
                 <SoundSelect track={t} onChange={onChange} />
-              </div>
-              <div className="track-ctrls">
-                {section && onPart && (
-                  <label className="in-section" title={`Play ${t.name} in ${section.name}`}>
-                    <input
-                      type="checkbox"
-                      checked={!!part}
-                      aria-label={`${t.name} plays in ${section.name}`}
-                      onChange={() => onPart(t.id, part ? null : Array<boolean>(section.bars).fill(true))}
-                    />
-                    Plays
-                  </label>
-                )}
-                <button
-                  type="button"
-                  className="ms m"
-                  aria-pressed={t.muted}
-                  aria-label={`Mute ${t.name}`}
-                  title="Mute: silence this track"
-                  onClick={() => onChange(t.id, { muted: !t.muted })}
-                >
-                  M
-                </button>
-                <button
-                  type="button"
-                  className="ms s"
-                  aria-pressed={t.solo}
-                  aria-label={`Solo ${t.name}`}
-                  title="Solo: play only soloed tracks"
-                  onClick={() => onChange(t.id, { solo: !t.solo })}
-                >
-                  S
-                </button>
-                <input
-                  type="range"
-                  min={0}
-                  max={1.5}
-                  step={0.05}
-                  value={t.volume}
-                  aria-label={`${t.name} volume`}
-                  title="Volume"
-                  onChange={(e) => onChange(t.id, { volume: Number(e.target.value) })}
-                />
+                <div className="track-ctrls">
+                  <button
+                    type="button"
+                    className="ms m"
+                    aria-pressed={t.muted}
+                    aria-label={`Mute ${t.name}`}
+                    title="Mute: silence this track"
+                    onClick={() => onChange(t.id, t.muted ? { muted: false } : { muted: true, solo: false })}
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path className="fill" d="M2 6h2.5L8 3v10L4.5 10H2z" />
+                      <path d="M10.5 6l4 4M14.5 6l-4 4" />
+                    </svg>
+                  </button>
+                  <button
+                    type="button"
+                    className="ms s"
+                    aria-pressed={t.solo}
+                    aria-label={`Solo ${t.name}`}
+                    title="Solo: play only soloed tracks"
+                    onClick={() => onChange(t.id, t.solo ? { solo: false } : { solo: true, muted: false })}
+                  >
+                    <svg viewBox="0 0 16 16" aria-hidden="true">
+                      <path d="M2.5 10V8a5.5 5.5 0 0 1 11 0v2" />
+                      <rect className="fill" x="1.75" y="9" width="3" height="4.5" rx="1" />
+                      <rect className="fill" x="11.25" y="9" width="3" height="4.5" rx="1" />
+                    </svg>
+                  </button>
+                  <input
+                    type="range"
+                    min={0}
+                    max={1.5}
+                    step={0.05}
+                    value={t.volume}
+                    aria-label={`${t.name} volume`}
+                    title="Volume"
+                    onChange={(e) => onChange(t.id, { volume: Number(e.target.value) })}
+                  />
+                </div>
               </div>
               <div className="strip">
                 <div className="region" aria-hidden="true">
