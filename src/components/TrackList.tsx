@@ -243,7 +243,10 @@ export default function TrackList({
                   title="Mute: silence this track"
                   onClick={() => onChange(t.id, { muted: !t.muted })}
                 >
-                  M
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path className="fill" d="M2 6h2.5L8 3v10L4.5 10H2z" />
+                    <path d="M10.5 6l4 4M14.5 6l-4 4" />
+                  </svg>
                 </button>
                 <button
                   type="button"
@@ -253,7 +256,11 @@ export default function TrackList({
                   title="Solo: play only soloed tracks"
                   onClick={() => onChange(t.id, { solo: !t.solo })}
                 >
-                  S
+                  <svg viewBox="0 0 16 16" aria-hidden="true">
+                    <path d="M2.5 10V8a5.5 5.5 0 0 1 11 0v2" />
+                    <rect className="fill" x="1.75" y="9" width="3" height="4.5" rx="1" />
+                    <rect className="fill" x="11.25" y="9" width="3" height="4.5" rx="1" />
+                  </svg>
                 </button>
                 <input
                   type="range"
