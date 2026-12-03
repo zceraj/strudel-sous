@@ -109,6 +109,8 @@ test('every step in a grid is the same width', async ({ page }) => {
 test('chords: drag on the timeline to place a chord, drag its edge to make it longer', async ({ page }) => {
   await addTrack(page, 'Grand Piano');
   await editor(page).getByRole('button', { name: 'Use F' }).click();
+  // The mouse can only reach what is on screen: bring the timeline into view first.
+  await cell(page, 'Add F at bar 1, eighth 1').scrollIntoViewIfNeeded();
   const box = async (name: string) => (await cell(page, name).boundingBox())!;
   const a = await box('Add F at bar 1, eighth 1');
   const b = await box('Add F at bar 1, eighth 3');

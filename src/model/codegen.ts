@@ -274,20 +274,28 @@ export function programLines(project: Project, options: ProgramOptions = {}): Co
     .map((t) => ({ t, code: trackToCode(t) }))
     .filter((p): p is { t: Track; code: string } => p.code !== null);
 
-  const lines: CodeLine[] = [{ text: `setcpm(${project.bpm}/4) // ${project.bpm} BPM, 4 beats per cycle` }];
-  if (isSong(project)) return [...lines, ...songLines(project, parts, options)];
-  if (parts.length === 0) return [...lines, { text: 'silence' }];
+  const head: CodeLine = { text: `setcpm(${project.bpm}/4) // ${project.bpm} BPM, 4 beats per cycle` };
+  return [head, ...(isSong(project) ? songLines(project, parts, options) : layerLines(parts))];
+}
+
+/** Tracks playing together: silence, one track, or a stack(...) with a comment per track. */
+function layerLines(parts: Array<{ t: Track; code: string }>): CodeLine[] {
+  if (parts.length === 0) return [{ text: 'silence' }];
   if (parts.length === 1) {
     const [{ t, code }] = parts;
-    return [...lines, { text: `// ${t.name}`, trackId: t.id }, { text: code, trackId: t.id }];
+    return [
+      { text: `// ${t.name}`, trackId: t.id },
+      { text: code, trackId: t.id },
+    ];
   }
-  lines.push({ text: 'stack(' });
-  parts.forEach(({ t, code }, i) => {
-    lines.push({ text: `  // ${t.name}`, trackId: t.id });
-    lines.push({ text: `  ${code}${i < parts.length - 1 ? ',' : ''}`, trackId: t.id });
-  });
-  lines.push({ text: ')' });
-  return lines;
+  return [
+    { text: 'stack(' },
+    ...parts.flatMap(({ t, code }, i) => [
+      { text: `  // ${t.name}`, trackId: t.id },
+      { text: `  ${code}${i < parts.length - 1 ? ',' : ''}`, trackId: t.id },
+    ]),
+    { text: ')' },
+  ];
 }
 
 function songLines(project: Project, parts: Array<{ t: Track; code: string }>, options: ProgramOptions): CodeLine[] {
@@ -295,6 +303,14 @@ function songLines(project: Project, parts: Array<{ t: Track; code: string }>, o
   // Sections in the order they first play (or just the one on repeat).
   const order = only ? [only] : [...new Set(project.arrangement)].flatMap((id) => sectionById(project, id) ?? []);
   const playing = (s: Section) => parts.filter(({ t }) => s.parts[t.id]?.some(Boolean));
+
+  // Only one section, and no track sits out any bar: arrange() would play exactly what a plain stack of
+  // its tracks plays, so write that instead. A new project stays simple code until the song needs more.
+  if (order.length === 1 && playing(order[0]).every(({ t }) => !barMask(order[0].parts[t.id]))) {
+    const comment =
+      only && project.arrangement.length > 1 ? [{ text: `// Playing only "${only.name}", on repeat` }] : [];
+    return [...comment, ...layerLines(playing(order[0]))];
+  }
   const used = parts.filter(({ t }) => order.some((s) => playing(s).some((x) => x.t === t)));
 
   const names = new Set<string>();
