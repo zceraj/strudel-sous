@@ -107,10 +107,6 @@
   background: var(--surface-2);
   font-size: 0.86rem;
 }
-.section-move {
-  display: inline-flex;
-  gap: 4px;
-}
 .section-tools .btn[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--accent);

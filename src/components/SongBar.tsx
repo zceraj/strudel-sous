@@ -4,7 +4,6 @@ import {
   STEPS_PER_BAR,
   addSection,
   isSong,
-  moveInSong,
   removeFromSong,
   renameSection,
   repeatSection,
@@ -177,34 +176,6 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             options={SECTION_BAR_OPTIONS.map((n) => [n, barsLabel(n)])}
             onChange={(bars) => onChange((p) => setSectionBars(p, section.id, bars))}
           />
-          <span className="section-move">
-            <button
-              type="button"
-              className="btn"
-              disabled={index === 0}
-              aria-label="Move earlier in the song"
-              title="Move earlier in the song"
-              onClick={() => {
-                onChange((p) => moveInSong(p, index, -1));
-                onIndex(index - 1);
-              }}
-            >
-              ←
-            </button>
-            <button
-              type="button"
-              className="btn"
-              disabled={index === project.arrangement.length - 1}
-              aria-label="Move later in the song"
-              title="Move later in the song"
-              onClick={() => {
-                onChange((p) => moveInSong(p, index, 1));
-                onIndex(index + 1);
-              }}
-            >
-              →
-            </button>
-          </span>
           <button
             type="button"
             className="btn"
