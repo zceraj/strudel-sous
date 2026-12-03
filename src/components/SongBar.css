@@ -85,14 +85,14 @@
   overflow: hidden;
 }
 .song-lane button b {
-  font-size: 0.86rem;
+  font-size: 0.78rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 100%;
 }
 .song-lane button small {
-  font-size: 0.72rem;
+  font-size: 0.66rem;
   color: var(--muted);
 }
 .song-lane button[aria-pressed='true'] {
@@ -127,7 +127,13 @@
   padding: 0.45rem 0.6rem;
   border-radius: 6px;
   background: var(--surface-2);
-  font-size: 0.86rem;
+  font-size: 0.78rem;
+}
+/* Controls in the row follow the row's smaller text. */
+.section-tools select,
+.section-tools input,
+.section-tools .btn {
+  font-size: 0.78rem;
 }
 .section-tools .btn[aria-pressed='true'] {
   background: var(--accent);
