@@ -17,6 +17,56 @@ import { useState } from 'react';
 import { Select } from './EditorParts';
 import './SongBar.css';
 
+/** The song's name as the bar's title. Double-click it (or press Enter on it) to type a new one. */
+function SongName({ name, onRename }: { name: string; onRename: (name: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const save = () => {
+    const typed = draft?.trim();
+    if (typed) onRename(typed);
+    setDraft(null);
+  };
+
+  if (draft != null) {
+    return (
+      <input
+        type="text"
+        className="song-name"
+        aria-label="Song name"
+        placeholder="Name your song"
+        maxLength={40}
+        autoFocus
+        value={draft}
+        onFocus={(e) => e.currentTarget.select()}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={save}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') save();
+          if (e.key === 'Escape') setDraft(null);
+        }}
+      />
+    );
+  }
+
+  return (
+    <h2 className="song-name">
+      <button
+        type="button"
+        title="Double-click to rename your song"
+        aria-label={`${name}, rename song`}
+        onDoubleClick={() => setDraft(name)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            setDraft(name);
+          }
+        }}
+      >
+        {name}
+      </button>
+    </h2>
+  );
+}
+
 /** The last option of the name list: switches to a text box for a name of your own. */
 const CUSTOM = '__custom__';
 
@@ -104,7 +154,7 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
   return (
     <section className="panel song-bar" aria-label="Song">
       <div className="song-head">
-        <h2 className="label">Song</h2>
+        <SongName name={project.name} onRename={(name) => onChange((p) => ({ ...p, name }))} />
         <span className="song-length">{barsLabel(total)}</span>
       </div>
 
@@ -189,7 +239,7 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
               title="Play only this section, over and over, while you work on it"
               onClick={() => onLoopSection(!loopSection)}
             >
-              {loopSection ? '⟳ Looping this section' : '⟳ Loop this section'}
+              <span className="loop-icon">⟳</span> {loopSection ? 'Looping this section' : 'Loop this section'}
             </button>
             <button
               type="button"

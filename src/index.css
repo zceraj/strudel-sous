@@ -35,8 +35,8 @@
   --synths: #a83db5;
   /* Text on a solid category colour. */
   --on-type: #ffffff;
-  --font-display: 'Space Grotesk', 'Inter', system-ui, sans-serif;
-  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Source Serif 4', 'Times New Roman', Times, serif;
+  --font-body: 'Source Serif 4', 'Times New Roman', Times, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   font-family: var(--font-body);
   font-size: 14px;

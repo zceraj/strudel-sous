@@ -21,10 +21,11 @@
   min-width: 0;
 }
 
-@media (max-width: 1100px) {
+/* Mid-size: the code stays on the right as a collapsed strip, and opens over the workspace (CodePanel.css). */
+@media (min-width: 761px) and (max-width: 1100px) {
   .app-main {
-    grid-template-columns: 190px minmax(0, 1fr);
-    grid-template-areas: 'palette center' 'code code';
+    position: relative;
+    grid-template-columns: 190px minmax(0, 1fr) auto;
   }
 }
 @media (max-width: 760px) {

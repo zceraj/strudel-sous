@@ -62,7 +62,7 @@ export function createTrackFromSpec(spec: string): Track {
 
 /** A brand-new project: no tracks, and a song with one empty section ("Intro") that new tracks join. */
 export function createProject(): Project {
-  return startSong({ name: 'Untitled', bpm: 110, tracks: [], sections: [], arrangement: [] });
+  return startSong({ name: 'Song', bpm: 110, tracks: [], sections: [], arrangement: [] });
 }
 
 // ---------------- Loop length ----------------

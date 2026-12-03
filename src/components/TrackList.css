@@ -1,5 +1,5 @@
 /*
- * One grid for the whole list, so every track's strip sits in the same column (3) as the bar ruler
+ * One grid for the whole list, so every track's strip sits in the same column (2) as the bar ruler
  * and the playhead line. Each row shares the list's columns through subgrid.
  */
 .track-list {
@@ -9,7 +9,7 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: minmax(170px, 220px) auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(170px, 220px) minmax(0, 1fr) auto;
   gap: 4px 0.6rem;
 }
 .track-list > li {
@@ -57,6 +57,7 @@
   display: flex;
   align-items: center;
   gap: 4px;
+  margin-top: 2px;
 }
 .track-ctrls input[type='range'] {
   width: 72px;
@@ -100,7 +101,7 @@
   grid-template-columns: subgrid;
 }
 .timeline-ruler {
-  grid-column: 3;
+  grid-column: 2;
   display: grid;
   grid-template-columns: repeat(var(--bars, 1), minmax(0, 1fr));
   padding: 0 var(--strip-pad);
@@ -120,7 +121,7 @@
 /* The playhead: one line through the ruler and every track, in the strips' column. */
 .track-list > .playhead-lane {
   position: absolute;
-  grid-column: 3;
+  grid-column: 2;
   inset: 0 var(--strip-pad);
   pointer-events: none;
 }
@@ -190,17 +191,6 @@
 .track.not-in-section input[type='range'] {
   opacity: 0.5;
 }
-.in-section {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  margin-right: 4px;
-  font-size: 0.76rem;
-  font-weight: 600;
-}
-.section-hint {
-  margin: 0 0 0.5rem;
-}
 .drop {
   border: 2px dashed var(--line);
   border-radius: 6px;
@@ -231,11 +221,8 @@
   .track {
     grid-template-columns: minmax(0, 1fr) auto;
   }
-  .track-ctrls {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
   .strip {
     grid-column: 1 / -1;
+    grid-row: 2;
   }
 }
