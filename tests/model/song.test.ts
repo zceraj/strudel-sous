@@ -29,7 +29,8 @@ function twoTracks(): Project {
   const piano = createInstrumentTrack('piano', {
     chords: [0, 4, 5, 3].map((degree, b) => ({ degree, start: b * 8, len: 8 })),
   });
-  return { ...createProject(), bpm: 120, tracks: [drums, piano] };
+  // A project before it has a song (createProject() starts one), so each test builds the song itself.
+  return { ...createProject(), bpm: 120, tracks: [drums, piano], sections: [], arrangement: [] };
 }
 const ids = (p: Project) => p.tracks.map((t) => t.id);
 
@@ -136,10 +137,38 @@ describe('song code', () => {
     const verse = p.sections[1].id;
     expect(generateCode(p)).toContain('const verse = silence');
     p = addToSection(p, verse, p.tracks[1].id);
+    // On repeat, a section with no silenced bars is just its tracks: no consts, no arrange().
+    expect(generateCode(p, { section: verse })).toBe(
+      [
+        'setcpm(120/4) // 120 BPM, 4 beats per cycle',
+        '// Playing only "Verse", on repeat',
+        '// Grand Piano',
+        'chord("<C G Am F>").struct("x x x x").voicing().s("piano")',
+      ].join('\n'),
+    );
+    // With a silenced bar it keeps the named form, so the mask has something to apply to.
+    p = setPart(p, verse, p.tracks[1].id, [false, ...Array(7).fill(true)]);
     const code = generateCode(p, { section: verse });
     expect(code).not.toContain('arrange(');
     expect(code).not.toContain('const drums'); // only the tracks this section uses
     expect(code.trimEnd().endsWith('// Playing only "Verse", on repeat\nverse')).toBe(true);
+  });
+
+  it('a song of one section with every bar playing is written as plain layered tracks', () => {
+    const p = startSong(twoTracks());
+    expect(generateCode(p)).toBe(
+      [
+        'setcpm(120/4) // 120 BPM, 4 beats per cycle',
+        'stack(',
+        '  // Drums',
+        '  s("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808"),',
+        '  // Grand Piano',
+        '  chord("<C G Am F>").struct("x x x x").voicing().s("piano")',
+        ')',
+      ].join('\n'),
+    );
+    // A track left out of the section is left out of the code.
+    expect(generateCode(setPart(p, p.sections[0].id, p.tracks[0].id, null))).not.toContain('bd');
   });
 
   it('muted tracks leave every section', () => {

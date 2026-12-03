@@ -19,8 +19,20 @@
   color: var(--muted);
   font-size: 0.8rem;
 }
+/* Section blocks, with "+ Add section" at the end of the same row. */
+.song-row {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+.song-row .song-lane {
+  flex: 1;
+  min-width: 0;
+}
 .song-add {
-  margin-left: auto;
+  flex: none;
+  align-self: center;
+  width: 10.5rem; /* fits "+ Add section…"; the open list still shows each option in full */
   font-size: 0.84rem;
 }
 
@@ -94,9 +106,6 @@
   border-radius: 6px;
   background: var(--surface-2);
   font-size: 0.86rem;
-}
-.section-tools input[type='text'] {
-  width: 9rem;
 }
 .section-move {
   display: inline-flex;

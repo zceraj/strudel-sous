@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { createProject, programLines, removeTrackFromSong, type Project, type Track } from '../model';
+import { addToSection, createProject, programLines, removeTrackFromSong, type Project, type Track } from '../model';
 
 /** Changes for one track. Drum and instrument tracks have different fields, so either shape is accepted. */
 export type TrackChanges = Partial<Track> | Record<string, unknown>;
@@ -10,8 +10,16 @@ export function useProject(initial: Project = createProject()) {
   const lines = useMemo(() => programLines(project), [project]);
   const code = useMemo(() => lines.map((l) => l.text).join('\n'), [lines]);
 
-  /** New tracks always go at the bottom of the list. */
-  const addTrack = (track: Track) => setProject((p) => ({ ...p, tracks: [...p.tracks, track] }));
+  /**
+   * New tracks go at the bottom of the list and play in one section of the song: `sectionId`
+   * (the one you are looking at), or else the first.
+   */
+  const addTrack = (track: Track, sectionId?: string) =>
+    setProject((p) => {
+      const added = { ...p, tracks: [...p.tracks, track] };
+      const section = sectionId ?? p.arrangement[0];
+      return section ? addToSection(added, section, track.id) : added;
+    });
 
   const updateTrack = (id: string, changes: TrackChanges) =>
     setProject((p) => ({ ...p, tracks: p.tracks.map((t) => (t.id === id ? ({ ...t, ...changes } as Track) : t)) }));
@@ -25,8 +33,8 @@ export function useProject(initial: Project = createProject()) {
 
   const setBpm = (bpm: number) => setProject((p) => ({ ...p, bpm }));
 
-  /** Wipe the workspace: remove every track and section. The tempo is kept. */
-  const clearTracks = () => setProject((p) => ({ ...p, tracks: [], sections: [], arrangement: [] }));
+  /** Wipe the workspace: no tracks, and the song back to one empty section. The tempo is kept. */
+  const clearTracks = () => setProject((p) => ({ ...createProject(), name: p.name, bpm: p.bpm }));
 
   return { project, setProject, lines, code, addTrack, updateTrack, removeTrack, updateSong, setBpm, clearTracks };
 }

@@ -18,6 +18,9 @@ describe('F4: a new project starts from scratch', () => {
     expect(p.name).toBe('Untitled');
     expect(p.bpm).toBeGreaterThan(0);
     expect(p.tracks).toEqual([]);
+    // The song is there from the start: one empty section that new tracks join.
+    expect(p.sections).toMatchObject([{ name: 'Intro', bars: 8, parts: {} }]);
+    expect(p.arrangement).toEqual([p.sections[0].id]);
   });
 
   it('new tracks have nothing filled in: no drum hits, no notes, no chords', () => {

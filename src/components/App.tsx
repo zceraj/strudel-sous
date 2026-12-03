@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { usePlayback } from '../controller/usePlayback';
 import { useProject } from '../controller/useProject';
-import { addToSection, createTrackFromSpec, isSong, locate, programLines, sectionById, setPart } from '../model';
+import { createTrackFromSpec, isSong, locate, programLines, sectionById, setPart } from '../model';
 import CodePanel from './CodePanel';
 import Editor from './Editor';
 import NavBar from './NavBar';
@@ -30,9 +30,7 @@ export default function App() {
 
   const add = (spec: string) => {
     const track = createTrackFromSpec(spec);
-    addTrack(track);
-    // In a song, a new track plays in the section you are looking at.
-    if (section) updateSong((p) => addToSection(p, section.id, track.id));
+    addTrack(track, section?.id); // it plays in the section you are looking at
     setSelectedId(track.id);
   };
 
@@ -51,7 +49,7 @@ export default function App() {
         onPlay={playback.start}
         onStop={playback.stop}
         error={playback.error}
-        canClear={project.tracks.length > 0 || isSong(project)}
+        canClear={project.tracks.length > 0 || project.arrangement.length > 1}
         onClear={() => {
           clearTracks();
           setSelectedId(null);

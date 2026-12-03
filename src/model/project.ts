@@ -1,4 +1,5 @@
 import { CHORD_FIRST, DEFAULT_DRUM_ROWS, DEFAULT_KIT, EIGHTHS_PER_BAR, INSTRUMENTS, STEPS_PER_BAR } from './catalog';
+import { startSong } from './song';
 import type { DrumTrack, InstrumentTrack, Project, Track } from './types';
 
 let nextId = 1;
@@ -59,9 +60,9 @@ export function createTrackFromSpec(spec: string): Track {
   return createInstrumentTrack(id);
 }
 
-/** A brand-new project starts empty: no tracks, nothing filled in. */
+/** A brand-new project: no tracks, and a song with one empty section ("Intro") that new tracks join. */
 export function createProject(): Project {
-  return { name: 'Untitled', bpm: 110, tracks: [], sections: [], arrangement: [] };
+  return startSong({ name: 'Untitled', bpm: 110, tracks: [], sections: [], arrangement: [] });
 }
 
 // ---------------- Loop length ----------------
