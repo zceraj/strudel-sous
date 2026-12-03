@@ -143,6 +143,7 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
           className="song-add"
           value=""
           aria-label="Add section"
+          title="Add section"
           onChange={(e) => {
             const v = e.target.value;
             if (!v) return;
@@ -152,7 +153,10 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             onIndex(at);
           }}
         >
-          <option value="">+ Add section…</option>
+          {/* Shown on the closed control only: a plain "+". The list holds the real choices. */}
+          <option value="" hidden>
+            +
+          </option>
           <option value="new">New empty section</option>
           {section && <option value="copy">New section, copied from {section.name}</option>}
           {unique.map((s) => (
@@ -176,31 +180,33 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             options={SECTION_BAR_OPTIONS.map((n) => [n, barsLabel(n)])}
             onChange={(bars) => onChange((p) => setSectionBars(p, section.id, bars))}
           />
-          <button
-            type="button"
-            className="btn"
-            aria-pressed={loopSection}
-            title="Play only this section, over and over, while you work on it"
-            onClick={() => onLoopSection(!loopSection)}
-          >
-            {loopSection ? '⟳ Looping this section' : '⟳ Loop this section'}
-          </button>
-          <button
-            type="button"
-            className="btn"
-            disabled={project.arrangement.length === 1}
-            title={
-              project.arrangement.length === 1
-                ? 'A song needs at least one section'
-                : 'Take this section out of the song'
-            }
-            onClick={() => {
-              onChange((p) => removeFromSong(p, index));
-              onIndex(Math.max(0, index - 1));
-            }}
-          >
-            Remove from song
-          </button>
+          <span className="section-actions">
+            <button
+              type="button"
+              className="btn"
+              aria-pressed={loopSection}
+              title="Play only this section, over and over, while you work on it"
+              onClick={() => onLoopSection(!loopSection)}
+            >
+              {loopSection ? '⟳ Looping this section' : '⟳ Loop this section'}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={project.arrangement.length === 1}
+              title={
+                project.arrangement.length === 1
+                  ? 'A song needs at least one section'
+                  : 'Take this section out of the song'
+              }
+              onClick={() => {
+                onChange((p) => removeFromSong(p, index));
+                onIndex(Math.max(0, index - 1));
+              }}
+            >
+              Remove from song
+            </button>
+          </span>
         </div>
       )}
     </section>

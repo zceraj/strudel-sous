@@ -29,11 +29,32 @@
   flex: 1;
   min-width: 0;
 }
+/* "+": a square as tall as the section blocks. Opening it lists the ways to add a section. */
 .song-add {
+  --block-h: 2.9rem;
   flex: none;
-  align-self: center;
-  width: 10.5rem; /* fits "+ Add section…"; the open list still shows each option in full */
-  font-size: 0.84rem;
+  width: var(--block-h);
+  height: var(--block-h);
+  padding: 0;
+  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 1.4rem;
+  font-weight: 600;
+  text-align: center;
+  text-align-last: center;
+  appearance: none;
+  cursor: pointer;
+}
+.song-add:hover {
+  background: var(--accent-soft);
+}
+.song-add option {
+  font-size: 0.86rem;
+  font-weight: 400;
+  color: var(--fg);
+  text-align: left;
 }
 
 .song-lane {
@@ -50,6 +71,7 @@
   min-width: 64px;
 }
 .song-lane button {
+  height: 2.9rem; /* same as the "+" square */
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -115,4 +137,10 @@
 .section-name {
   font-weight: 600;
   width: 9rem;
+}
+/* Loop and Remove sit at the right end of the row. */
+.section-actions {
+  display: inline-flex;
+  gap: 0.5rem;
+  margin-left: auto;
 }
