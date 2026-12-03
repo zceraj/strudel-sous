@@ -4,11 +4,12 @@ import {
   DRUM_KITS,
   DRUM_PIECES,
   INSTRUMENTS,
-  STEPS,
+  STEPS_PER_BAR,
   chordProgression,
   createDrumTrack,
   createInstrumentTrack,
   generateCode,
+  loopToMini,
   notesToMini,
   stepsToMini,
   trackToCode,
@@ -18,8 +19,10 @@ import {
 } from '../../src/model';
 import { validateStrudel } from '../helpers/strudelSyntax';
 
-const project = (tracks: Track[], bpm = 120): Project => ({ name: 'test', bpm, tracks });
-const at = (...steps: number[]) => Array.from({ length: STEPS }, (_, i) => steps.includes(i));
+const project = (tracks: Track[], bpm = 120): Project => ({ name: 'test', bpm, tracks, sections: [], arrangement: [] });
+const at = (...steps: number[]) => Array.from({ length: STEPS_PER_BAR }, (_, i) => steps.includes(i));
+/** Steps across several bars: at(...) for each bar, joined. */
+const bars = (...each: boolean[][]) => each.flat();
 const blocks = (list: Array<[number, number, number]>): ChordBlock[] =>
   list.map(([degree, start, len]) => ({ degree, start, len }));
 
@@ -183,6 +186,107 @@ describe('C4: the whole program', () => {
   });
 });
 
+describe('loop length: each track loops on its own number of bars', () => {
+  it('writes only the repeating part of a loop', () => {
+    expect(loopToMini(['C', 'C', 'C', 'C'])).toBe('C');
+    expect(loopToMini(['C', 'G', 'C', 'G'])).toBe('<C G>');
+    expect(loopToMini(['C', 'G', 'Am', 'F'])).toBe('<C G Am F>');
+  });
+
+  it('writes runs of the same bar once with "!", but writes single words out', () => {
+    const a = '[bd ~ ~ ~] ~ ~ ~';
+    const b = '[bd ~ ~ ~] ~ [bd bd bd bd] ~';
+    expect(loopToMini([a, a, a, b])).toBe(`<[${a}]!3 [${b}]>`);
+    expect(loopToMini(['C', '~', '~', '~'])).toBe('<C ~ ~ ~>');
+    expect(loopToMini(['~ ~ ~ ~', a])).toBe(`<~ [${a}]>`);
+  });
+
+  it('a drum loop that is the same every bar comes out like a 1-bar loop', () => {
+    const t = createDrumTrack({ bars: 4 });
+    t.rows[0].steps = bars(at(0), at(0), at(0), at(0));
+    expect(trackToCode(t)).toBe('s("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808")');
+  });
+
+  it('a drum fill in bar 4 changes only that row', () => {
+    const t = createDrumTrack({ bars: 4 });
+    t.rows[0].steps = bars(at(0, 8), at(0, 8), at(0, 8), at(0, 8));
+    t.rows[1].steps = bars(at(4, 12), at(4, 12), at(4, 12), at(4, 12, 13, 14, 15));
+    expect(trackToCode(t)).toBe(
+      's("[bd ~ ~ ~] ~ [bd ~ ~ ~] ~, <[~ [sd ~ ~ ~] ~ [sd ~ ~ ~]]!3 [~ [sd ~ ~ ~] ~ [sd sd sd sd]]>").bank("RolandTR808")',
+    );
+  });
+
+  it('writes a 2-bar melody as two items in < >', () => {
+    const notes = [
+      { midi: 60, step: 0, len: 4 },
+      { midi: 67, step: 16, len: 4 },
+    ];
+    expect(notesToMini(notes, 2)).toBe('<[c4 _ _ _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~] [g4 _ _ _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]>');
+    expect(notesToMini([{ midi: 60, step: 0, len: 1 }], 2)).toBe('<[[c4 ~ ~ ~] ~ ~ ~] ~>');
+  });
+
+  it('plays a note held across a bar line again at the start of the next bar', () => {
+    expect(notesToMini([{ midi: 60, step: 14, len: 4 }], 2)).toBe(
+      '<[~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ c4 _] [c4 _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~]>',
+    );
+  });
+
+  it('chord timelines follow the track length', () => {
+    const t = (n: number, list: Array<[number, number, number]>) =>
+      createInstrumentTrack('piano', { bars: n, chords: blocks(list) });
+    expect(chordProgression(t(1, [[0, 0, 8]]))).toBe('C');
+    expect(
+      chordProgression(
+        t(1, [
+          [0, 0, 4],
+          [4, 4, 4],
+        ]),
+      ),
+    ).toBe('[C G]');
+    expect(
+      chordProgression(
+        t(2, [
+          [0, 0, 8],
+          [4, 8, 8],
+        ]),
+      ),
+    ).toBe('<C G>');
+    expect(
+      chordProgression(
+        t(8, [
+          [0, 0, 8],
+          [3, 56, 8],
+        ]),
+      ),
+    ).toBe('<C ~ ~ ~ ~ ~ ~ F>');
+  });
+
+  it('tracks of different lengths are layered in one stack()', () => {
+    const d = createDrumTrack();
+    d.rows[0].steps = at(0);
+    const bass = createInstrumentTrack('synthbass', {
+      bars: 2,
+      notes: [
+        { midi: 36, step: 0, len: 16 },
+        { midi: 43, step: 16, len: 16 },
+      ],
+    });
+    const p = createInstrumentTrack('piano', {
+      chords: blocks([
+        [0, 0, 8],
+        [4, 8, 8],
+        [5, 16, 8],
+        [3, 24, 8],
+      ]),
+    });
+    const code = generateCode(project([d, bass, p]));
+    expect(code).toContain('s("[bd ~ ~ ~] ~ ~ ~")');
+    expect(code).toContain('note("<[c2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _] [g2 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _]>")');
+    expect(code).toContain('chord("<C G Am F>")');
+    expect(() => validateStrudel(code)).not.toThrow();
+  });
+});
+
 describe('C4 / C6: every option produces code Strudel can parse, using only supported features', () => {
   const ok = (tracks: Track[]) => expect(() => validateStrudel(generateCode(project(tracks)))).not.toThrow();
 
@@ -223,5 +327,28 @@ describe('C4 / C6: every option produces code Strudel can parse, using only supp
         ok([createInstrumentTrack(id, { chords, style, root, scale, sevenths, range }), createDrumTrack()]);
       }
     }
+  });
+
+  it.each([2, 4, 8])('drum, notes and chord loops of %i bars', (n) => {
+    const d = createDrumTrack({ bars: n });
+    d.rows[0].steps = Array.from({ length: n * STEPS_PER_BAR }, (_, i) => i % 4 === 0);
+    d.rows[1].steps = Array.from({ length: n * STEPS_PER_BAR }, (_, i) => i === n * STEPS_PER_BAR - 1);
+    const notes = [
+      { midi: 60, step: 0, len: 1 },
+      { midi: 64, step: 0, len: 1 },
+      { midi: 62, step: 14, len: 6 },
+      { midi: 65, step: n * STEPS_PER_BAR - 2, len: 2 },
+    ];
+    const chords = blocks([
+      [0, 0, 3],
+      [5, 6, 5],
+      [3, n * 8 - 1, 1],
+    ]);
+    ok([
+      d,
+      createInstrumentTrack('sax', { bars: n, notes }),
+      createInstrumentTrack('sax', { bars: n, notes: notes.map((x) => ({ ...x, len: 1 })) }),
+      createInstrumentTrack('piano', { bars: n, chords }),
+    ]);
   });
 });

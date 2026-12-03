@@ -23,6 +23,7 @@ export const SUPPORTED_METHODS = [
   'struct',
   'anchor',
   'voicing',
+  'mask',
 ] as const;
 
 export function parseMini(mini: string): void {
@@ -30,9 +31,10 @@ export function parseMini(mini: string): void {
   parse(`"${mini}"`);
 }
 
-/** The words in a mini-notation string, without rests, holds and brackets. */
+/** The words in a mini-notation string, without rests, holds, brackets and "!n" repeats. */
 const words = (mini: string) =>
   mini
+    .replace(/!\d+/g, ' ')
     .replace(/[<>[\],]/g, ' ')
     .split(/\s+/)
     .filter((w) => w && w !== '~' && w !== '_');
@@ -47,6 +49,8 @@ const KINDS = {
   /** n() indices and struct() rhythms. */
   index: /^\d+$/,
   rhythm: /^[x~]$/,
+  /** mask() bar switches: 1 = plays, 0 = silent. */
+  binary: /^[01]$/,
 } as const;
 
 function checkMini(mini: unknown, kind: keyof typeof KINDS): string {
@@ -63,6 +67,8 @@ export interface ValidatedProgram {
   /** Every method called on a pattern, in order. */
   methods: string[];
   cpm: number | null;
+  /** Bars of each arrange() entry, if the program is a song. */
+  sections?: number[];
 }
 
 export function validateStrudel(code: string): ValidatedProgram {
@@ -87,6 +93,7 @@ export function validateStrudel(code: string): ValidatedProgram {
             if (prop === 's') result.patterns.push(checkMini(arg, 'sound'));
             else if (prop === 'chord') result.patterns.push(checkMini(arg, 'chord'));
             else if (prop === 'struct') result.patterns.push(checkMini(arg, 'rhythm'));
+            else if (prop === 'mask') result.patterns.push(checkMini(arg, 'binary'));
             else if (prop === 'bank') {
               if (typeof arg !== 'string' || !/^[A-Za-z0-9]+$/.test(arg)) throw new Error('.bank() expects a kit name');
             } else if (prop === 'anchor') {
@@ -120,6 +127,18 @@ export function validateStrudel(code: string): ValidatedProgram {
       return pattern();
     },
     silence: pattern(),
+    /** arrange([bars, section], ...): every entry a whole number of bars and a pattern. */
+    arrange: (...sections: unknown[]) => {
+      if (sections.length === 0) throw new Error('arrange() needs at least one section');
+      for (const entry of sections) {
+        if (!Array.isArray(entry) || entry.length !== 2) throw new Error('arrange() entries are [bars, pattern]');
+        const [bars, pat] = entry;
+        if (!Number.isInteger(bars) || bars < 1) throw new Error(`arrange(): ${String(bars)} is not a number of bars`);
+        if (typeof pat !== 'object' || pat === null) throw new Error('arrange(): each section must be a pattern');
+      }
+      result.sections = (sections as Array<[number, unknown]>).map(([bars]) => bars);
+      return pattern();
+    },
   };
 
   new Function(...Object.keys(scope), `"use strict";\n${code}`)(...Object.values(scope));

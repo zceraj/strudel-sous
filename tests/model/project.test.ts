@@ -6,6 +6,8 @@ import {
   createInstrumentTrack,
   createProject,
   createTrackFromSpec,
+  resizeLosesContent,
+  resizeTrack,
   type DrumTrack,
   type InstrumentTrack,
 } from '../../src/model';
@@ -50,6 +52,7 @@ describe('D3: each track keeps its own id, instrument, sound, pattern and settin
       name: 'Drums',
       kit: expect.any(String),
       rows: expect.any(Array),
+      bars: 1,
       muted: false,
       solo: false,
       volume: 1,
@@ -139,5 +142,52 @@ describe('D4: changes to the model keep the generated code in sync', () => {
     act(() => result.current.removeTrack(piano.id));
     expect(result.current.project.tracks).toHaveLength(1);
     expect(result.current.code).not.toContain('piano');
+  });
+});
+
+describe('loop length per track', () => {
+  it('drums and Notes tracks start as 1-bar loops, Chords tracks as 4 bars', () => {
+    expect(createDrumTrack().bars).toBe(1);
+    expect(createDrumTrack().rows[0].steps).toHaveLength(16);
+    expect(createInstrumentTrack('synthbass').bars).toBe(1);
+    expect(createInstrumentTrack('piano').bars).toBe(4);
+  });
+
+  it('a longer loop repeats what is already there, so it sounds the same', () => {
+    const d = createDrumTrack();
+    d.rows[0].steps = d.rows[0].steps.map((_, i) => i === 0);
+    const longer = resizeTrack(d, 4) as Partial<DrumTrack>;
+    expect(longer.bars).toBe(4);
+    expect(longer.rows![0].steps).toHaveLength(64);
+    expect(longer.rows![0].steps.flatMap((on, i) => (on ? [i] : []))).toEqual([0, 16, 32, 48]);
+
+    const t = createInstrumentTrack('sax', { notes: [{ midi: 60, step: 2, len: 3 }] });
+    expect((resizeTrack(t, 2) as Partial<InstrumentTrack>).notes).toEqual([
+      { midi: 60, step: 2, len: 3 },
+      { midi: 60, step: 18, len: 3 },
+    ]);
+    const p = createInstrumentTrack('piano', { bars: 2, chords: [{ degree: 0, start: 0, len: 16 }] });
+    expect((resizeTrack(p, 4) as Partial<InstrumentTrack>).chords).toEqual([
+      { degree: 0, start: 0, len: 16 },
+      { degree: 0, start: 16, len: 16 },
+    ]);
+  });
+
+  it('a shorter loop cuts the end, and reports when that loses something', () => {
+    const p = createInstrumentTrack('piano', {
+      chords: [
+        { degree: 0, start: 0, len: 12 },
+        { degree: 4, start: 16, len: 8 },
+      ],
+    });
+    expect(resizeLosesContent(p, 2)).toBe(true);
+    expect((resizeTrack(p, 1) as Partial<InstrumentTrack>).chords).toEqual([{ degree: 0, start: 0, len: 8 }]);
+    expect(resizeLosesContent(createInstrumentTrack('piano', { chords: [{ degree: 0, start: 0, len: 8 }] }), 1)).toBe(
+      false,
+    );
+    const d = createDrumTrack({ bars: 2 });
+    d.rows[0].steps = d.rows[0].steps.map((_, i) => i === 20);
+    expect(resizeLosesContent(d, 1)).toBe(true);
+    expect((resizeTrack(d, 1) as Partial<DrumTrack>).rows![0].steps).toEqual(Array(16).fill(false));
   });
 });

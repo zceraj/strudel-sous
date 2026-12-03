@@ -106,7 +106,7 @@ export default function InstrumentEditor({ track, onChange, playStep, playBar }:
       {chords ? (
         <ChordTimeline key={track.id} track={track} onChange={onChange} playBar={playBar} playStep={playStep} />
       ) : (
-        <NotesView key={track.id} track={track} onChange={onChange} playStep={playStep} />
+        <NotesView key={track.id} track={track} onChange={onChange} playStep={playStep} playBar={playBar} />
       )}
     </>
   );

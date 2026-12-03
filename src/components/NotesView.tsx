@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { previewNotes } from '../controller/preview';
 import {
   NOTE_LENGTHS,
-  STEPS,
+  STEPS_PER_BAR,
   STEPS_PER_BEAT,
   TYPING_KEYS,
   inScale,
@@ -12,28 +12,38 @@ import {
   type InstrumentTrack,
   type Note,
 } from '../model';
-import { BeatGroups, Select } from './EditorParts';
-import { cellClass } from './cellClass';
+import { BarTabs, BeatGroups, Select } from './EditorParts';
+import { cellClass, visibleStep } from './cellClass';
 import './NotesView.css';
 
 interface Props {
   track: InstrumentTrack;
   onChange: (changes: Partial<InstrumentTrack>) => void;
   playStep: number | null;
+  /** Playhead bar, counted up to MAX_BARS (this track uses it modulo its length), or null. */
+  playBar: number | null;
 }
 
 const noteAt = (notes: Note[], midi: number, step: number) =>
   notes.find((n) => n.midi === midi && step >= n.step && step < n.step + n.len);
-/** Longest a note can be without running into the next note on the same row or past the bar. */
-const maxLen = (notes: Note[], midi: number, step: number, except?: Note) =>
-  notes.filter((n) => n !== except && n.midi === midi && n.step > step).reduce((m, n) => Math.min(m, n.step), STEPS) -
-  step;
+/** Longest a note can be without running into the next note on the same row or past the end of its bar. */
+const maxLen = (notes: Note[], midi: number, step: number, except?: Note) => {
+  const barEnd = (Math.floor(step / STEPS_PER_BAR) + 1) * STEPS_PER_BAR;
+  return (
+    notes
+      .filter((n) => n !== except && n.midi === midi && n.step > step)
+      .reduce((m, n) => Math.min(m, n.step), barEnd) - step
+  );
+};
 const TYPING_LABEL: Record<number, string> = Object.fromEntries(
   Object.entries(TYPING_KEYS).map(([k, v]) => [v, k.toUpperCase()]),
 );
 
-/** Notes view: a piano roll (click to add, drag right to hold longer) and a playable keyboard that can record into it. */
-export default function NotesView({ track, onChange, playStep }: Props) {
+/**
+ * Notes view: a piano roll (click to add, drag right to hold longer) and a playable keyboard that can record into it.
+ * Longer loops are edited one bar at a time; steps in the model count from the start of the loop.
+ */
+export default function NotesView({ track, onChange, playStep, playBar }: Props) {
   const [noteLen, setNoteLen] = useState(2);
   const [recording, setRecording] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -41,6 +51,27 @@ export default function NotesView({ track, onChange, playStep }: Props) {
   const latest = useRef(track);
   latest.current = track;
   const drag = useRef<{ midi: number; step: number } | null>(null);
+  const [tab, setTab] = useState(0);
+  const view = Math.min(tab, track.bars - 1);
+  const off = view * STEPS_PER_BAR;
+  const loopSteps = track.bars * STEPS_PER_BAR;
+  const bar = playBar == null ? null : playBar % track.bars;
+  const step = visibleStep(playStep, bar, view);
+
+  // While recording, show the bar the cursor is in.
+  useEffect(() => {
+    if (recording) setTab(Math.floor(cursor / STEPS_PER_BAR));
+  }, [recording, cursor]);
+
+  /** Replace every other bar with the notes of the bar on screen. */
+  const copyBar = () => {
+    const here = track.notes.filter((n) => n.step >= off && n.step < off + STEPS_PER_BAR);
+    onChange({
+      notes: Array.from({ length: track.bars }, (_, b) =>
+        here.map((n) => ({ ...n, step: n.step - off + b * STEPS_PER_BAR })),
+      ).flat(),
+    });
+  };
 
   const rows = scaleRows(track.root, track.scale, track.octave);
   const hidden = track.notes.filter((n) => !rows.includes(n.midi)).length;
@@ -67,7 +98,7 @@ export default function NotesView({ track, onChange, playStep }: Props) {
     setTimeout(() => setDown((d) => (d === midi ? null : d)), 160);
     if (!recording) return;
     onChange({ notes: addNote(latest.current.notes, midi, cursor) });
-    if (!stack) setCursor((c) => (c + noteLen) % STEPS);
+    if (!stack) setCursor((c) => (c + noteLen) % loopSteps);
   };
 
   // Drag right on a new note to hold it longer.
@@ -117,10 +148,11 @@ export default function NotesView({ track, onChange, playStep }: Props) {
   for (let m = kbStart; m <= kbStart + 24; m++) (isBlackKey(m) ? blacks : whites).push(m);
   const w = 100 / whites.length;
   const keyLabel = (m: number) => TYPING_LABEL[m - kbStart] && <kbd>{TYPING_LABEL[m - kbStart]}</kbd>;
-  const cursorCls = (i: number) => (recording && i === cursor ? 'cursor' : '');
+  const cursorCls = (i: number) => (recording && off + i === cursor ? 'cursor' : '');
 
   return (
     <div className="notes-view">
+      <BarTabs bars={track.bars} view={view} onView={setTab} playBar={bar} onCopy={copyBar} />
       {hidden > 0 && (
         <p className="hint">
           {hidden} note{hidden > 1 ? 's are' : ' is'} outside this key, scale or octave. They still play. Switch back to
@@ -133,15 +165,15 @@ export default function NotesView({ track, onChange, playStep }: Props) {
             <span />
             <div className="ruler">
               <BeatGroups>
-                {Array.from({ length: STEPS }, (_, i) => (
+                {Array.from({ length: STEPS_PER_BAR }, (_, i) => (
                   <button
                     key={i}
                     type="button"
-                    className={[i === playStep && 'playing', cursorCls(i)].filter(Boolean).join(' ') || undefined}
+                    className={[i === step && 'playing', cursorCls(i)].filter(Boolean).join(' ') || undefined}
                     aria-label={`Record from step ${i + 1}`}
                     title="Record from here"
                     onClick={() => {
-                      setCursor(i);
+                      setCursor(off + i);
                       setRecording(true);
                     }}
                   >
@@ -163,18 +195,19 @@ export default function NotesView({ track, onChange, playStep }: Props) {
                 <span className="key-label">{name}</span>
                 <div className="cells" role="group" aria-label={`${name} steps`}>
                   <BeatGroups>
-                    {Array.from({ length: STEPS }, (_, i) => {
-                      const n = noteAt(track.notes, midi, i);
-                      const head = n?.step === i;
+                    {Array.from({ length: STEPS_PER_BAR }, (_, i) => {
+                      const at = off + i;
+                      const n = noteAt(track.notes, midi, at);
+                      const head = n?.step === at;
                       return (
                         <button
                           key={i}
                           type="button"
-                          data-step={i}
+                          data-step={at}
                           className={cellClass(
                             !!n,
                             i,
-                            playStep,
+                            step,
                             [n && !head && 'tail', cursorCls(i)].filter(Boolean).join(' '),
                           )}
                           aria-pressed={!!n}
@@ -182,10 +215,10 @@ export default function NotesView({ track, onChange, playStep }: Props) {
                           onPointerDown={(e) => {
                             e.preventDefault();
                             const wasEmpty = !n;
-                            toggle(midi, i);
-                            if (wasEmpty) drag.current = { midi, step: i };
+                            toggle(midi, at);
+                            if (wasEmpty) drag.current = { midi, step: at };
                           }}
-                          onClick={(e) => e.detail === 0 && toggle(midi, i)} // keyboard
+                          onClick={(e) => e.detail === 0 && toggle(midi, at)} // keyboard
                         />
                       );
                     })}
@@ -213,7 +246,7 @@ export default function NotesView({ track, onChange, playStep }: Props) {
       </div>
       <p className="hint">
         {recording
-          ? `Each key you play is written at step ${cursor + 1} and the cursor moves on. Hold Shift to stack a chord. `
+          ? `Each key you play is written at ${track.bars > 1 ? `bar ${Math.floor(cursor / STEPS_PER_BAR) + 1}, ` : ''}step ${(cursor % STEPS_PER_BAR) + 1} and the cursor moves on. Hold Shift to stack a chord. `
           : 'Keys only play sounds. Turn on Record to write them into the pattern. '}
         Your computer keyboard plays notes too: A S D F G H J K for white keys, W E T Y U for black keys, Z and X to
         change octave.
