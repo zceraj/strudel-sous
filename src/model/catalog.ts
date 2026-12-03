@@ -7,8 +7,21 @@ import { DRUM_KITS } from './drumKits';
 export { DRUM_KITS };
 
 /** Steps per bar: sixteenth notes, 4 per beat, like GarageBand's step sequencer. */
-export const STEPS = 16;
+export const STEPS_PER_BAR = 16;
 export const STEPS_PER_BEAT = 4;
+
+/**
+ * Loop lengths a track can have, in bars. Only powers of two, so every track lines up again
+ * at least every MAX_BARS bars (a 3-bar loop over a 4-bar loop would drift for 12 bars).
+ */
+export const BAR_OPTIONS = [1, 2, 4, 8] as const;
+export const MAX_BARS = 8;
+
+/** Section lengths, in bars. Powers of two again, so every track's loop fits a section exactly. */
+export const SECTION_BAR_OPTIONS = [1, 2, 4, 8, 16, 32] as const;
+export const DEFAULT_SECTION_BARS = 8;
+/** Names offered for new sections, in order; after these, "Section 8", "Section 9"... */
+export const SECTION_NAMES = ['Intro', 'Verse', 'Chorus', 'Build', 'Drop', 'Bridge', 'Outro'];
 
 // ---------------- Drums ----------------
 
@@ -197,10 +210,8 @@ export const TYPING_KEYS: Record<string, number> = {
 
 // ---------------- Chords ----------------
 
-/** The chord timeline is 4 bars of eighth notes. */
-export const CHORD_BARS = 4;
+/** The chord timeline is in eighth notes; its length is the track's bars. */
 export const EIGHTHS_PER_BAR = 8;
-export const CHORD_EIGHTHS = CHORD_BARS * EIGHTHS_PER_BAR;
 
 export type ChordFamily = 'major' | 'minor';
 
@@ -281,9 +292,9 @@ export const CHORD_STYLES: Record<string, { label: string; pat?: string; arp?: b
  */
 export function styleHits(style: string): Array<{ step: number; len: number; n: number | null }> {
   const st = CHORD_STYLES[style];
-  if (!st.pat) return [{ step: 0, len: STEPS, n: null }];
+  if (!st.pat) return [{ step: 0, len: STEPS_PER_BAR, n: null }];
   const parts = st.pat.split(' ');
-  const per = STEPS / parts.length;
+  const per = STEPS_PER_BAR / parts.length;
   return parts
     .map((p, i) => ({ step: i * per, len: per, n: st.arp ? Number(p) : null, on: st.arp || p === 'x' }))
     .filter((h) => h.on)

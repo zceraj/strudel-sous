@@ -1,27 +1,40 @@
+import { useState } from 'react';
 import { previewDrum } from '../controller/preview';
-import { DRUM_PIECES, STEPS, kitCount, kitLabel, type DrumRow, type DrumTrack } from '../model';
-import { BeatGroups, Ruler, Stepper } from './EditorParts';
-import { cellClass } from './cellClass';
+import { DRUM_PIECES, STEPS_PER_BAR, emptySteps, kitCount, kitLabel, type DrumRow, type DrumTrack } from '../model';
+import { BarTabs, BeatGroups, Ruler, Stepper } from './EditorParts';
+import { cellClass, visibleStep } from './cellClass';
 
 interface Props {
   track: DrumTrack;
   onChange: (changes: Partial<DrumTrack>) => void;
   playStep: number | null;
+  /** Playhead bar, counted up to MAX_BARS (this track uses it modulo its length), or null. */
+  playBar: number | null;
 }
 
-/** Step sequencer: one row per drum, 16 steps per bar. */
-export default function DrumEditor({ track, onChange, playStep }: Props) {
+/** Step sequencer: one row per drum, 16 steps per bar, one bar on screen at a time. */
+export default function DrumEditor({ track, onChange, playStep, playBar }: Props) {
+  const [tab, setTab] = useState(0);
+  const view = Math.min(tab, track.bars - 1);
+  const off = view * STEPS_PER_BAR;
+  const bar = playBar == null ? null : playBar % track.bars;
+  const step = visibleStep(playStep, bar, view);
+  const copyBar = () =>
+    onChange({
+      rows: track.rows.map((r) => ({ ...r, steps: r.steps.map((_, i) => r.steps[off + (i % STEPS_PER_BAR)]) })),
+    });
   const setRow = (r: number, changes: Partial<DrumRow>) =>
     onChange({ rows: track.rows.map((row, i) => (i === r ? { ...row, ...changes } : row)) });
   const unused = Object.keys(DRUM_PIECES).filter((p) => !track.rows.some((r) => r.piece === p));
 
   return (
     <>
+      <BarTabs bars={track.bars} view={view} onView={setTab} playBar={bar} onCopy={copyBar} />
       <div className="grid-scroll">
         <div className="grid">
           <div className="grid-row">
             <span />
-            <Ruler playStep={playStep} />
+            <Ruler playStep={step} />
             <span />
           </div>
           {track.rows.map((row, r) => {
@@ -51,15 +64,15 @@ export default function DrumEditor({ track, onChange, playStep }: Props) {
                 </span>
                 <div className="cells" role="group" aria-label={`${name} steps`}>
                   <BeatGroups>
-                    {row.steps.map((on, i) => (
+                    {row.steps.slice(off, off + STEPS_PER_BAR).map((on, i) => (
                       <button
                         key={i}
                         type="button"
-                        className={cellClass(on, i, playStep)}
+                        className={cellClass(on, i, step)}
                         aria-pressed={on}
                         aria-label={`${name} step ${i + 1}`}
                         onClick={() => {
-                          setRow(r, { steps: row.steps.map((s, j) => (j === i ? !s : s)) });
+                          setRow(r, { steps: row.steps.map((s, j) => (j === off + i ? !s : s)) });
                           if (!on) previewDrum(track, row);
                         }}
                       />
@@ -88,7 +101,7 @@ export default function DrumEditor({ track, onChange, playStep }: Props) {
             onChange={(e) =>
               e.target.value &&
               onChange({
-                rows: [...track.rows, { piece: e.target.value, variant: 0, steps: Array<boolean>(STEPS).fill(false) }],
+                rows: [...track.rows, { piece: e.target.value, variant: 0, steps: emptySteps(track.bars) }],
               })
             }
           >

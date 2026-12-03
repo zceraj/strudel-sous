@@ -1,23 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { CHORD_BARS, STEPS } from '../model';
+import type { PlayPosition } from '../model';
 import { getCycle, play, stop } from './strudelEngine';
 
-export interface PlayPosition {
-  /** Sixteenth-note step within the bar (0–15). */
-  step: number;
-  /** Bar of the 4-bar chord timeline (0–3). */
-  bar: number;
-}
+export type { PlayPosition };
 
 const message = (e: unknown) =>
   `Couldn't play: ${e instanceof Error ? e.message : String(e)}. Check your internet connection and press Play again.`;
 
-/** Play / Stop, live updates while playing, and the playhead position read from Strudel's scheduler. */
-export function usePlayback(code: string) {
+/**
+ * Play / Stop, live updates while playing, and the playhead position read from Strudel's scheduler.
+ * `locate` turns Strudel's cycle count into a position (it depends on the song, so it is passed in).
+ */
+export function usePlayback(code: string, locate: (cycle: number) => PlayPosition) {
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [position, setPosition] = useState<PlayPosition | null>(null);
   const lastPlayed = useRef<string | null>(null);
+  const locateRef = useRef(locate);
+  locateRef.current = locate;
 
   const start = async () => {
     setError(null);
@@ -56,9 +56,8 @@ export function usePlayback(code: string) {
     const id = setInterval(() => {
       const cycle = getCycle();
       if (cycle == null || cycle < 0) return;
-      const step = Math.floor((cycle % 1) * STEPS);
-      const bar = Math.floor(cycle) % CHORD_BARS;
-      setPosition((p) => (p && p.step === step && p.bar === bar ? p : { step, bar }));
+      const next = locateRef.current(cycle);
+      setPosition((p) => (p && JSON.stringify(p) === JSON.stringify(next) ? p : next));
     }, 30);
     return () => clearInterval(id);
   }, [playing]);
