@@ -39,7 +39,7 @@ function SectionName({ name, onRename }: { name: string; onRename: (name: string
         type="text"
         className="section-name"
         aria-label="Custom section name"
-        placeholder="Type a name, then Enter"
+        placeholder="Type a name"
         maxLength={24}
         autoFocus
         value={draft}
