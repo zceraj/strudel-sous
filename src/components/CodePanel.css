@@ -72,7 +72,24 @@
   writing-mode: vertical-rl;
 }
 
-@media (max-width: 1100px) {
+/* Mid-size: open, the panel covers the right of the workspace; the strip it came from is hidden under it. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .code-panel:not(.collapsed) {
+    /* Out of its grid cell (which is empty now), so it sizes against the whole workspace. */
+    grid-area: auto;
+    position: absolute;
+    z-index: 20;
+    top: 0.75rem;
+    right: 1rem;
+    bottom: 0.75rem;
+    width: min(340px, calc(100% - 2rem));
+    overflow-y: auto;
+    box-shadow: 0 8px 28px rgb(0 0 0 / 0.35);
+  }
+}
+
+/* Phones: the code sits below the workspace, full width. */
+@media (max-width: 760px) {
   .code-panel,
   .code-panel.collapsed {
     width: auto;

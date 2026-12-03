@@ -2,6 +2,10 @@ import { useState } from 'react';
 import type { CodeLine } from '../model';
 import './CodePanel.css';
 
+/** Mid-size screens (matches the 761–1100px rule in App.css): no room for the code beside the workspace. */
+const CRAMPED = '(min-width: 761px) and (max-width: 1100px)';
+const cramped = () => typeof window !== 'undefined' && !!window.matchMedia?.(CRAMPED).matches;
+
 interface Props {
   lines: CodeLine[];
   /** Lines from this track are highlighted. */
@@ -10,15 +14,22 @@ interface Props {
 
 /**
  * Shows the Strudel code generated from the workspace so users can connect what they build to the language.
- * Can be collapsed to a narrow strip to give the workspace more room.
+ * Can be collapsed to a narrow strip to give the workspace more room. On mid-size screens it starts
+ * collapsed and opens over the workspace; on phones it sits below the workspace.
  * TODO: make editable (CodeMirror / @strudel/codemirror) with two-way sync back to the model (F23).
  */
 export default function CodePanel({ lines, selectedId }: Props) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(() => !cramped());
   const label = open ? 'Hide code' : 'Show code';
 
   return (
-    <aside className={open ? 'panel code-panel' : 'panel code-panel collapsed'} aria-label="Generated Strudel code">
+    <aside
+      className={open ? 'panel code-panel' : 'panel code-panel collapsed'}
+      aria-label="Generated Strudel code"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape' && open && cramped()) setOpen(false);
+      }}
+    >
       <div className="code-panel-header">
         <button
           type="button"

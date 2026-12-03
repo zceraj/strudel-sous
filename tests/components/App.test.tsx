@@ -269,6 +269,19 @@ describe('F12: mute and solo', () => {
     expect(code()).toContain('// Drums');
     expect(code()).not.toContain('// Grand Piano');
   });
+
+  it('Mute and Solo on the same track turn each other off', async () => {
+    await twoTracks();
+    const mute = screen.getByRole('button', { name: 'Mute Drums' });
+    const solo = screen.getByRole('button', { name: 'Solo Drums' });
+    await userEvent.click(mute);
+    await userEvent.click(solo);
+    expect(solo).toHaveAttribute('aria-pressed', 'true');
+    expect(mute).toHaveAttribute('aria-pressed', 'false');
+    await userEvent.click(mute);
+    expect(mute).toHaveAttribute('aria-pressed', 'true');
+    expect(solo).toHaveAttribute('aria-pressed', 'false');
+  });
 });
 
 describe('F13: the code panel follows visual edits without typing', () => {
@@ -417,7 +430,7 @@ describe('sections and the song', () => {
   it('starts with one section that new tracks join, and a song always keeps at least one', async () => {
     expect(within(sections()).getByRole('button', { name: 'Intro, 8 bars' })).toHaveAttribute('aria-pressed', 'true');
     await add('Drum Kit');
-    expect(within(trackList()).getByRole('checkbox', { name: 'Drums plays in Intro' })).toBeChecked();
+    expect(within(trackList()).getByRole('button', { name: 'Drums in bar 1' })).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
     // One section with every bar playing: the code stays a plain loop.
     expect(code()).toBe(
@@ -438,11 +451,10 @@ describe('sections and the song', () => {
     expect(within(sections()).getByRole('button', { name: 'Verse, 8 bars' })).toHaveAttribute('aria-pressed', 'true');
     expect(code()).toContain('const intro = stack(\n  drums,\n  grandPiano,\n)');
     expect(code()).toContain('const verse = silence');
-    await userEvent.click(within(trackList()).getByRole('checkbox', { name: 'Drums plays in Verse' }));
     const bars = within(trackList()).getByRole('group', { name: 'Drums bars in Verse' });
-    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 1' }));
-    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 2' }));
-    expect(code()).toContain('const verse = drums.mask("<0 0 1 1 1 1 1 1>")');
+    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 3' }));
+    await userEvent.click(within(bars).getByRole('button', { name: 'Drums in bar 4' }));
+    expect(code()).toContain('const verse = drums.mask("<0 0 1 1 0 0 0 0>")');
 
     // Rename (picked from a list, no typing), shorten, and play the intro again at the end.
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Section name' }), 'Drop');
@@ -451,6 +463,26 @@ describe('sections and the song', () => {
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), again.value);
     expect(code()).toContain('arrange(\n  [8, intro],\n  [4, drop],\n  [8, intro],\n)');
     expect(within(sections()).getAllByRole('listitem')).toHaveLength(3);
+  });
+
+  it('the song can be renamed by double-clicking its name', async () => {
+    const title = () => within(song()).getByRole('button', { name: /rename song$/ });
+    expect(title()).toHaveTextContent('Song');
+    await userEvent.dblClick(title());
+    const box = within(song()).getByRole('textbox', { name: 'Song name' });
+    expect(box).toHaveFocus();
+    await userEvent.clear(box);
+    await userEvent.type(box, 'Summer Jam{Enter}');
+    expect(title()).toHaveTextContent('Summer Jam');
+
+    // Esc cancels, and an empty name changes nothing.
+    await userEvent.dblClick(title());
+    await userEvent.type(within(song()).getByRole('textbox', { name: 'Song name' }), ' 2{Escape}');
+    expect(title()).toHaveTextContent('Summer Jam');
+    await userEvent.dblClick(title());
+    await userEvent.clear(within(song()).getByRole('textbox', { name: 'Song name' }));
+    await userEvent.keyboard('{Enter}');
+    expect(title()).toHaveTextContent('Summer Jam');
   });
 
   it('a section can have a custom name typed in, from the bottom of the name list', async () => {
@@ -482,9 +514,10 @@ describe('sections and the song', () => {
     await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
     await add('Harp');
-    expect(within(trackList()).getByRole('checkbox', { name: 'Harp plays in Verse' })).toBeChecked();
+    const harpBar1 = () => within(trackList()).getByRole('button', { name: 'Harp in bar 1' });
+    expect(harpBar1()).toHaveAttribute('aria-pressed', 'true');
     await userEvent.click(within(sections()).getByRole('button', { name: 'Intro, 8 bars' }));
-    expect(within(trackList()).getByRole('checkbox', { name: 'Harp plays in Intro' })).not.toBeChecked();
+    expect(harpBar1()).toHaveAttribute('aria-pressed', 'false');
 
     await userEvent.click(within(song()).getByRole('button', { name: '⟳ Loop this section' }));
     expect(code()).toContain('// Playing only "Intro", on repeat\n// Drums\ns("[bd ~ ~ ~] ~ ~ ~")');

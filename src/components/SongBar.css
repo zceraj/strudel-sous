@@ -15,6 +15,24 @@
   align-items: center;
   gap: 0.6rem;
 }
+.song-name {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.song-name button {
+  padding: 0;
+  border: none;
+  background: none;
+  font: inherit;
+  color: var(--fg);
+  cursor: text;
+}
+input.song-name {
+  width: min(100%, 18rem);
+  padding: 0 0.3rem;
+}
 .song-length {
   color: var(--muted);
   font-size: 0.8rem;
@@ -159,4 +177,10 @@
   display: inline-flex;
   gap: 0.5rem;
   margin-left: auto;
+}
+/* The ⟳ in "Loop this section", a little bigger than the text beside it. */
+.loop-icon {
+  font-size: 1.3em;
+  line-height: 0;
+  vertical-align: -0.08em;
 }

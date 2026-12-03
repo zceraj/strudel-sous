@@ -15,7 +15,7 @@ import {
 describe('F4: a new project starts from scratch', () => {
   it('has a default name and tempo and no tracks', () => {
     const p = createProject();
-    expect(p.name).toBe('Untitled');
+    expect(p.name).toBe('Song');
     expect(p.bpm).toBeGreaterThan(0);
     expect(p.tracks).toEqual([]);
     // The song is there from the start: one empty section that new tracks join.

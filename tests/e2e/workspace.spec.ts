@@ -32,6 +32,8 @@ test.beforeEach(async ({ page }) => {
   await stubAudio(page);
   await page.goto(ROUTES.workspace);
   await expect(page.getByRole('heading', { name: 'Strudel Sous' })).toBeVisible();
+  // Web fonts swap in late and move things; let them settle before measuring where to drag.
+  await page.evaluate(() => document.fonts.ready);
 });
 
 test('F4: a new project starts empty', async ({ page }) => {
@@ -192,4 +194,34 @@ test('I2: playback and recording controls have tooltips', async ({ page }) => {
   await expect(page.getByRole('slider', { name: 'Tempo' })).toHaveAttribute('title', /.+/);
   await addTrack(page, 'Synth Bass');
   await expect(page.getByRole('button', { name: /Record into pattern/ })).toHaveAttribute('title', /.+/);
+});
+
+test.describe('code panel on smaller screens', () => {
+  test('mid-size: starts collapsed on the side and opens over the workspace', async ({ page }) => {
+    await page.setViewportSize({ width: 900, height: 800 });
+    await page.reload();
+    const toggle = page.getByRole('button', { name: 'Show code' });
+    await expect(toggle).toBeVisible();
+    await expect(generatedCode(page)).toBeHidden();
+
+    const tracks = await page.getByRole('region', { name: 'Track list' }).boundingBox();
+    const strip = await page.getByRole('complementary', { name: 'Generated Strudel code' }).boundingBox();
+    expect(strip!.x).toBeGreaterThanOrEqual(tracks!.x + tracks!.width); // beside, not below
+
+    await toggle.click();
+    await expect(generatedCode(page)).toBeVisible();
+    const panel = await page.getByRole('complementary', { name: 'Generated Strudel code' }).boundingBox();
+    expect(panel!.x).toBeLessThan(tracks!.x + tracks!.width); // covers part of the workspace
+    await page.keyboard.press('Escape');
+    await expect(generatedCode(page)).toBeHidden();
+  });
+
+  test('phone: the code sits below the workspace', async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 800 });
+    await page.reload();
+    await expect(generatedCode(page)).toBeVisible();
+    const tracks = await page.getByRole('region', { name: 'Track list' }).boundingBox();
+    const code = await page.getByRole('complementary', { name: 'Generated Strudel code' }).boundingBox();
+    expect(code!.y).toBeGreaterThan(tracks!.y + tracks!.height);
+  });
 });
