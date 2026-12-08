@@ -1,3 +1,5 @@
+> Historical team research notes. Prototype paths and earlier limitations below are retained as history; use README.md, Instructions.md and docs/ARCHITECTURE.md for current behavior.
+
 # Sounds & Instruments in Strudel — what we need to consider
 
 Sources: strudel.cc/learn/samples, /learn/synths, /workshop/first-sounds.

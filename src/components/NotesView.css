@@ -17,7 +17,8 @@
   user-select: none;
 }
 .roll .cell {
-  height: 18px;
+  height: 22px;
+  min-height: 22px;
   border-radius: 2px;
 }
 .roll .cell.tail {
@@ -108,9 +109,9 @@
   flex: 1;
   border: 1px solid var(--cell-line);
   border-radius: 0 0 6px 6px;
-  background: var(--cell);
-  font-size: 0.66rem;
-  color: var(--muted);
+  background: var(--key-white);
+  font-size: 0.68rem;
+  color: var(--key-white-fg);
 }
 .bk {
   position: absolute;
@@ -139,8 +140,29 @@
   margin-bottom: 2px;
 }
 .wk.down {
-  background: color-mix(in srgb, var(--type) 40%, var(--cell));
+  background: color-mix(in srgb, var(--type) 40%, var(--key-white));
 }
 .bk.down {
   background: var(--type);
+}
+
+.pitch {
+  font-weight: 650;
+  letter-spacing: 0.015em;
+}
+.mouse-key {
+  font-size: 0.58rem;
+  opacity: 0.8;
+}
+.kb kbd {
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0 4px;
+  line-height: 1.4;
+}
+.bk .pitch {
+  font-size: 0.58rem;
+}
+.bk.down {
+  color: var(--on-type);
 }

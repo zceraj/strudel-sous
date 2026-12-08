@@ -18,7 +18,14 @@ const palette = () => screen.getByRole('complementary', { name: 'Instruments' })
 const trackList = () => screen.getByRole('list', { name: 'Tracks' });
 const tracks = () => screen.queryAllByTestId('track');
 const editor = () => screen.getByLabelText('Editor');
-const add = (name: string) => userEvent.click(within(palette()).getByRole('button', { name: `Add ${name} track` }));
+const reveal = () => {
+  for (const toggle of within(palette()).queryAllByRole('button', { expanded: false })) fireEvent.click(toggle);
+};
+const add = async (name: string) => {
+  reveal();
+  await userEvent.click(within(palette()).getByRole('button', { name: `Add ${name} track` }));
+};
+const trackMenu = (name: string) => fireEvent.click(screen.getByRole('button', { name: 'Track actions for ' + name }));
 const trackHead = (name: string) => within(trackList()).getByRole('button', { name });
 
 beforeEach(() => {
@@ -46,6 +53,7 @@ describe('F4: a new project starts empty', () => {
 
 describe('F6: adding an instrument creates a track', () => {
   it('lists the drum kit and every instrument grouped by type', () => {
+    reveal();
     for (const group of ['Drums', 'Keys', 'Mallets & Bells', 'Strings', 'Winds', 'Synths']) {
       expect(within(palette()).getByRole('region', { name: group })).toBeInTheDocument();
     }
@@ -67,6 +75,7 @@ describe('F6: adding an instrument creates a track', () => {
       setData: (k: string, v: string) => data.set(k, v),
       getData: (k: string) => data.get(k) ?? '',
     };
+    reveal();
     fireEvent.dragStart(within(palette()).getByRole('button', { name: 'Add Harp track' }), { dataTransfer });
     fireEvent.drop(screen.getByRole('region', { name: 'Track list' }), { dataTransfer });
     expect(trackHead('Harp')).toBeInTheDocument();
@@ -198,7 +207,7 @@ describe('F10: changing parameters updates the value and the code', () => {
 describe('F11 / I6: Play and Stop', () => {
   it('Play sends the generated code to Strudel, and Stop stops it', async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Play' }));
-    expect(play).toHaveBeenCalledWith(code());
+    expect(play).toHaveBeenCalledWith(code(), 0);
     await userEvent.click(screen.getByRole('button', { name: 'Stop' }));
     expect(stop).toHaveBeenCalled();
   });
@@ -311,6 +320,7 @@ describe('F22: deleting a track', () => {
   it('removes it from the list and the code', async () => {
     await add('Drum Kit');
     await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
+    trackMenu('Drums');
     await userEvent.click(screen.getByRole('button', { name: 'Delete Drums' }));
     expect(tracks()).toHaveLength(0);
     expect(code()).toContain('silence');
@@ -319,18 +329,18 @@ describe('F22: deleting a track', () => {
 
 describe('Clear workspace', () => {
   it('is disabled when there is nothing to clear', () => {
-    expect(screen.getByRole('button', { name: 'Clear workspace' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /^Clear workspace/ })).toBeDisabled();
   });
 
   it('asks first, then removes every track (Cancel keeps them)', async () => {
     await add('Drum Kit');
     await userEvent.click(within(editor()).getByRole('button', { name: 'Kick step 1' }));
     await add('Grand Piano');
-    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Clear workspace/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Cancel' }));
     expect(tracks()).toHaveLength(2);
 
-    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Clear workspace/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(tracks()).toHaveLength(0);
     expect(code()).toContain('silence');
@@ -363,16 +373,14 @@ describe('I3 / I4: the selected track is highlighted and its editor shown, in it
 });
 
 describe('navigation bar', () => {
-  it('shows the app name and marks Workspace as the current page', () => {
-    const nav = screen.getByRole('navigation', { name: 'Main' });
+  it('shows branding without redundant Workspace navigation (GUI-R08)', () => {
     expect(screen.getByRole('heading', { name: 'Strudel Sous' })).toBeInTheDocument();
-    expect(within(nav).getByRole('link', { name: 'Workspace' })).toHaveAttribute('aria-current', 'page');
+    expect(screen.queryByRole('link', { name: 'Workspace' })).toBeNull();
   });
 
-  it('does not show links to pages that are not built yet', () => {
-    const nav = screen.getByRole('navigation', { name: 'Main' });
+  it('does not show links to removed platform features', () => {
     for (const name of ['My Projects', 'Tutorial', 'Community', 'Contact']) {
-      expect(within(nav).queryByText(name)).not.toBeInTheDocument();
+      expect(screen.queryByRole('link', { name })).not.toBeInTheDocument();
     }
   });
 });
@@ -459,7 +467,7 @@ describe('sections and the song', () => {
     // Rename (picked from a list, no typing), shorten, and play the intro again at the end.
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Section name' }), 'Drop');
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Length' }), '4');
-    const again = within(song()).getByRole('option', { name: 'Play Intro again' }) as HTMLOptionElement;
+    const again = within(song()).getByRole('option', { name: 'Reuse Intro again' }) as HTMLOptionElement;
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), again.value);
     expect(code()).toContain('arrange(\n  [8, intro],\n  [4, drop],\n  [8, intro],\n)');
     expect(within(sections()).getAllByRole('listitem')).toHaveLength(3);
@@ -519,7 +527,7 @@ describe('sections and the song', () => {
     await userEvent.click(within(sections()).getByRole('button', { name: 'Intro, 8 bars' }));
     expect(harpBar1()).toHaveAttribute('aria-pressed', 'false');
 
-    await userEvent.click(within(song()).getByRole('button', { name: '⟳ Loop this section' }));
+    await userEvent.click(within(song()).getByRole('button', { name: 'Loop this section' }));
     expect(code()).toContain('// Playing only "Intro", on repeat\n// Drums\ns("[bd ~ ~ ~] ~ ~ ~")');
     expect(code()).not.toContain('arrange(');
   });
@@ -541,7 +549,7 @@ describe('sections and the song', () => {
   it('Clear workspace goes back to one empty section', async () => {
     await add('Drum Kit');
     await userEvent.selectOptions(within(song()).getByRole('combobox', { name: 'Add section' }), 'new');
-    await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+    await userEvent.click(screen.getByRole('button', { name: /^Clear workspace/ }));
     await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
     expect(within(sections()).getAllByRole('listitem')).toHaveLength(1);
     expect(within(sections()).getByRole('button', { name: 'Intro, 8 bars' })).toBeInTheDocument();

@@ -13,7 +13,10 @@ import {
 } from '../model';
 import { preview } from './strudelEngine';
 
-const quiet = (p: Promise<void>) => void p.catch(() => {});
+const quiet = (p: Promise<void>) =>
+  void p.catch((error: unknown) => {
+    window.dispatchEvent(new CustomEvent('strudel-sous:audio-error', { detail: error }));
+  });
 
 /** The sound name and variant Strudel needs for an instrument ("gtr" + n: 2 for distorted guitar). */
 function instrumentVoice(t: InstrumentTrack) {

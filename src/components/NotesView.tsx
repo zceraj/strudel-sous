@@ -3,7 +3,6 @@ import { previewNotes } from '../controller/preview';
 import {
   NOTE_LENGTHS,
   STEPS_PER_BAR,
-  STEPS_PER_BEAT,
   TYPING_KEYS,
   inScale,
   isBlackKey,
@@ -55,6 +54,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
   const view = Math.min(tab, track.bars - 1);
   const off = view * STEPS_PER_BAR;
   const loopSteps = track.bars * STEPS_PER_BAR;
+  const writeAt = cursor % loopSteps;
   const bar = playBar == null ? null : playBar % track.bars;
   const step = visibleStep(playStep, bar, view);
 
@@ -97,7 +97,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
     setDown(midi);
     setTimeout(() => setDown((d) => (d === midi ? null : d)), 160);
     if (!recording) return;
-    onChange({ notes: addNote(latest.current.notes, midi, cursor) });
+    onChange({ notes: addNote(latest.current.notes, midi, writeAt) });
     if (!stack) setCursor((c) => (c + noteLen) % loopSteps);
   };
 
@@ -129,7 +129,12 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
-      if ((e.target as HTMLElement).closest?.('input, select, textarea')) return;
+      if (
+        (e.target as HTMLElement).closest?.(
+          'input, select, textarea, [role="dialog"], [contenteditable="true"], [data-no-musical-typing]',
+        )
+      )
+        return;
       const k = e.key.toLowerCase();
       if (k === 'z' || k === 'x') {
         onChange({ octave: Math.max(0, Math.min(6, latest.current.octave + (k === 'z' ? -1 : 1))) });
@@ -147,8 +152,9 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
   const blacks: number[] = [];
   for (let m = kbStart; m <= kbStart + 24; m++) (isBlackKey(m) ? blacks : whites).push(m);
   const w = 100 / whites.length;
-  const keyLabel = (m: number) => TYPING_LABEL[m - kbStart] && <kbd>{TYPING_LABEL[m - kbStart]}</kbd>;
-  const cursorCls = (i: number) => (recording && off + i === cursor ? 'cursor' : '');
+  const keyLabel = (m: number) =>
+    TYPING_LABEL[m - kbStart] ? <kbd>{TYPING_LABEL[m - kbStart]}</kbd> : <small className="mouse-key">click</small>;
+  const cursorCls = (i: number) => (recording && off + i === writeAt ? 'cursor' : '');
 
   return (
     <div className="notes-view">
@@ -177,7 +183,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
                       setRecording(true);
                     }}
                   >
-                    {i % STEPS_PER_BEAT === 0 ? i / STEPS_PER_BEAT + 1 : '·'}
+                    {i + 1}
                   </button>
                 ))}
               </BeatGroups>
@@ -248,8 +254,8 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
         {recording
           ? `Each key you play is written at ${track.bars > 1 ? `bar ${Math.floor(cursor / STEPS_PER_BAR) + 1}, ` : ''}step ${(cursor % STEPS_PER_BAR) + 1} and the cursor moves on. Hold Shift to stack a chord. `
           : 'Keys only play sounds. Turn on Record to write them into the pattern. '}
-        Your computer keyboard plays notes too: A S D F G H J K for white keys, W E T Y U for black keys, Z and X to
-        change octave.
+        Letters are computer-key shortcuts; keys marked “click” use mouse or touch. Your computer keyboard plays notes
+        too: A S D F G H J K for white keys, W E T Y U for black keys, Z and X to change octave.
       </p>
       <div className="kb-scroll">
         <div className="kb" role="group" aria-label="Keyboard">
@@ -264,7 +270,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
               onClick={(e) => playKey(m, e.shiftKey)}
             >
               {keyLabel(m)}
-              <span>{m % 12 === 0 ? midiToName(m) : ''}</span>
+              <span className="pitch">{midiToName(m)}</span>
             </button>
           ))}
           {blacks.map((m) => (
@@ -279,6 +285,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
               onClick={(e) => playKey(m, e.shiftKey)}
             >
               {keyLabel(m)}
+              <span className="pitch">{midiToName(m)}</span>
             </button>
           ))}
         </div>

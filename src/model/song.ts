@@ -6,9 +6,9 @@
  */
 import { DEFAULT_SECTION_BARS, MAX_BARS, SECTION_NAMES, STEPS_PER_BAR } from './catalog';
 import type { Project, Section } from './types';
+import { newId } from './ids';
 
-let nextId = 1;
-const createSectionId = () => `section-${nextId++}`;
+const createSectionId = () => newId('section');
 
 export const isSong = (p: Project): boolean => p.arrangement.length > 0;
 export const sectionById = (p: Project, id: string | undefined): Section | undefined =>

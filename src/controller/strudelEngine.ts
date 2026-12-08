@@ -1,3 +1,5 @@
+import { prepareSeekPattern, type SeekPattern, type SeekSpan } from './seekPattern';
+
 /**
  * Thin wrapper around @strudel/web so the rest of the app (and tests) never touch the audio engine
  * directly. The library is loaded lazily on first use, because browsers only allow audio after a
@@ -19,10 +21,15 @@ export interface PreviewSound {
   duration: number;
 }
 
-type StrudelRepl = { scheduler?: { now: () => number } };
+type StrudelRepl = {
+  scheduler?: { now: () => number; cps?: number; latency?: number; clock?: { duration: number } };
+  start: () => Promise<void>;
+};
 type StrudelModule = {
   initStrudel: (options?: unknown) => Promise<StrudelRepl>;
-  evaluate: (code: string) => Promise<unknown>;
+  evaluate: (code: string, autostart?: boolean) => Promise<unknown>;
+  resetGlobalEffects: () => void;
+  TimeSpan: new (begin: number, end: number) => SeekSpan;
   hush: () => void;
   superdough: (value: Record<string, unknown>, t: number, duration: number) => Promise<unknown>;
   getAudioContext: () => AudioContext;
@@ -34,7 +41,13 @@ const DOUGH = 'https://raw.githubusercontent.com/felixroos/dough-samples/main';
 let strudel: Promise<StrudelModule> | null = null;
 let repl: StrudelRepl | null = null;
 let playing = false;
+let cycleOffset = 0;
 let ctx: AudioContext | null = null;
+let loaded: StrudelModule | null = null;
+let revision = 0;
+let previewRevision = 0;
+let evaluation: Promise<void> = Promise.resolve();
+let evaluationError: unknown = null;
 
 /**
  * Phones (iOS Safari especially) only allow audio from a context that is created or resumed
@@ -66,6 +79,11 @@ function load(): Promise<StrudelModule> {
     const s = (await import('@strudel/web')) as unknown as StrudelModule;
     if (ctx) s.setAudioContext(ctx);
     repl = await s.initStrudel({
+      editPattern: (pattern: SeekPattern) =>
+        prepareSeekPattern(pattern, cycleOffset, (begin, end) => new s.TimeSpan(begin, end)),
+      onEvalError: (error: unknown) => {
+        evaluationError = error;
+      },
       prebake: async () => {
         const samples = (window as unknown as { samples: (url: string) => Promise<void> }).samples;
         // Dirt first: "sax" exists in both Dirt and VCSL, and the later (pitched VCSL) one should win.
@@ -77,34 +95,88 @@ function load(): Promise<StrudelModule> {
         ]);
       },
     });
+    loaded = s;
     return s;
-  })();
+  })().catch((error: unknown) => {
+    strudel = null;
+    loaded = null;
+    repl = null;
+    throw error;
+  });
   return strudel;
 }
 
 /** Start (or update) playback with a full Strudel program. */
-export async function play(code: string): Promise<void> {
+export async function play(code: string, startCycle?: number): Promise<void> {
+  if (startCycle != null && (!Number.isFinite(startCycle) || startCycle < 0))
+    throw new Error('Invalid playback position');
   unlockAudio();
+  const token = ++revision;
+  if (startCycle != null) {
+    playing = false;
+    ++previewRevision;
+    loaded?.hush();
+    loaded?.resetGlobalEffects();
+  }
   const s = await load();
-  await s.evaluate(code);
-  playing = true;
+  if (token !== revision) return;
+  const task = evaluation
+    .catch(() => {})
+    .then(async () => {
+      if (token !== revision) return;
+      if (startCycle != null) {
+        s.hush();
+        s.resetGlobalEffects();
+        cycleOffset = startCycle;
+      }
+      evaluationError = null;
+      // Never let an evaluation that became stale auto-start its own clock.
+      await s.evaluate(code, false);
+      if (evaluationError) throw evaluationError;
+      if (token !== revision) {
+        s.hush();
+        s.resetGlobalEffects();
+        playing = false;
+        return;
+      }
+      if (!playing) await repl!.start();
+      if (token !== revision) {
+        s.hush();
+        s.resetGlobalEffects();
+        playing = false;
+        return;
+      }
+      playing = true;
+    });
+  evaluation = task;
+  await task;
 }
 
 export function stop(): void {
+  ++revision;
+  ++previewRevision;
   playing = false;
-  void strudel?.then((s) => s.hush());
+  cycleOffset = 0;
+  loaded?.hush();
+  loaded?.resetGlobalEffects();
 }
 
 /** Current playback position in cycles (1 cycle = 1 bar), or null when stopped or not loaded yet. */
 export function getCycle(): number | null {
   if (!playing || !repl?.scheduler) return null;
-  return repl.scheduler.now();
+  const scheduler = repl.scheduler;
+  // Cyclist.now() is ahead of audible output by latency minus its query duration.
+  // Read the installed scheduler's timing, rather than estimating time with a separate UI clock.
+  const ahead = Math.max(0, (scheduler.latency ?? 0) - (scheduler.clock?.duration ?? 0)) * (scheduler.cps ?? 0);
+  return cycleOffset + Math.max(0, scheduler.now() - ahead);
 }
 
 /** Play a few sounds immediately, outside the pattern. */
 export async function preview(sounds: PreviewSound[]): Promise<void> {
   unlockAudio();
+  const token = previewRevision;
   const s = await load();
+  if (token !== previewRevision) return;
   const t = s.getAudioContext().currentTime + 0.02;
-  for (const { duration, ...value } of sounds) void s.superdough(value, t, duration);
+  await Promise.all(sounds.map(({ duration, ...value }) => s.superdough(value, t, duration)));
 }

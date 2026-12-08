@@ -11,12 +11,18 @@ interface Props {
   track: Track | undefined;
   onChange: (changes: TrackChanges) => void;
   position: PlayPosition | null;
+  guideKick?: boolean;
 }
 
 /** Editor for the selected track: a drum grid, or chords / notes for instruments. */
-export default function Editor({ track, onChange, position }: Props) {
+export default function Editor({ track, onChange, position, guideKick }: Props) {
   return (
-    <section className={`panel editor ${track ? trackColor(track) : ''}`} aria-label="Editor">
+    <section
+      className={`panel editor ${track ? trackColor(track) : ''}`}
+      aria-label="Editor"
+      id="track-editor"
+      tabIndex={-1}
+    >
       {!track ? (
         <p className="hint">Add a track from the left, then select it to edit it here.</p>
       ) : (
@@ -33,6 +39,7 @@ export default function Editor({ track, onChange, position }: Props) {
               onChange={onChange}
               playStep={position?.step ?? null}
               playBar={position?.bar ?? null}
+              guideKick={guideKick}
             />
           ) : (
             <InstrumentEditor
