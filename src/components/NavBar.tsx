@@ -1,29 +1,38 @@
+import type { ReactNode } from 'react';
+import Icon from './Icon';
 import './NavBar.css';
 
-interface NavLink {
-  label: string;
-  href: string;
-  current?: boolean;
-}
-
-const LINKS: NavLink[] = [{ label: 'Workspace', href: '#', current: true }];
-
-/** Top navigation bar: app name on the left, page links on the right. */
-export default function NavBar() {
+export default function NavBar({ onHelp, children }: { onHelp?: () => void; children?: ReactNode }) {
   return (
     <header className="navbar">
-      <h1 className="navbar-brand">Strudel Sous</h1>
-      <nav aria-label="Main">
-        <ul className="navbar-links">
-          {LINKS.map((link) => (
-            <li key={link.label}>
-              <a href={link.href} aria-current={link.current ? 'page' : undefined}>
-                {link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <div className="brand-group">
+        <h1 className="navbar-brand">
+          <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true">
+            <path
+              d="M20 20c-3-4 3-8 6-4 5 6-3 13-10 8-10-7-1-21 10-16 15 7 9 28-8 26C1 32 0 10 14 4"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.6"
+              strokeLinecap="round"
+            />
+          </svg>
+          Strudel Sous
+        </h1>
+      </div>
+      <div className="header-actions">
+        {children}
+        {onHelp && (
+          <button
+            type="button"
+            className="btn help-button"
+            onClick={onHelp}
+            title="Open the step-by-step composer guide"
+          >
+            <Icon name="help" />
+            <span>Help / getting started</span>
+          </button>
+        )}
+      </div>
     </header>
   );
 }

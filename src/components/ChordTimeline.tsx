@@ -86,7 +86,11 @@ export default function ChordTimeline({ track, onChange, playBar, playStep }: Pr
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if ((e.key !== 'Delete' && e.key !== 'Backspace') || selStart == null) return;
-      if ((e.target as HTMLElement).closest?.('input, select, textarea')) return;
+      if (
+        !(e.target as HTMLElement).closest?.('.chords-view') ||
+        (e.target as HTMLElement).closest?.('input, select, textarea, [role="dialog"]')
+      )
+        return;
       e.preventDefault();
       onChange({ chords: latest.current.chords.filter((c) => c.start !== selStart) });
       setSelStart(null);

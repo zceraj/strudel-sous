@@ -3,7 +3,8 @@
  * Audio is replaced with a stub (see `stubAudio`), so these tests check what is sent to Strudel,
  * not what comes out of the speakers. Listening is covered by the manual tests (F11, F12).
  */
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixture';
+import { type Page } from '@playwright/test';
 import { ROUTES, addTrack, editor, generatedCode, trackHead } from './helpers';
 
 /** Replace the Strudel engine with a stub that records the code it was asked to play. */
@@ -14,12 +15,12 @@ async function stubAudio(page: Page) {
       body: `
         window.__played = [];
         window.__stopped = 0;
-        let started = null;
-        export async function play(code) { window.__played.push(code); started ??= performance.now(); }
+        let started = null, offset = 0; window.__starts = [];
+        export async function play(code, at) { window.__played.push(code); window.__starts.push(at ?? null); if (at != null) { offset = at; started = performance.now(); } else started ??= performance.now(); }
         export function stop() { window.__stopped++; started = null; }
         export async function preview() {}
         // Pretend one bar lasts two seconds.
-        export function getCycle() { return started == null ? null : (performance.now() - started) / 2000; }
+        export function getCycle() { return started == null ? null : offset + (performance.now() - started) / 2000; }
       `,
     }),
   );
@@ -146,12 +147,13 @@ test('C3 / I10: build and play a pattern using only the graphical controls', asy
   await expect.poll(() => played(page)).toHaveLength(1);
   expect((await played(page))[0]).toBe((await code.textContent())?.trimEnd());
 
-  // No text box was ever needed.
-  await expect(page.getByRole('textbox')).toHaveCount(0);
+  // Instrument search is optional; composing did not require typing.
+  await expect(page.getByRole('searchbox', { name: 'Search instruments' })).toHaveValue('');
 });
 
 test('F11 / I5: Play starts playback with a moving playhead, Stop ends it', async ({ page }) => {
   await addTrack(page, 'Drum Kit');
+  const stoppedBefore = await page.evaluate(() => (window as unknown as { __stopped: number }).__stopped);
   await page.getByRole('button', { name: 'Play', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible();
   const playhead = editor(page).locator('button.cell.playing').first();
@@ -162,7 +164,7 @@ test('F11 / I5: Play starts playback with a moving playhead, Stop ends it', asyn
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Play', exact: true })).toBeVisible();
   await expect(editor(page).locator('.cell.playing')).toHaveCount(0);
-  expect(await page.evaluate(() => (window as unknown as { __stopped: number }).__stopped)).toBe(1);
+  expect(await page.evaluate(() => (window as unknown as { __stopped: number }).__stopped)).toBe(stoppedBefore + 1);
 });
 
 test('F12: mute and solo change what is sent to Strudel', async ({ page }) => {

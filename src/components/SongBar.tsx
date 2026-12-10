@@ -4,6 +4,7 @@ import {
   STEPS_PER_BAR,
   addSection,
   isSong,
+  moveInSong,
   removeFromSong,
   renameSection,
   repeatSection,
@@ -13,7 +14,8 @@ import {
   type PlayPosition,
   type Project,
 } from '../model';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
+import Icon from './Icon';
 import { Select } from './EditorParts';
 import './SongBar.css';
 
@@ -51,9 +53,10 @@ function SongName({ name, onRename }: { name: string; onRename: (name: string) =
     <h2 className="song-name">
       <button
         type="button"
-        title="Double-click to rename your song"
+        title="Click to rename your song"
         aria-label={`${name}, rename song`}
         onDoubleClick={() => setDraft(name)}
+        onClick={() => setDraft(name)}
         onKeyDown={(e) => {
           if (e.key === 'Enter') {
             e.preventDefault();
@@ -132,6 +135,7 @@ interface Props {
   loopSection: boolean;
   onLoopSection: (on: boolean) => void;
   position: PlayPosition | null;
+  playback?: ReactNode;
 }
 
 const barsLabel = (n: number) => `${n} bar${n > 1 ? 's' : ''}`;
@@ -140,9 +144,27 @@ const barsLabel = (n: number) => `${n} bar${n > 1 ? 's' : ''}`;
  * The song: its sections in order, as blocks as wide as they are long (like a DAW's arrangement),
  * and the tools for the selected section.
  */
-export default function SongBar({ project, index, onIndex, onChange, loopSection, onLoopSection, position }: Props) {
+export default function SongBar({
+  project,
+  index,
+  onIndex,
+  onChange,
+  loopSection,
+  onLoopSection,
+  position,
+  playback,
+}: Props) {
   // Every project starts with a section (createProject), and the last one can't be removed.
-  if (!isSong(project)) return null;
+  if (!isSong(project))
+    return (
+      <section className="panel song-bar" aria-label="Song">
+        <div className="song-head">
+          <span className="eyebrow">Loop</span>
+          <SongName name={project.name} onRename={(name) => onChange((p) => ({ ...p, name }))} />
+        </div>
+        {playback}
+      </section>
+    );
 
   const section = sectionById(project, project.arrangement[index]);
   const total = songBars(project);
@@ -154,6 +176,7 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
   return (
     <section className="panel song-bar" aria-label="Song">
       <div className="song-head">
+        <span className="eyebrow">Arrangement</span>
         <SongName name={project.name} onRename={(name) => onChange((p) => ({ ...p, name }))} />
         <span className="song-length">{barsLabel(total)}</span>
       </div>
@@ -208,10 +231,10 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             {/* Empty on the closed control (the "+" is drawn over it); not listed in the menu. */}
             <option value="" hidden></option>
             <option value="new">New empty section</option>
-            {section && <option value="copy">New section, copied from {section.name}</option>}
+            {section && <option value="copy">Copy {section.name} into a new section</option>}
             {unique.map((s) => (
               <option key={s.id} value={`repeat:${s.id}`}>
-                Play {s.name} again
+                Reuse {s.name} again
               </option>
             ))}
           </select>
@@ -235,11 +258,35 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
             <button
               type="button"
               className="btn"
+              disabled={index === 0}
+              title="Move this occurrence earlier in the song"
+              onClick={() => {
+                onChange((p) => moveInSong(p, index, -1));
+                onIndex(index - 1);
+              }}
+            >
+              Earlier
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={index === project.arrangement.length - 1}
+              title="Move this occurrence later in the song"
+              onClick={() => {
+                onChange((p) => moveInSong(p, index, 1));
+                onIndex(index + 1);
+              }}
+            >
+              Later
+            </button>
+            <button
+              type="button"
+              className="btn"
               aria-pressed={loopSection}
               title="Play only this section, over and over, while you work on it"
               onClick={() => onLoopSection(!loopSection)}
             >
-              <span className="loop-icon">⟳</span> {loopSection ? 'Looping this section' : 'Loop this section'}
+              <Icon name="redo" /> {loopSection ? 'Looping this section' : 'Loop this section'}
             </button>
             <button
               type="button"
@@ -260,6 +307,25 @@ export default function SongBar({ project, index, onIndex, onChange, loopSection
           </span>
         </div>
       )}
+      {playback}
+      <details className="section-explainer">
+        <summary>How sections work</summary>
+        <p>
+          Select a section, then switch each track's numbered bars on or off below. This changes where it plays. Mute
+          and Solo affect that track across the whole song.
+        </p>
+        <p>
+          Use Song playback to choose a start or seek while playing. Drag the handle, pick a section, or enter a bar.
+          Follow playback keeps Tracks on the playing section. Switch it off or select a section card to inspect another
+          section without moving the audio. Stop keeps your position; Start returns to the beginning. A section loop has
+          its own timeline; Whole song leaves the loop and resets to the song's beginning.
+        </p>
+        <p>
+          <b>Copy</b> creates a separate section with the same length and track participation.
+          <b> Reuse</b> places the same section again: its name, length and participation stay linked. Track notes and
+          drum patterns are shared across every section.
+        </p>
+      </details>
     </section>
   );
 }

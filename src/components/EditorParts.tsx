@@ -18,17 +18,24 @@ export function BeatGroups({ children }: { children: ReactNode[] }) {
   return <>{groups}</>;
 }
 
-/** Beat numbers above a step grid. */
+/** Beat labels and every sixteenth step, aligned to the pads. */
 export function Ruler({ playStep }: { playStep: number | null }) {
   return (
-    <div className="ruler" aria-hidden="true">
-      <BeatGroups>
-        {Array.from({ length: STEPS_PER_BAR }, (_, i) => (
-          <span key={i} className={i === playStep ? 'playing' : undefined}>
-            {i % STEPS_PER_BEAT === 0 ? i / STEPS_PER_BEAT + 1 : ''}
-          </span>
+    <div className="step-rulers" aria-hidden="true">
+      <div className="beat-labels">
+        {[1, 2, 3, 4].map((n) => (
+          <span key={n}>Beat {n}</span>
         ))}
-      </BeatGroups>
+      </div>
+      <div className="ruler" aria-hidden="true">
+        <BeatGroups>
+          {Array.from({ length: STEPS_PER_BAR }, (_, i) => (
+            <span key={i} className={i === playStep ? 'playing' : undefined}>
+              {i + 1}
+            </span>
+          ))}
+        </BeatGroups>
+      </div>
     </div>
   );
 }
@@ -98,6 +105,12 @@ export function LoopLength({ track, onChange }: { track: Track; onChange: (chang
   };
   return (
     <div className="loop-length">
+      <span
+        className="loop-hint"
+        title="Lengthening repeats your existing pattern into the new bars. Shortening asks first if music would be trimmed."
+      >
+        Pattern repeats
+      </span>
       <Select
         label="Loop length"
         value={track.bars}
@@ -133,25 +146,31 @@ interface BarTabsProps {
 
 /** Which bar of a longer loop the grid shows: one tab per bar, the playing bar marked. */
 export function BarTabs({ bars, view, onView, playBar, onCopy }: BarTabsProps) {
-  if (bars <= 1) return null;
   return (
     <div className="bar-tabs">
-      <div className="seg" role="group" aria-label="Bar to edit">
-        {Array.from({ length: bars }, (_, b) => (
-          <button
-            key={b}
-            type="button"
-            aria-pressed={b === view}
-            className={b === playBar ? 'playing' : undefined}
-            onClick={() => onView(b)}
-          >
-            Bar {b + 1}
+      <span className="editing-bar">
+        Editing bar <b>{view + 1}</b> of {bars}
+      </span>
+      {bars > 1 && (
+        <>
+          <div className="seg" role="group" aria-label="Bar to edit">
+            {Array.from({ length: bars }, (_, b) => (
+              <button
+                key={b}
+                type="button"
+                aria-pressed={b === view}
+                className={b === playBar ? 'playing' : undefined}
+                onClick={() => onView(b)}
+              >
+                Bar {b + 1}
+              </button>
+            ))}
+          </div>
+          <button type="button" className="btn" onClick={onCopy} title="Replace every other bar with this one">
+            Copy bar {view + 1} to all bars
           </button>
-        ))}
-      </div>
-      <button type="button" className="btn" onClick={onCopy} title="Replace every other bar with this one">
-        Copy bar {view + 1} to all bars
-      </button>
+        </>
+      )}
     </div>
   );
 }

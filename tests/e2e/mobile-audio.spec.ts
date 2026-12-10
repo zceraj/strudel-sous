@@ -8,7 +8,8 @@
  * We can't hear the speaker from a test, so an init script wraps AudioContext and records, for each
  * context, whether it was created and resumed during a tap, and its final state.
  */
-import { devices, expect, test, type Page } from '@playwright/test';
+import { expect, test } from './fixture';
+import { devices, type Page } from '@playwright/test';
 import { ROUTES, addTrack, editor } from './helpers';
 
 test.use({ ...devices['Pixel 7'] });

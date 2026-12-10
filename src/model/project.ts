@@ -1,9 +1,9 @@
 import { CHORD_FIRST, DEFAULT_DRUM_ROWS, DEFAULT_KIT, EIGHTHS_PER_BAR, INSTRUMENTS, STEPS_PER_BAR } from './catalog';
 import { startSong } from './song';
+import { newId } from './ids';
 import type { DrumTrack, InstrumentTrack, Project, Track } from './types';
 
-let nextId = 1;
-export const createId = (): string => `track-${nextId++}`;
+export const createId = (): string => newId('track');
 
 export const emptySteps = (bars: number) => Array<boolean>(bars * STEPS_PER_BAR).fill(false);
 const base = { muted: false, solo: false, volume: 1 };
@@ -29,6 +29,7 @@ export function createDrumTrack(partial: Partial<DrumTrack> = {}): DrumTrack {
  */
 export function createInstrumentTrack(instrument = 'piano', partial: Partial<InstrumentTrack> = {}): InstrumentTrack {
   const inst = INSTRUMENTS[instrument];
+  if (!inst) throw new Error('Unknown instrument: ' + instrument);
   const mode = partial.mode ?? (CHORD_FIRST.includes(instrument) ? 'chords' : 'notes');
   return {
     ...base,
@@ -56,6 +57,7 @@ export function createInstrumentTrack(instrument = 'piano', partial: Partial<Ins
 /** "drums" or "instrument:<id>", as used by the sidebar tiles and drag-and-drop. */
 export function createTrackFromSpec(spec: string): Track {
   if (spec === 'drums') return createDrumTrack();
+  if (!/^instrument:[a-z]+$/.test(spec)) throw new Error('Unknown track type');
   const [, id] = spec.split(':');
   return createInstrumentTrack(id);
 }

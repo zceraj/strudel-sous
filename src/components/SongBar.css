@@ -1,186 +1,201 @@
-/* The song: sections in order, each block as wide as the section is long. */
 .song-bar {
   display: flex;
   flex-direction: column;
-  gap: 0.55rem;
-}
-.song-bar > .hint {
-  margin: 0;
-}
-.song-bar > .btn {
-  align-self: flex-start;
+  gap: 10px;
+  padding: 14px;
 }
 .song-head {
   display: flex;
-  align-items: center;
-  gap: 0.6rem;
+  align-items: baseline;
+  gap: 9px;
 }
 .song-name {
-  margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.13rem;
   font-weight: 700;
-  line-height: 1.2;
+  letter-spacing: -0.025em;
+  min-width: 0;
 }
 .song-name button {
   padding: 0;
-  border: none;
-  background: none;
+  border: 0;
+  background: transparent;
+  cursor: text;
   font: inherit;
   color: var(--fg);
-  cursor: text;
+  text-align: left;
+}
+.song-name button:hover {
+  text-decoration: underline;
+  text-decoration-style: dotted;
+  text-underline-offset: 5px;
 }
 input.song-name {
-  width: min(100%, 18rem);
-  padding: 0 0.3rem;
+  width: min(100%, 240px);
+  background: var(--surface-2);
+  border: 1px solid var(--accent);
+  border-radius: 5px;
+  padding: 2px 5px;
 }
 .song-length {
   color: var(--muted);
-  font-size: 0.8rem;
+  font-size: 0.7rem;
+  white-space: nowrap;
 }
-/* Section blocks, with "+ Add section" at the end of the same row. */
 .song-row {
   display: flex;
   align-items: stretch;
-  gap: 6px;
+  gap: 7px;
 }
-.song-row .song-lane {
-  flex: 1;
-  min-width: 0;
-}
-/*
- * "+": a square as tall as the section blocks. It is a dropdown of the ways to add a section; the menu
- * takes its text size from the control, so the control has small text and the "+" is drawn on top.
- */
-.song-add-wrap {
-  --block-h: 2.9rem;
-  position: relative;
-  flex: none;
-  width: var(--block-h);
-  height: var(--block-h);
-}
-.song-add-wrap::after {
-  content: '+';
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  color: var(--accent);
-  font-size: 1.4rem;
-  font-weight: 600;
-  pointer-events: none;
-}
-.song-add {
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 1px dashed color-mix(in srgb, var(--accent) 45%, var(--line));
-  border-radius: 5px;
-  background: var(--surface);
-  color: var(--fg);
-  font-size: 0.78rem;
-  appearance: none;
-  cursor: pointer;
-}
-.song-add:hover {
-  background: var(--accent-soft);
-}
-
 .song-lane {
   display: flex;
-  gap: 4px;
-  margin: 0;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
   padding: 0;
+  margin: 0;
   list-style: none;
   overflow-x: auto;
 }
 .song-lane li {
   position: relative;
   flex-basis: 0;
-  min-width: 64px;
+  min-width: 86px;
 }
 .song-lane button {
-  height: 2.9rem; /* same as the "+" square */
+  height: 46px;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
   width: 100%;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
-  border-radius: 5px;
-  background: var(--accent-soft);
-  color: var(--fg);
+  padding: 5px 11px;
+  border: 1px solid var(--cell-line);
+  border-radius: 8px;
+  background: var(--surface-2);
   text-align: left;
-  overflow: hidden;
 }
 .song-lane button b {
   font-size: 0.78rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
   max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .song-lane button small {
-  font-size: 0.66rem;
   color: var(--muted);
+  font-size: 0.65rem;
 }
 .song-lane button[aria-pressed='true'] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
+  border: 2px solid var(--accent);
+  background: var(--accent-soft);
+  padding: 4px 10px;
 }
-.song-lane button[aria-pressed='true'] small {
-  color: inherit;
-  opacity: 0.85;
+.song-lane button[aria-pressed='true'] b {
+  color: var(--accent);
 }
 .song-lane button.playing {
-  box-shadow: inset 0 -3px 0 var(--fg);
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
-/* The playhead, drawn inside the block that is playing. */
 .song-playhead {
   position: absolute;
-  top: -3px;
-  bottom: -3px;
+  top: -2px;
+  bottom: -2px;
   width: 2px;
-  margin-left: -1px;
   background: var(--fg);
-  border-radius: 1px;
   pointer-events: none;
 }
-
+.song-add-wrap {
+  position: relative;
+  flex: none;
+  width: 42px;
+}
+.song-add-wrap::after {
+  position: absolute;
+  inset: 0;
+  content: '+';
+  display: grid;
+  place-items: center;
+  font-size: 1.4rem;
+  pointer-events: none;
+  color: var(--accent);
+}
+.song-add {
+  width: 100%;
+  height: 46px;
+  padding: 0;
+  appearance: none;
+  background: var(--surface);
+  border: 1px dashed var(--cell-line);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.8rem;
+}
 .section-tools {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem 1rem;
-  padding: 0.45rem 0.6rem;
-  border-radius: 6px;
-  background: var(--surface-2);
-  font-size: 0.78rem;
+  flex-wrap: wrap;
+  gap: 7px 12px;
+  font-size: 0.72rem;
 }
-/* Controls in the row follow the row's smaller text. */
-.section-tools select,
-.section-tools input,
-.section-tools .btn {
-  font-size: 0.78rem;
+.section-tools select {
+  font-size: 0.72rem;
+  padding: 4px 6px;
 }
-.section-tools .btn[aria-pressed='true'] {
+.section-name {
+  max-width: 130px;
+  font-weight: 600;
+}
+.section-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-left: auto;
+}
+.section-actions .btn {
+  font-size: 0.68rem;
+  padding: 3px 7px;
+  min-height: 28px;
+}
+.section-actions .btn[aria-pressed='true'] {
   background: var(--accent);
   border-color: var(--accent);
   color: var(--on-accent);
 }
-.section-name {
-  font-weight: 600;
-  width: 9rem;
-}
-/* Loop and Remove sit at the right end of the row. */
-.section-actions {
-  display: inline-flex;
-  gap: 0.5rem;
-  margin-left: auto;
-}
-/* The ⟳ in "Loop this section", a little bigger than the text beside it. */
 .loop-icon {
-  font-size: 1.3em;
-  line-height: 0;
-  vertical-align: -0.08em;
+  margin-right: 3px;
+}
+.section-explainer {
+  color: var(--muted);
+  font-size: 0.69rem;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+}
+.section-explainer summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.section-explainer p {
+  padding-top: 6px;
+  max-width: 90ch;
+  line-height: 1.6;
+}
+
+/* The lane scrolls sideways only; playhead and focus stay inside its vertical bounds. */
+.song-lane {
+  overflow-y: hidden;
+  padding: 4px;
+  margin: -4px 0;
+  align-items: flex-start;
+}
+.song-lane button:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--fg);
+}
+.song-playhead {
+  top: 0;
+  bottom: 0;
+}
+.song-add-wrap {
+  align-self: center;
+  height: 46px;
 }

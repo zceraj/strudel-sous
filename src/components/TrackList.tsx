@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useMemo, useState, type CSSProperties } from 'react';
 import type { TrackChanges } from '../controller/useProject';
 import {
   DRUM_KITS,
@@ -15,6 +15,8 @@ import {
   type Track,
 } from '../model';
 import { DRAG_TYPE } from './Palette';
+import TrackActions from './TrackActions';
+import Icon from './Icon';
 import { trackColor } from './trackColor';
 import './TrackList.css';
 
@@ -27,8 +29,11 @@ interface Props {
   onChange: (id: string, changes: TrackChanges) => void;
   onRemove: (id: string) => void;
   onAdd: (spec: string) => void;
+  onDuplicate?: (id: string) => void;
+  onMove?: (id: string, by: -1 | 1) => void;
   /** In a song: the section being edited. The timeline is then that section, and each track can be in it or not. */
   section?: Section;
+  sectionContext?: string;
   /** Set the bars a track plays in the section (null = not in it). */
   onPart?: (trackId: string, bars: boolean[] | null) => void;
 }
@@ -79,7 +84,16 @@ function SoundSelect({ track, onChange }: { track: Track; onChange: Props['onCha
         className="track-sound"
         value={track.kit}
         aria-label={`${track.name} kit`}
-        onChange={(e) => onChange(track.id, { kit: e.target.value })}
+        onChange={(e) => {
+          const kit = e.target.value;
+          onChange(track.id, {
+            kit,
+            rows: track.rows.map((r) => ({
+              ...r,
+              variant: kitCount(kit, r.piece) ? r.variant % kitCount(kit, r.piece) : r.variant,
+            })),
+          });
+        }}
       >
         <optgroup label="Popular kits">
           {FEATURED_KITS.map((k) => (
@@ -130,7 +144,10 @@ export default function TrackList({
   onChange,
   onRemove,
   onAdd,
+  onDuplicate,
+  onMove,
   section,
+  sectionContext,
   onPart,
 }: Props) {
   const [dragOver, setDragOver] = useState(false);
@@ -148,6 +165,8 @@ export default function TrackList({
   const playStep = position && playBar != null ? playBar * STEPS_PER_BAR + position.step : null;
   // Long sections show beats instead of sixteenths, so the strips don't turn into hundreds of cells.
   const perBar = span > 8 ? 4 : STEPS_PER_BAR;
+  // Audio-clock renders must not scan every note in every track again.
+  const activities = useMemo(() => tracks.map((t) => activity(t, span, perBar)), [tracks, span, perBar]);
   const playCell = playStep == null ? null : Math.floor(playStep / (STEPS_PER_BAR / perBar));
   const timeline = { '--steps': span * perBar, '--bars': span } as CSSProperties;
 
@@ -155,6 +174,7 @@ export default function TrackList({
     <section
       className={dragOver ? 'panel tracks-panel drag-over' : 'panel tracks-panel'}
       aria-label="Track list"
+      tabIndex={-1}
       onDragOver={(e) => {
         e.preventDefault();
         e.dataTransfer.dropEffect = 'copy';
@@ -167,9 +187,42 @@ export default function TrackList({
         e.preventDefault();
         setDragOver(false);
         const spec = e.dataTransfer.getData(DRAG_TYPE);
-        if (spec === 'drums' || /^instrument:\w+$/.test(spec)) onAdd(spec);
+        if (spec === 'drums' || (spec.startsWith('instrument:') && Object.hasOwn(INSTRUMENTS, spec.slice(11))))
+          onAdd(spec);
       }}
     >
+      <div className="tracks-heading">
+        <div className="tracks-title">
+          <span className="eyebrow">Layers of your song</span>
+          <h2>
+            Tracks <small>{tracks.length}</small>
+          </h2>
+        </div>
+        {sectionContext && (
+          <p className="track-section-context" role="status" aria-label="Tracks section">
+            {sectionContext}
+          </p>
+        )}
+        <div className="track-instructions">
+          <p>Select a track to open its editor</p>
+          <p>Mute / Solo apply to the whole song.</p>
+        </div>
+        {section && (
+          <p
+            className="participation-legend"
+            title="Click a track's numbered bars to change where it plays in this section."
+          >
+            <span>
+              <i className="legend-solid" aria-hidden="true" />
+              Plays in this bar
+            </span>
+            <span>
+              <i className="legend-stripe" aria-hidden="true" />
+              Sits out
+            </span>
+          </p>
+        )}
+      </div>
       <ul className="track-list" aria-label="Tracks" style={timeline}>
         {tracks.length > 0 && (
           <li className="timeline-row" aria-hidden="true">
@@ -187,7 +240,7 @@ export default function TrackList({
             <span style={{ left: `${(playStep / (span * STEPS_PER_BAR)) * 100}%` }} />
           </li>
         )}
-        {tracks.map((t) => {
+        {tracks.map((t, trackIndex) => {
           const part = section?.parts[t.id];
           return (
             <li
@@ -213,7 +266,8 @@ export default function TrackList({
                   aria-current={t.id === selectedId}
                   onClick={() => onSelect(t.id)}
                 >
-                  {t.name}
+                  <Icon name={t.type === 'drums' ? 'drums' : INSTRUMENTS[t.instrument].category} />
+                  <span>{t.name}</span>
                 </button>
                 <SoundSelect track={t} onChange={onChange} />
                 <div className="track-ctrls">
@@ -222,20 +276,21 @@ export default function TrackList({
                     className="ms m"
                     aria-pressed={t.muted}
                     aria-label={`Mute ${t.name}`}
-                    title="Mute: silence this track"
+                    title="Mute: silence this track in the whole song"
                     onClick={() => onChange(t.id, t.muted ? { muted: false } : { muted: true, solo: false })}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true">
                       <path className="fill" d="M2 6h2.5L8 3v10L4.5 10H2z" />
                       <path d="M10.5 6l4 4M14.5 6l-4 4" />
                     </svg>
+                    <span>Mute</span>
                   </button>
                   <button
                     type="button"
                     className="ms s"
                     aria-pressed={t.solo}
                     aria-label={`Solo ${t.name}`}
-                    title="Solo: play only soloed tracks"
+                    title="Solo: hear only soloed tracks in the whole song"
                     onClick={() => onChange(t.id, t.solo ? { solo: false } : { solo: true, muted: false })}
                   >
                     <svg viewBox="0 0 16 16" aria-hidden="true">
@@ -243,6 +298,7 @@ export default function TrackList({
                       <rect className="fill" x="1.75" y="9" width="3" height="4.5" rx="1" />
                       <rect className="fill" x="11.25" y="9" width="3" height="4.5" rx="1" />
                     </svg>
+                    <span>Solo</span>
                   </button>
                   <input
                     type="range"
@@ -258,7 +314,7 @@ export default function TrackList({
               </div>
               <div className="strip">
                 <div className="region" aria-hidden="true">
-                  {activity(t, span, perBar).map((on, i) => (
+                  {activities[trackIndex].map((on, i) => (
                     <i
                       key={i}
                       className={[on && 'on', i % perBar === 0 && i > 0 && 'bar-start', i === playCell && 'playing']
@@ -285,28 +341,40 @@ export default function TrackList({
                               Array.from({ length: section.bars }, (_, i) => (i === b ? !plays : !!part?.[i])),
                             )
                           }
-                        />
+                        >
+                          {b + 1}
+                          <span className="visually-hidden">{plays ? ': plays' : ': sits out'}</span>
+                        </button>
                       );
                     })}
                   </div>
                 )}
               </div>
-              <button
-                type="button"
-                className="icon-btn"
-                aria-label={`Delete ${t.name}`}
-                title="Delete track"
-                onClick={() => onRemove(t.id)}
-              >
-                ✕
-              </button>
+              <TrackActions
+                track={t}
+                index={trackIndex}
+                count={tracks.length}
+                onChange={onChange}
+                onRemove={onRemove}
+                onDuplicate={onDuplicate}
+                onMove={onMove}
+              />
             </li>
           );
         })}
-        <li className="drop" aria-hidden="true">
+        <li className="drop">
           {tracks.length
             ? 'Drop here to add a track'
             : 'No tracks yet. Drag the drum kit or an instrument here, or click one on the left.'}
+          {!tracks.length && (
+            <div>
+              <strong>Make your first loop.</strong> Add a drum kit, then click cells in its editor to place beats.
+              <br />
+              <button type="button" className="btn primary" onClick={() => onAdd('drums')}>
+                Start with a drum kit
+              </button>
+            </div>
+          )}
         </li>
       </ul>
     </section>

@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { CHORD_RANGES, CHORD_STYLES, INSTRUMENTS, NOTE_NAMES, SCALES, type InstrumentTrack } from '../model';
 import ChordTimeline from './ChordTimeline';
 import { Select, Stepper } from './EditorParts';
@@ -75,32 +76,39 @@ export default function InstrumentEditor({ track, onChange, playStep, playBar }:
           />
         )}
         {inst.synth && (
-          <>
-            <label>
-              Grit (FM){' '}
-              <input
-                type="range"
-                min={0}
-                max={8}
-                step={0.5}
-                value={track.fm}
-                title="Frequency modulation: adds a buzzy, metallic edge"
-                onChange={(e) => onChange({ fm: Number(e.target.value) })}
-              />
-            </label>
-            <label>
-              Wobble (vibrato){' '}
-              <input
-                type="range"
-                min={0}
-                max={8}
-                step={0.5}
-                value={track.vibrato}
-                title="Vibrato speed: makes the pitch wobble"
-                onChange={(e) => onChange({ vibrato: Number(e.target.value) })}
-              />
-            </label>
-          </>
+          <div className="synth-effects" role="group" aria-label="Synth sound">
+            {(
+              [
+                ['fm', 'Grit (FM)', 'Adds a buzzy, metallic edge'],
+                ['vibrato', 'Wobble (vibrato)', 'Changes the speed of the pitch wobble'],
+              ] as const
+            ).map(([field, label, explanation]) => (
+              <label className="synth-knob" key={field}>
+                <span
+                  className="dial-face"
+                  aria-hidden="true"
+                  style={{ '--angle': (track[field] / 8) * 270 - 135 + 'deg' } as CSSProperties}
+                >
+                  <i />
+                </span>
+                <span className="knob-copy">
+                  <b>{label}</b>
+                  <output>{track[field].toFixed(1)}</output>
+                  <small>{explanation}</small>
+                  <input
+                    aria-label={label}
+                    type="range"
+                    min={0}
+                    max={8}
+                    step={0.5}
+                    value={track[field]}
+                    title={explanation}
+                    onChange={(e) => onChange({ [field]: Number(e.target.value) })}
+                  />
+                </span>
+              </label>
+            ))}
+          </div>
         )}
       </div>
       {chords ? (
