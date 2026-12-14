@@ -220,3 +220,32 @@
     writing-mode: horizontal-tb;
   }
 }
+/* V4: the collapsed code strip uses the full available viewport height. */
+@media (min-width: 761px) {
+  .code-panel {
+    top: var(--studio-inset, 146px);
+    max-height: calc(100dvh - var(--studio-inset, 146px) - 20px);
+  }
+  .code-panel.collapsed {
+    height: calc(100dvh - var(--studio-inset, 146px) - 20px);
+    padding: 0;
+    gap: 0;
+  }
+  .code-panel.collapsed .code-panel-header {
+    height: 100%;
+    flex: 1;
+    min-height: 0;
+  }
+  .code-panel.collapsed .code-panel-toggle {
+    height: 100%;
+    min-height: 0;
+    flex: 1;
+    justify-content: center;
+    border-radius: 10px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1200px) {
+  .code-panel:not(.collapsed) {
+    top: var(--studio-inset, 145px);
+  }
+}

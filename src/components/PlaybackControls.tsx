@@ -8,6 +8,7 @@ interface Props {
   onBpmChange: (bpm: number) => void;
   playing: boolean;
   loading?: boolean;
+  onSave: () => boolean;
   onPlay: () => void;
   onStop: () => void;
   error: string | null;
@@ -27,25 +28,6 @@ export default function PlaybackControls(p: Props) {
   const active = p.playing || p.loading;
   return (
     <div className="toolbar" role="region" aria-label="Playback controls">
-      <button
-        type="button"
-        className="transport"
-        onClick={active ? p.onStop : p.onPlay}
-        aria-label={active ? 'Stop' : 'Play'}
-        title={active ? 'Stop playback, including pending loading' : 'Play the composition'}
-      >
-        <svg viewBox="0 0 14 14" aria-hidden="true">
-          {active ? <rect x="2" y="2" width="10" height="10" rx="1" /> : <path d="M3 1.5v11l9.5-5.5z" />}
-        </svg>
-        <span>{p.loading ? 'Cancel loading' : p.playing ? 'Stop' : 'Play'}</span>
-      </button>
-      <div className="transport-state" role="status" aria-live="polite">
-        <span className={'state-dot ' + (active ? 'active' : '')} aria-hidden="true" />
-        <span>
-          {p.loading ? 'Loading audio…' : p.playing ? 'Playing' : 'Ready'}
-          <small>{p.scope}</small>
-        </span>
-      </div>
       <div className="history-actions" role="group" aria-label="Edit history">
         <button
           type="button"
@@ -106,6 +88,30 @@ export default function PlaybackControls(p: Props) {
           {p.trackCount} {p.trackCount === 1 ? 'track' : 'tracks'}
         </span>
       </span>
+      <div className="transport-state" role="status" aria-live="polite">
+        <span className={'state-dot ' + (active ? 'active' : '')} aria-hidden="true" />
+        <span>
+          {p.loading ? 'Loading audio…' : p.playing ? 'Playing' : 'Ready'}
+          <small>{p.scope}</small>
+        </span>
+      </div>
+      <div className="playback-actions">
+        <button type="button" className="btn save-button" onClick={p.onSave} title="Save one draft on this browser">
+          Save draft
+        </button>
+        <button
+          type="button"
+          className="transport"
+          onClick={active ? p.onStop : p.onPlay}
+          aria-label={active ? 'Stop' : 'Play'}
+          title={active ? 'Stop playback, including pending loading' : 'Play the composition'}
+        >
+          <svg viewBox="0 0 14 14" aria-hidden="true">
+            {active ? <rect x="2" y="2" width="10" height="10" rx="1" /> : <path d="M3 1.5v11l9.5-5.5z" />}
+          </svg>
+          <span>{p.loading ? 'Cancel loading' : p.playing ? 'Stop' : 'Play'}</span>
+        </button>
+      </div>
       <span className="visually-hidden" aria-live="polite">
         {clearNotice}
       </span>

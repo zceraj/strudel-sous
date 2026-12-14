@@ -8,6 +8,35 @@
   background: var(--surface);
   border-block: 1px solid var(--line);
 }
+
+/* V4: keyboard order follows the same history-to-playback order as the visual toolbar. */
+.history-actions {
+  border-left: 0;
+  padding-left: 0;
+}
+.playback-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.playback-actions .save-button {
+  min-height: 40px;
+  white-space: nowrap;
+}
+@media (max-width: 760px) {
+  .playback-actions {
+    margin-left: auto;
+  }
+  .history-actions {
+    border: 0;
+    padding-left: 0;
+  }
+  .transport-meter {
+    border: 0;
+  }
+}
 .transport {
   display: inline-flex;
   align-items: center;
@@ -216,4 +245,8 @@
   .transport-meter {
     margin-left: auto;
   }
+}
+.toolbar .history-actions {
+  border-left: 0;
+  padding-left: 0;
 }

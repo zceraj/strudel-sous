@@ -141,7 +141,7 @@ interface BarTabsProps {
   /** The bar of this track that is playing, or null. */
   playBar: number | null;
   /** Copy the bar being edited into every other bar. */
-  onCopy: () => void;
+  onCopy?: () => void;
 }
 
 /** Which bar of a longer loop the grid shows: one tab per bar, the playing bar marked. */
@@ -149,11 +149,11 @@ export function BarTabs({ bars, view, onView, playBar, onCopy }: BarTabsProps) {
   return (
     <div className="bar-tabs">
       <span className="editing-bar">
-        Editing bar <b>{view + 1}</b> of {bars}
+        {onCopy ? 'Editing' : 'Viewing'} bar <b>{view + 1}</b> of {bars}
       </span>
       {bars > 1 && (
         <>
-          <div className="seg" role="group" aria-label="Bar to edit">
+          <div className="seg" role="group" aria-label={onCopy ? 'Bar to edit' : 'Bar to view'}>
             {Array.from({ length: bars }, (_, b) => (
               <button
                 key={b}
@@ -166,9 +166,11 @@ export function BarTabs({ bars, view, onView, playBar, onCopy }: BarTabsProps) {
               </button>
             ))}
           </div>
-          <button type="button" className="btn" onClick={onCopy} title="Replace every other bar with this one">
-            Copy bar {view + 1} to all bars
-          </button>
+          {onCopy && (
+            <button type="button" className="btn" onClick={onCopy} title="Replace every other bar with this one">
+              Copy bar {view + 1} to all bars
+            </button>
+          )}
         </>
       )}
     </div>

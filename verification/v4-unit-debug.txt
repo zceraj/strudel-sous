@@ -1,0 +1,741 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> strudel-sous@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 C:/Users/mateo/OneDrive/Documents/ChatGPT/GUI Design/v4/strudel-sous
+
+ Γ¥» tests/model/song.test.ts (15 tests | 2 failed) 19ms
+   Γ£ô sections and the arrangement > a project is a plain loop until you make a song 2ms
+   Γ£ô sections and the arrangement > adds empty sections, copies, and repeats, with names in order 1ms
+   Γ£ô sections and the arrangement > removing a place in the song deletes a section only when it plays nowhere else 0ms
+   Γ£ô sections and the arrangement > moves sections earlier and later 0ms
+   Γ£ô sections and the arrangement > sets which bars a track plays in, and a section length change keeps the pattern 0ms
+   Γ£ô song code > names each track, stacks each section, and arranges them 1ms
+   ├ù song code > a section with nothing in it is silence, and one section can play on its own 7ms
+     ΓåÆ expected 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' to be 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' // Object.is equality
+   ├ù song code > a song of one section with every bar playing is written as plain layered tracks 1ms
+     ΓåÆ expected 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' not to contain 'bd'
+   Γ£ô song code > muted tracks leave every section 0ms
+   Γ£ô song code > makes safe, unique names 0ms
+   Γ£ô song code > every song is code Strudel can parse 4ms
+   Γ£ô the playhead in a song > without a song, the bar simply counts up 0ms
+   Γ£ô the playhead in a song > finds the section and the bar within it 0ms
+   Γ£ô the playhead in a song > follows arrange(): each section starts its loops from bar 1, and carries on the next time round 0ms
+   Γ£ô the playhead in a song > a section on repeat counts its own bars 0ms
+ Γ£ô tests/model/persistence.test.ts (5 tests) 10ms
+ Γ£ô tests/model/codegen.test.ts (116 tests) 175ms
+ Γ£ô tests/model/transport.test.ts (5 tests) 8ms
+ Γ£ô tests/model/project.test.ts (16 tests) 20ms
+ Γ£ô tests/components/Redesign.test.tsx (8 tests) 1901ms
+   Γ£ô GUI1: search reveals collapsed sounds, handles no results and can be cleared  621ms
+   Γ£ô GUI3: contextual beat guidance points to the real Kick cells and removes highlights when dismissed  514ms
+ Γ£ô tests/components/FinalFeatures.test.tsx (9 tests) 3213ms
+   Γ£ô F22/N4: rename, duplicate, reorder, delete, undo and redo preserve the composition  1363ms
+   Γ£ô F14/F16: saves the draft and restores its model after remounting  335ms
+   Γ£ô F9: replacing a drum row changes its sample expression and keeps the rhythm  324ms
+ Γ£ô tests/components/Refinement.test.tsx (7 tests) 3561ms
+   Γ£ô GUI-R03/R04: sound and variation headings explain sample selection without changing rhythm  619ms
+   Γ£ô GUI-R09: Clear belongs to the transport and keeps cancel, focus, Undo and name/tempo safeguards  701ms
+   Γ£ô GUI-R10: count follows duplicate, deletion, import, clear and history without a separate counter  879ms
+   Γ£ô GUI-R11: visible options affordance keeps named actions for drums and pitched tracks  833ms
+ Γ£ô tests/components/Transport.test.tsx (9 tests) 3649ms
+   Γ£ô GUI-R14: choosing a position before Play starts at that bar without touching data or history  352ms
+   Γ£ô GUI-R14: rapid active scrubbing coalesces; Stop cancels a pending seek and resumes from the cursor  791ms
+   Γ£ô GUI-R15: Tracks follow each playing occurrence; switching off freezes the view without reevaluation  697ms
+   Γ£ô GUI-R15: selecting a section during playback pauses following, while seek remains independent  330ms
+   Γ£ô GUI-R14/R15: section-loop seeking stays local when inspecting another section; exiting resets transport  682ms
+   Γ£ô GUI-R14: Stop retains the absolute musical phase after a full song pass, while the timeline wraps  368ms
+ Γ¥» tests/components/App.test.tsx (46 tests | 6 failed) 12792ms
+   Γ£ô F4: a new project starts empty > has no tracks, nothing selected and plays silence 69ms
+   ├ù F4: a new project starts empty > a new track has nothing filled in 342ms
+     ΓåÆ expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+   ├ù F6: adding an instrument creates a track > lists the drum kit and every instrument grouped by type 62ms
+     ΓåÆ Unable to find an accessible element with the role "button" and name "Add Guitar track"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Strings 3":
+  [36m<button[39m
+    [33maria-controls[39m=[32m"category-strings"[39m
+    [33maria-expanded[39m=[32m"true"[39m
+    [33mclass[39m=[32m"category-toggle"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------button:
+
+  Name "Add Harp track":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Add Harp track"[39m
+    [33mclass[39m=[32m"tile cat-strings"[39m
+    [33mdraggable[39m=[32m"true"[39m
+    [33mtitle[39m=[32m"Click to add Harp, or drag it into the tracks"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Add Folk Harp track":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Add Folk Harp track"[39m
+    [33mclass[39m=[32m"tile cat-strings"[39m
+    [33mdraggable[39m=[32m"true"[39m
+    [33mtitle[39m=[32m"Click to add Folk Harp, or drag it into the tracks"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  Name "Add Strumstick track":
+  [36m<button[39m
+    [33maria-label[39m=[32m"Add Strumstick track"[39m
+    [33mclass[39m=[32m"tile cat-strings"[39m
+    [33mdraggable[39m=[32m"true"[39m
+    [33mtitle[39m=[32m"Click to add Strumstick, or drag it into the tracks"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m/>[39m
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+[36m<section[39m
+  [33maria-label[39m=[32m"Strings"[39m
+  [33mclass[39m=[32m"pal-group cat-strings"[39m
+[36m>[39m
+  [36m<button[39m
+    [33maria-controls[39m=[32m"category-strings"[39m
+    [33maria-expanded[39m=[32m"true"[39m
+    [33mclass[39m=[32m"category-toggle"[39m
+    [33mtype[39m=[32m"button"[39m
+  [36m>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"ui-icon "[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"1.7"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+    [36m<span>[39m
+      [0mStrings[0m
+    [36m</span>[39m
+    [36m<small>[39m
+      [0m3[0m
+    [36m</small>[39m
+    [36m<svg[39m
+      [33maria-hidden[39m=[32m"true"[39m
+      [33mclass[39m=[32m"ui-icon turned"[39m
+      [33mfill[39m=[32m"none"[39m
+      [33mstroke[39m=[32m"currentColor"[39m
+      [33mstroke-linecap[39m=[32m"round"[39m
+      [33mstroke-linejoin[39m=[32m"round"[39m
+      [33mstroke-width[39m=[32m"1.7"[39m
+      [33mviewBox[39m=[32m"0 0 24 24"[39m
+    [36m>[39m
+      [36m<path[39m
+        [33md[39m=[32m"m8 5 7 7-7 7"[39m
+      [36m/>[39m
+    [36m</svg>[39m
+  [36m</button>[39m
+  [36m<div[39m
+    [33mclass[39m=[32m"category-tiles"[39m
+    [33mid[39m=[32m"category-strings"[39m
+  [36m>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Add Harp track"[39m
+      [33mclass[39m=[32m"tile cat-strings"[39m
+      [33mdraggable[39m=[32m"true"[39m
+      [33mtitle[39m=[32m"Click to add Harp, or drag it into the tracks"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-icon"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ui-icon "[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"1.7"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-copy"[39m
+      [36m>[39m
+        [36m<b>[39m
+          [0mHarp[0m
+        [36m</b>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"tile-add"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</span>[39m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Add Folk Harp track"[39m
+      [33mclass[39m=[32m"tile cat-strings"[39m
+      [33mdraggable[39m=[32m"true"[39m
+      [33mtitle[39m=[32m"Click to add Folk Harp, or drag it into the tracks"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-icon"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ui-icon "[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"1.7"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-copy"[39m
+      [36m>[39m
+        [36m<b>[39m
+          [0mFolk Harp[0m
+        [36m</b>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"tile-add"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</span>[39m
+    [36m</button>[39m
+    [36m<button[39m
+      [33maria-label[39m=[32m"Add Strumstick track"[39m
+      [33mclass[39m=[32m"tile cat-strings"[39m
+      [33mdraggable[39m=[32m"true"[39m
+      [33mtitle[39m=[32m"Click to add Strumstick, or drag it into the tracks"[39m
+      [33mtype[39m=[32m"button"[39m
+    [36m>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-icon"[39m
+      [36m>[39m
+        [36m<svg[39m
+          [33maria-hidden[39m=[32m"true"[39m
+          [33mclass[39m=[32m"ui-icon "[39m
+          [33mfill[39m=[32m"none"[39m
+          [33mstroke[39m=[32m"currentColor"[39m
+          [33mstroke-linecap[39m=[32m"round"[39m
+          [33mstroke-linejoin[39m=[32m"round"[39m
+          [33mstroke-width[39m=[32m"1.7"[39m
+          [33mviewBox[39m=[32m"0 0 24 24"[39m
+        [36m>[39m
+          [36m<path[39m
+            [33md[39m=[32m"m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"[39m
+          [36m/>[39m
+        [36m</svg>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33mclass[39m=[32m"tile-copy"[39m
+      [36m>[39m
+        [36m<b>[39m
+          [0mStrumstick[0m
+        [36m</b>[39m
+      [36m</span>[39m
+      [36m<span[39m
+        [33maria-hidden[39m=[32m"true"[39m
+        [33mclass[39m=[32m"tile-add"[39m
+      [36m>[39m
+        [0m+[0m
+      [36m</span>[39m
+    [36m</button>[39m
+  [36m</div>[39m
+[36m</section>[39m
+   ├ù F6: adding an instrument creates a track > clicking a tile adds the track at the bottom and selects it 204ms
+     ΓåÆ expected [ 'Γá┐', 'Γá┐' ] to deeply equal [ 'Drums', 'Marimba' ]
+   Γ£ô F6: adding an instrument creates a track > dropping a dragged tile adds the track 70ms
+   ├ù F7 / D4: toggling a step updates the cell and the code together > turns a kick step on and off 222ms
+     ΓåÆ expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+   Γ£ô F7 / D4: toggling a step updates the cell and the code together > adds a note on the piano roll (default length: an eighth) 229ms
+   Γ£ô Chords view > places chords on the timeline with the chord buttons 184ms
+   Γ£ô Chords view > a progression fills the timeline, and the play style changes the code 223ms
+   Γ£ô Chords view > can switch to the Notes view 166ms
+   ├ù Notes view: keyboard > playing a key previews it; with Record on it is written into the pattern 250ms
+     ΓåÆ expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+   Γ£ô Notes view: keyboard > computer keys play notes (musical typing) 290ms
+   Γ£ô F8 / I11: the editor shows controls that fit the instrument type > drums show a drum grid and no pitch controls 103ms
+   Γ£ô F8 / I11: the editor shows controls that fit the instrument type > instruments show key and scale and no drum controls; synths also show Grit 202ms
+   Γ£ô F8 / I11: the editor shows controls that fit the instrument type > the guitar has a Tone control 99ms
+   Γ£ô F9: choosing a different sound updates the track and the code > switching drum kits changes .bank() 230ms
+   Γ£ô F9: choosing a different sound updates the track and the code > switching instrument changes .s(), the name and the colour 224ms
+   Γ£ô F10: changing parameters updates the value and the code > tempo 15ms
+   Γ£ô F10: changing parameters updates the value and the code > track volume and synth FM  385ms
+   Γ£ô F11 / I6: Play and Stop > Play sends the generated code to Strudel, and Stop stops it 165ms
+   Γ£ô F11 / I6: Play and Stop > shows an error if playback fails 103ms
+   Γ£ô I5: the playhead follows Strudel > highlights the current step while playing  407ms
+   Γ£ô I5: the playhead follows Strudel > the track area has a bar ruler as long as the section, and one playhead line through every track  503ms
+   Γ£ô F12: mute and solo > Mute removes only that track from the code  310ms
+   Γ£ô F12: mute and solo > Solo plays only the soloed track  392ms
+   Γ£ô F12: mute and solo > Mute and Solo on the same track turn each other off  510ms
+   Γ£ô F13: the code panel follows visual edits without typing > has no text box for typing code 14ms
+   Γ£ô F13: the code panel follows visual edits without typing > highlights the lines of the selected track 157ms
+   Γ£ô F13: the code panel follows visual edits without typing > can be collapsed and shown again 155ms
+   Γ£ô F22: deleting a track > removes it from the list and the code  326ms
+   Γ£ô Clear workspace > is disabled when there is nothing to clear 30ms
+   Γ£ô Clear workspace > asks first, then removes every track (Cancel keeps them)  606ms
+   Γ£ô I2: controls have descriptive tooltips > Mute, Solo, Play and Tempo 153ms
+   Γ£ô I3 / I4: the selected track is highlighted and its editor shown, in its category colour > moves the highlight and editor to the clicked track  305ms
+   Γ£ô navigation bar > shows branding without redundant Workspace navigation (GUI-R08) 11ms
+   Γ£ô navigation bar > does not show links to removed platform features 10ms
+   Γ£ô loop length and bar tabs > a longer drum loop repeats the beat, and each bar can then be edited on its own  463ms
+   Γ£ô loop length and bar tabs > asks before a shorter loop deletes bars  621ms
+   Γ£ô loop length and bar tabs > a piano switched to Notes can use all 4 bars of its loop  422ms
+   Γ£ô sections and the song > starts with one section that new tracks join, and a song always keeps at least one 175ms
+   Γ£ô sections and the song > adds sections and chooses which tracks play in each  730ms
+   Γ£ô sections and the song > the song can be renamed by double-clicking its name  681ms
+   Γ£ô sections and the song > a section can have a custom name typed in, from the bottom of the name list  767ms
+   ├ù sections and the song > new tracks join the selected section, and a section can loop on its own 404ms
+     ΓåÆ expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain '// Playing only "Intro", on repeat\n/ΓÇª'
+   Γ£ô sections and the song > shows the playhead in the section that is playing  448ms
+   Γ£ô sections and the song > Clear workspace goes back to one empty section  352ms
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ» Failed Tests 8 ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > F4: a new project starts empty > a new track has nothing filled in
+AssertionError: expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+
+- Expected
++ Received
+
+- silence
++ setcpm(110/4) // 110 BPM, 4 beats per cycle
++ stack(
++   // Drums
++   s("~").bank("RolandTR808"),
++   // Grand Piano
++   note("~").s("piano")
++ )
+
+ Γ¥» tests/components/App.test.tsx:50:20
+     48|     await add('Grand Piano');
+     49|     expect(within(editor()).queryAllByRole('button', { name: /for \d+ ΓÇª
+     50|     expect(code()).toContain('silence');
+       |                    ^
+     51|   });
+     52| });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[1/8]ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > F6: adding an instrument creates a track > lists the drum kit and every instrument grouped by type
+TestingLibraryElementError: Unable to find an accessible element with the role "button" and name "Add Guitar track"
+
+Here are the accessible roles:
+
+  button:
+
+  Name "Strings 3":
+  <button
+    aria-controls="category-strings"
+    aria-expanded="true"
+    class="category-toggle"
+    type="button"
+  />
+
+  --------------------------------------------------button:
+
+  Name "Add Harp track":
+  <button
+    aria-label="Add Harp track"
+    class="tile cat-strings"
+    draggable="true"
+    title="Click to add Harp, or drag it into the tracks"
+    type="button"
+  />
+
+  Name "Add Folk Harp track":
+  <button
+    aria-label="Add Folk Harp track"
+    class="tile cat-strings"
+    draggable="true"
+    title="Click to add Folk Harp, or drag it into the tracks"
+    type="button"
+  />
+
+  Name "Add Strumstick track":
+  <button
+    aria-label="Add Strumstick track"
+    class="tile cat-strings"
+    draggable="true"
+    title="Click to add Strumstick, or drag it into the tracks"
+    type="button"
+  />
+
+  --------------------------------------------------
+
+Ignored nodes: comments, script, style
+<section
+  aria-label="Strings"
+  class="pal-group cat-strings"
+>
+  <button
+    aria-controls="category-strings"
+    aria-expanded="true"
+    class="category-toggle"
+    type="button"
+  >
+    <svg
+      aria-hidden="true"
+      class="ui-icon "
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"
+      />
+    </svg>
+    <span>
+      Strings
+    </span>
+    <small>
+      3
+    </small>
+    <svg
+      aria-hidden="true"
+      class="ui-icon turned"
+      fill="none"
+      stroke="currentColor"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      stroke-width="1.7"
+      viewBox="0 0 24 24"
+    >
+      <path
+        d="m8 5 7 7-7 7"
+      />
+    </svg>
+  </button>
+  <div
+    class="category-tiles"
+    id="category-strings"
+  >
+    <button
+      aria-label="Add Harp track"
+      class="tile cat-strings"
+      draggable="true"
+      title="Click to add Harp, or drag it into the tracks"
+      type="button"
+    >
+      <span
+        class="tile-icon"
+      >
+        <svg
+          aria-hidden="true"
+          class="ui-icon "
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"
+          />
+        </svg>
+      </span>
+      <span
+        class="tile-copy"
+      >
+        <b>
+          Harp
+        </b>
+      </span>
+      <span
+        aria-hidden="true"
+        class="tile-add"
+      >
+        +
+      </span>
+    </button>
+    <button
+      aria-label="Add Folk Harp track"
+      class="tile cat-strings"
+      draggable="true"
+      title="Click to add Folk Harp, or drag it into the tracks"
+      type="button"
+    >
+      <span
+        class="tile-icon"
+      >
+        <svg
+          aria-hidden="true"
+          class="ui-icon "
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"
+          />
+        </svg>
+      </span>
+      <span
+        class="tile-copy"
+      >
+        <b>
+          Folk Harp
+        </b>
+      </span>
+      <span
+        aria-hidden="true"
+        class="tile-add"
+      >
+        +
+      </span>
+    </button>
+    <button
+      aria-label="Add Strumstick track"
+      class="tile cat-strings"
+      draggable="true"
+      title="Click to add Strumstick, or drag it into the tracks"
+      type="button"
+    >
+      <span
+        class="tile-icon"
+      >
+        <svg
+          aria-hidden="true"
+          class="ui-icon "
+          fill="none"
+          stroke="currentColor"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          stroke-width="1.7"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="m14 10 6-7 2 2-7 6 M12 9c-7-5-12 7-6 11s13-2 8-9 M7 16h.01 M11 13h.01"
+          />
+        </svg>
+      </span>
+      <span
+        class="tile-copy"
+      >
+        <b>
+          Strumstick
+        </b>
+      </span>
+      <span
+        aria-hidden="true"
+        class="tile-add"
+      >
+        +
+      </span>
+    </button>
+  </div>
+</section>
+ Γ¥» Object.getElementError node_modules/@testing-library/dom/dist/config.js:37:19
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:76:38
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:52:17
+ Γ¥» node_modules/@testing-library/dom/dist/query-helpers.js:95:19
+ Γ¥» tests/components/App.test.tsx:61:28
+     59|     }
+     60|     const strings = within(palette()).getByRole('region', { name: 'StrΓÇª
+     61|     expect(within(strings).getByRole('button', { name: 'Add Guitar traΓÇª
+       |                            ^
+     62|   });
+     63| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[2/8]ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > F6: adding an instrument creates a track > clicking a tile adds the track at the bottom and selects it
+AssertionError: expected [ 'Γá┐', 'Γá┐' ] to deeply equal [ 'Drums', 'Marimba' ]
+
+- Expected
++ Received
+
+  [
+-   "Drums",
+-   "Marimba",
++   "Γá┐",
++   "Γá┐",
+  ]
+
+ Γ¥» tests/components/App.test.tsx:67:82
+     65|     await add('Drum Kit');
+     66|     await add('Marimba');
+     67|     expect(tracks().map((t) => within(t).getAllByRole('button')[0].texΓÇª
+       |                                                                                  ^
+     68|     expect(trackHead('Marimba')).toHaveAttribute('aria-current', 'trueΓÇª
+     69|     expect(within(editor()).getByRole('heading', { name: 'Marimba' }))ΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[3/8]ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > F7 / D4: toggling a step updates the cell and the code together > turns a kick step on and off
+AssertionError: expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+
+- Expected
++ Received
+
+- silence
++ setcpm(110/4) // 110 BPM, 4 beats per cycle
++ // Drums
++ s("~").bank("RolandTR808")
+
+ Γ¥» tests/components/App.test.tsx:94:20
+     92|     await userEvent.click(cell);
+     93|     expect(cell).toHaveAttribute('aria-pressed', 'false');
+     94|     expect(code()).toContain('silence');
+       |                    ^
+     95|   });
+     96| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[4/8]ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > Notes view: keyboard > playing a key previews it; with Record on it is written into the pattern
+AssertionError: expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain 'silence'
+
+- Expected
++ Received
+
+- silence
++ setcpm(110/4) // 110 BPM, 4 beats per cycle
++ // Saxophone
++ note("~").s("sax")
+
+ Γ¥» tests/components/App.test.tsx:134:20
+    132|     await userEvent.click(within(editor()).getByRole('button', { name:ΓÇª
+    133|     expect(preview).toHaveBeenCalled();
+    134|     expect(code()).toContain('silence');
+       |                    ^
+    135|     await userEvent.click(within(editor()).getByRole('button', { name:ΓÇª
+    136|     await userEvent.click(within(editor()).getByRole('button', { name:ΓÇª
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[5/8]ΓÄ»
+
+ FAIL  tests/components/App.test.tsx > sections and the song > new tracks join the selected section, and a section can loop on its own
+AssertionError: expected 'setcpm(110/4) // 110 BPM, 4 beats perΓÇª' to contain '// Playing only "Intro", on repeat\n/ΓÇª'
+
+- Expected
++ Received
+
+- // Playing only "Intro", on repeat
+- // Drums
+- s("[bd ~ ~ ~] ~ ~ ~")
++ setcpm(110/4) // 110 BPM, 4 beats per cycle
++
++ // Tracks
++ const drums = s("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808")
++ const harp = note("~").s("harp")
++
++ // Sections: the tracks that play in each part of the song
++ const intro = drums
++
++ // Playing only "Intro", on repeat
++ intro
+
+ Γ¥» tests/components/App.test.tsx:531:20
+    529| 
+    530|     await userEvent.click(within(song()).getByRole('button', { name: 'ΓÇª
+    531|     expect(code()).toContain('// Playing only "Intro", on repeat\n// DΓÇª
+       |                    ^
+    532|     expect(code()).not.toContain('arrange(');
+    533|   });
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[6/8]ΓÄ»
+
+ FAIL  tests/model/song.test.ts > song code > a section with nothing in it is silence, and one section can play on its own
+AssertionError: expected 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' to be 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' // Object.is equality
+
+- Expected
++ Received
+
+  setcpm(120/4) // 120 BPM, 4 beats per cycle
+- // Playing only "Verse", on repeat
+- // Grand Piano
+- chord("<C G Am F>").struct("x x x x").voicing().s("piano")
++
++ // Tracks
++ const drums = s("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808")
++ const grandPiano = chord("<C G Am F>").struct("x x x x").voicing().s("piano")
++
++ // Sections: the tracks that play in each part of the song
++ const verse = grandPiano
++
++ // Playing only "Verse", on repeat
++ verse
+
+ Γ¥» tests/model/song.test.ts:141:49
+    139|     p = addToSection(p, verse, p.tracks[1].id);
+    140|     // On repeat, a section with no silenced bars is just its tracks: ΓÇª
+    141|     expect(generateCode(p, { section: verse })).toBe(
+       |                                                 ^
+    142|       [
+    143|         'setcpm(120/4) // 120 BPM, 4 beats per cycle',
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[7/8]ΓÄ»
+
+ FAIL  tests/model/song.test.ts > song code > a song of one section with every bar playing is written as plain layered tracks
+AssertionError: expected 'setcpm(120/4) // 120 BPM, 4 beats perΓÇª' not to contain 'bd'
+
+- Expected
++ Received
+
+- bd
++ setcpm(120/4) // 120 BPM, 4 beats per cycle
++
++ // Tracks
++ const drums = s("[bd ~ ~ ~] ~ ~ ~").bank("RolandTR808")
++ const grandPiano = chord("<C G Am F>").struct("x x x x").voicing().s("piano")
++
++ // Sections: the tracks that play in each part of the song
++ const intro = grandPiano
++
++ // The song: each section and how many bars it lasts
++ arrange(
++   [8, intro],
++ )
+
+ Γ¥» tests/model/song.test.ts:171:82
+    169|     );
+    170|     // A track left out of the section is left out of the code.
+    171|     expect(generateCode(setPart(p, p.sections[0].id, p.tracks[0].id, nΓÇª
+       |                                                                                  ^
+    172|   });
+    173| 
+
+ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»ΓÄ»[8/8]ΓÄ»
+
+
+ Test Files  2 failed | 8 passed (10)
+      Tests  8 failed | 228 passed (236)
+   Start at  22:05:22
+   Duration  16.02s (transform 695ms, setup 2.90s, collect 4.12s, tests 25.35s, environment 16.35s, prepare 2.02s)
+
+npm notice
+npm notice New major version of npm available! 11.19.0 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice

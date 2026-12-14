@@ -43,6 +43,7 @@ export default function Editor({ track, onChange, position, guideKick }: Props) 
             />
           ) : (
             <InstrumentEditor
+              key={track.id}
               track={track}
               onChange={onChange}
               playStep={position?.step ?? null}

@@ -1,4 +1,5 @@
 import { useMemo, useState, type CSSProperties } from 'react';
+import { useTrackReorder } from '../controller/useTrackReorder';
 import type { TrackChanges } from '../controller/useProject';
 import {
   DRUM_KITS,
@@ -31,6 +32,7 @@ interface Props {
   onAdd: (spec: string) => void;
   onDuplicate?: (id: string) => void;
   onMove?: (id: string, by: -1 | 1) => void;
+  onReorder?: (id: string, to: number) => void;
   /** In a song: the section being edited. The timeline is then that section, and each track can be in it or not. */
   section?: Section;
   sectionContext?: string;
@@ -146,10 +148,12 @@ export default function TrackList({
   onAdd,
   onDuplicate,
   onMove,
+  onReorder,
   section,
   sectionContext,
   onPart,
 }: Props) {
+  const reorder = useTrackReorder(tracks, onReorder);
   const [dragOver, setDragOver] = useState(false);
   // The timeline: the section being edited, or else as long as the longest loop (every loop length
   // divides the next, so they all line up).
@@ -223,7 +227,10 @@ export default function TrackList({
           </p>
         )}
       </div>
-      <ul className="track-list" aria-label="Tracks" style={timeline}>
+      <p className="visually-hidden" role="status" aria-label="Track move">
+        {reorder.notice}
+      </p>
+      <ul ref={reorder.list} className="track-list" aria-label="Tracks" style={timeline}>
         {tracks.length > 0 && (
           <li className="timeline-row" aria-hidden="true">
             <TimelineRuler span={span} playBar={playBar} />
@@ -249,26 +256,47 @@ export default function TrackList({
                 'track',
                 trackColor(t),
                 t.id === selectedId && 'selected',
+                t.id === reorder.dragged && 'reordering',
+                t.id === reorder.before && 'insert-before',
                 t.muted && 'muted',
                 section && !part && 'not-in-section',
               ]
                 .filter(Boolean)
                 .join(' ')}
               data-testid="track"
+              data-track-id={t.id}
               onClick={(e) => {
                 if (!(e.target as HTMLElement).closest('button, select, input')) onSelect(t.id);
               }}
             >
               <div className="track-head">
-                <button
-                  type="button"
-                  className="track-name"
-                  aria-current={t.id === selectedId}
-                  onClick={() => onSelect(t.id)}
-                >
-                  <Icon name={t.type === 'drums' ? 'drums' : INSTRUMENTS[t.instrument].category} />
-                  <span>{t.name}</span>
-                </button>
+                <div className="track-identity">
+                  {onReorder && (
+                    <button
+                      type="button"
+                      className="track-grip"
+                      disabled={tracks.length < 2}
+                      aria-label={'Reorder ' + t.name}
+                      title="Drag to reorder; Space lifts, arrows move, Space drops, Escape cancels"
+                      aria-pressed={reorder.dragged === t.id}
+                      data-no-musical-typing
+                      onPointerDown={(e) => reorder.pointer(e, t.id)}
+                      onKeyDown={(e) => reorder.key(e, t.id)}
+                      onBlur={reorder.blur}
+                    >
+                      <Icon name="grip" />
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="track-name"
+                    aria-current={t.id === selectedId}
+                    onClick={() => onSelect(t.id)}
+                  >
+                    <Icon name={t.type === 'drums' ? 'drums' : INSTRUMENTS[t.instrument].category} />
+                    <span>{t.name}</span>
+                  </button>
+                </div>
                 <SoundSelect track={t} onChange={onChange} />
                 <div className="track-ctrls">
                   <button
@@ -362,7 +390,7 @@ export default function TrackList({
             </li>
           );
         })}
-        <li className="drop">
+        <li className={reorder.atEnd ? 'drop insert-before' : 'drop'}>
           {tracks.length
             ? 'Drop here to add a track'
             : 'No tracks yet. Drag the drum kit or an instrument here, or click one on the left.'}

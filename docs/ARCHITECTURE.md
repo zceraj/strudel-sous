@@ -1,6 +1,6 @@
 # Composer architecture and state contracts
 
-The original graded PDF is historical evidence. These diagrams describe this implementation.
+The original graded PDF is historical evidence. These diagrams describe this implementation. V4 changes are called out below; earlier byte-preservation statements apply to their historical revision.
 
 ## Playback
 
@@ -67,7 +67,7 @@ Add supported instruments in the catalog and register their real sound sources i
 
 ## GUI redesign boundaries (December 8, 2026)
 
-The earlier redesign was a view-layer revision. App still connects useProject and usePlayback; the model and project controller remain byte-for-byte unchanged. The later R14 refinement extends usePlayback and strudelEngine as described below. Menu visibility, search, collapsed categories, code wrapping and guide progress are ephemeral component state. They never enter the Project or history.
+The earlier GUI1-GUI9 redesign was a view-layer revision: its model and project controller were preserved at that time. App still connects useProject and usePlayback. V4 adds the isolated model/controller changes below; the earlier preservation statement is not a claim about the current whole source tree. The later R14 refinement extends usePlayback and strudelEngine as described below. Menu visibility, search, collapsed categories, code wrapping and guide progress are ephemeral component state. They never enter the Project or history.
 
 ActionMenu portals its popup into document.body to avoid clipping inside the track list. The trigger exposes expanded/controls state; the popup is an ordinary labelled group of native buttons, with arrow/Home/End shortcuts, Tab, Escape and outside dismissal. It deliberately does not claim ARIA menu semantics. TrackActions owns its rename input outside the popup so closing the disclosure does not destroy an active rename. ConfirmDialog retains focus containment, Escape cancellation and return to the initiating trigger. Clear now belongs to PlaybackControls: Cancel returns to Clear; confirmed reset focuses Undo.
 
@@ -77,7 +77,7 @@ Responsive behavior is local to component CSS and shared theme tokens. The code 
 
 ## Final refinement boundaries
 
-GUI-R01-R13 preserve model/controller modules, schema and audio semantics. R14/R15 extend only transport and view-following behavior; the schema, model and code generator remain unchanged. Clear confirmation moved from CompositionActions to PlaybackControls while App's existing reset callback still stops playback, clears tracks/sections and resets editor selection/loop. Track count derives directly from project.tracks.length.
+Historically GUI-R01-R13 preserved model/controller modules, schema and audio semantics; R14/R15 extended transport/view-following while retaining schema/model/codegen. V4 now extends the generator and project controller below; saved schema and audio adapter remain unchanged from V3. Clear confirmation moved from CompositionActions to PlaybackControls while App's existing reset callback still stops playback, clears tracks/sections and resets editor selection/loop. Track count derives directly from project.tracks.length.
 
 DrumEditor uses four aligned columns: type, variation/state, steps and remove action. kitCount is unchanged: zero means unavailable; one means Single sound; larger counts enable the existing one-based stepper. Sample explanation visibility is transient UI state.
 
@@ -109,3 +109,17 @@ stateDiagram-v2
 The engine calls evaluate(code, false), applies prepareSeekPattern through initStrudel's editPattern callback, then starts the single scheduler only if the request is current. Explicit seeks and Stop hush the clock and reset the Superdough output/orbit graph. Stale evaluation/start completions are hushed before the next serialized operation. Offset plus the installed scheduler clock, corrected for its output lookahead, drives the indicator; no independent wall-time musical clock is added.
 
 Pure helpers in transport.ts handle occurrences, bar/time conversion, wrapping and seek bounds. seekPattern.ts shifts the full stacked/arranged pattern and chases a held event at transport zero once, with its remaining duration. New controller/adapter tests exercise cancellation and real pattern queries. PLAYBACK_TRANSPORT.md details the verified audio behavior and limits.
+
+## V4 projection and interaction boundaries
+
+activity.ts computes at most 384 density peaks from active patterns, local track phase, ordered sections, masks, Mute/Solo and gain. App memoizes by Project/scope. Clock ticks only change SVG clipping/native seek position, not audio or history.
+
+chordProjection.ts lazily queries core/mini/tonal using the same progression/style/anchor/voicing path as codegen. It performs no evaluation, REPL initialization or AudioContext creation. InstrumentEditor separates transient view from persisted track.mode and handles cancellable loading/failure/retry. NotesView includes every projected pitch. Independent editing keeps silent chord references; derived notes never enter saved data or code.
+
+Chord editor -> Notes with chords -> read-only Chord preview keeps chord playback. Edit independent notes selects Notes mode. Chords or Chord preview selects Chords mode again, preserving both patterns. Exactly one source sounds.
+
+useTrackReorder stages pointer/keyboard destinations, pointer capture, edge scrolling and cancellation; only drop calls useProject.reorder. The immutable absolute-index transformation retains track objects and section maps. One setProject call creates one Undo step. Stable ids preserve selection/editor. Tab cancels without refocusing; Escape/drop restores handle focus. Menu movement and palette add remain separate.
+
+Empty-track rest code is emitted after original Mute/Solo filtering. Drums use s("~").bank(...); pitched instruments use note("~").s(sound) with real settings. Empty song-track definitions remain visible even if not participating, but masks/layers stay authoritative. Unused nonempty tracks retain baseline omission. No placeholder onset is created. Version-1 schema, validation, persistence, strudelEngine, seekPattern and usePlayback remain unchanged from V3.
+
+App measures chrome through ResizeObserver for available-height CSS; the collapsed strip remains one native full-surface button with existing overlay/phone behavior. Shelf groups are view-only catalog partitions with unique collapse ids. The V4 pure test inlining of upstream pattern modules is test-only; production resolves original packages. See GUI_V4.md and ../verification/V4_RESULTS.md for design/evidence.

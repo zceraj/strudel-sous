@@ -340,3 +340,58 @@
   width: 100%;
   min-width: 0;
 }
+
+.track-identity {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.track-identity .track-name {
+  min-width: 0;
+  flex: 1;
+}
+.track-grip {
+  flex: none;
+  width: 26px;
+  min-height: 34px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  font-size: 1.5rem;
+}
+.track-grip:hover,
+.track-grip[aria-pressed='true'] {
+  color: var(--type);
+  border-color: var(--type);
+  background: var(--surface);
+}
+.track-grip[aria-pressed='true'] {
+  cursor: grabbing;
+}
+.track.reordering {
+  opacity: 0.5;
+  border-style: dashed;
+}
+.track,
+.drop {
+  position: relative;
+}
+.insert-before::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border-top: 3px solid var(--accent);
+  z-index: 3;
+  pointer-events: none;
+}
+/* Keep names legible alongside the dedicated reorder grip. */
+.track-list {
+  grid-template-columns: minmax(220px, 260px) minmax(240px, 1fr) auto;
+}

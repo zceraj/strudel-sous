@@ -26,3 +26,13 @@ export function moveTrack(p: Project, id: string, by: -1 | 1): Project {
   [tracks[at], tracks[to]] = [tracks[to], tracks[at]];
   return { ...p, tracks };
 }
+
+/** Move one stable track to a final list index in one history transaction. */
+export function reorderTrack(p: Project, id: string, to: number): Project {
+  const from = p.tracks.findIndex((t) => t.id === id);
+  if (from < 0 || !Number.isInteger(to) || to < 0 || to >= p.tracks.length || from === to) return p;
+  const tracks = [...p.tracks];
+  const [track] = tracks.splice(from, 1);
+  tracks.splice(to, 0, track);
+  return { ...p, tracks };
+}

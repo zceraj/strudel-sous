@@ -10,7 +10,6 @@ interface Props {
   savedAt: string | null;
   dirty: boolean;
   error: string | null;
-  onSave: () => boolean;
   onReplace: (p: Project) => void;
   onExample: () => void;
 }
@@ -35,17 +34,6 @@ export default function CompositionActions(p: Props) {
         <Icon name={saved ? 'check' : 'note'} />
         <span>{status}</span>
       </p>
-      <button
-        type="button"
-        className="btn save-button"
-        onClick={() => {
-          p.onSave();
-          setNotice('');
-        }}
-        title="Save one draft on this browser"
-      >
-        Save draft
-      </button>
       <ActionMenu label="Project actions">
         <span className="menu-caption">This composition</span>
         <button type="button" onClick={() => file.current?.click()} disabled={reading}>

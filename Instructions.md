@@ -15,30 +15,30 @@ npm run dev -- --strictPort
 
 Open http://localhost:5173. Stop the server with Ctrl+C. Start from the delivered source: these changes have not been pushed to the upstream GitHub repository.
 
-A fresh online installation was attempted in this environment but registry DNS access was blocked. A fresh source-only directory successfully installed 343 packages from an integrity-checked offline cache and passed build, unit and native tests. See verification/REFINEMENT_RESULTS.md for the exact commands and limits. Do not assume copied node_modules proves clean installation.
+V4 was verified with a fresh source-only directory and an initially empty npm cache: online npm ci installed 343 packages, then lint, types, 253 unit/component tests, 29 native checks and production build passed. See verification/V4_RESULTS.md for logs and browser-mode limits. Earlier blocked-registry reports describe V3; no dependencies were copied to establish this clean install.
 
 ## Make your first beat
 
 1. Click **Drum Kit** on the sound shelf. The selected track opens its drum machine below the tracks.
 2. In the **Kick** row, turn on steps **1** and **9**. These are the first cells of beats 1 and 3. Four steps make a beat; 16 steps make a bar.
 3. Press **Play**. Some instruments may take a few seconds to load the first time. Press **Stop** at any time, including while loading.
-4. Add **Grand Piano**, then select the **Pop** chord progression. Switch to **Notes** to draw notes or play the labeled piano keys. Record writes played notes into the pattern; previews alone do not record.
+4. Add **Grand Piano**, then select the **Pop** chord progression. Open **Notes** to see a read-only preview of actual chord voicings while chords keep playing. Choose **Edit independent notes** to draw or record a separate melody instead. Its striped chord reference is silent. Chords and independent notes are preserved; exactly one source plays. Keys audition without recording; Record writes notes only in independent editing.
 5. Adjust **Tempo**, track volume, **Mute** and **Solo**. Mute/Solo affect that track in the whole song. Each track's numbered bars control whether it participates in those bars of the selected section.
 6. Open **Help** to reopen the five-tip guide. Tip 2 opens an existing drum track or adds one and highlights its real Kick cells. You can dismiss the guide at any time.
 
-Use search to find instruments; each family can collapse. Every instrument can be clicked or dragged into the tracks. The **three-dot track button** contains Rename, Duplicate, Move up/down and Delete. Undo/Redo remain in the transport.
+Use search to find instruments; each family can collapse. Every instrument can be clicked or dragged into the tracks. The **three-dot track button** contains Rename, Duplicate, Move up/down and Delete. Undo/Redo are at the far left of the second toolbar. Save draft and Play/Stop are at its far right; Tempo remains horizontal. Guitar appears first and Mallets & Bells last.
 
 ## Arrange and preserve music
 
 Use the plus control beside the section lane to add an empty section, copy the selected section or reuse an existing section. **Copy** creates separate participation/length settings. **Reuse** links the same section definition. Track notes and drum patterns are shared throughout the song. Select **How sections work** for the explanation. Loop this section changes both playback and shown code. Its timeline is local to the pinned section, even while you inspect another section. Use Whole song in the timeline to leave it and reset to the song's beginning.
 
-**Save draft** stores one composition in this browser. Autosave runs after a 600 ms editing pause. **Project > Export JSON** downloads a portable editable backup; **Project > Import JSON** validates and confirms replacement. **Project > Load example** and toolbar **Clear workspace** ask first. Clear is after Undo/Redo; Cancel returns focus to Clear and confirmed clearing focuses Undo. Undo can restore replaced/deleted music in the current session.
+**Save draft**, beside Play in the second toolbar, stores one composition in this browser. Autosave runs after a 600 ms editing pause. **Project > Export JSON** downloads a portable editable backup; **Project > Import JSON** validates and confirms replacement. **Project > Load example** and toolbar **Clear workspace** ask first. Clear is after Undo/Redo; Cancel returns focus to Clear and confirmed clearing focuses Undo. Undo can restore replaced/deleted music in the current session.
 
-The code panel is read only. Select a track to highlight its lines; enable **Wrap lines** or scroll horizontally. **Copy code** and **Download code** use the exact shown program. At medium widths, open **Show code** and close with **Hide code** or Escape; on phones, code sits below the editor.
+The code panel is read only. Select a track to highlight its lines; enable **Wrap lines** or scroll horizontally. **Copy code** and **Download code** use the exact shown program. At medium widths, the lavender collapsed strip fills the available viewport height below the toolbar; click anywhere on it or activate it with the keyboard. Close with **Hide code** or Escape; on phones, code sits below the editor. Empty eligible instruments immediately appear as valid silent rest code.
 
 ## Seek and follow playback
 
-The Song playback timeline in Arrangement controls **actual musical playback**. Its handle is separate from section cards and track participation buttons.
+The Song playback timeline in Arrangement controls **actual musical playback**. Its handle is separate from section cards and track participation buttons. Musical activity underneath reflects model density, notes, holds, chords, beats, gain, mute/solo and section participation, with played/unplayed contrast. It is not recorded audio amplitude. Tempo changes duration, not the musical shape.
 
 - Click or drag the timeline before Play to choose a starting position; drag it while playing to seek without using Stop.
 - Use Section to jump to a particular occurrence, including reused sections. Enter a one-based Bar and press Go for exact navigation in long songs.
@@ -90,7 +90,7 @@ Samples require internet access and a user click/tap to unlock browser audio. Br
 
 No accounts, social publishing, full project library, master volume, audio/MP3 export, custom sample upload or arbitrary code import/editing is provided. Real listening, sample-host outages, native browser zoom, screen readers, Safari/Firefox and actual iOS/Android hardware require manual verification.
 
-Before submitting, run tests/manual/GUI_REGRESSION.md, record results in a new dated log, review docs/GUI_REFINEMENT.md, and integrate the delivered files into a team branch without replacing unrelated teammate work.
+Before submitting, run tests/manual/V4_REGRESSION.md and the retained music/transport worksheets, record results in a new dated log, review docs/GUI_V4.md, and integrate the delivered files into a team branch without replacing unrelated teammate work.
 
 ## Refined controls and security checks
 
@@ -111,3 +111,11 @@ npm ls vitest tinypool @vitest/mocker cross-spawn minimatch --all
 An audit network error is not zero vulnerabilities. Review docs/DEPENDENCY_SECURITY.md before changing dependencies. Do not apply a forced major upgrade without reviewing the dependency tree and rerunning all tests. Keep development/test servers local; publish the static production build.
 
 Additional GUI-R01-R15 manual checks are in tests/manual/GUI_REFINEMENT.md. Run the complete music regression in tests/manual/GUI_REGRESSION.md as well.
+
+## Reorder tracks
+
+Use the dedicated six-dot handle beside a track name. Drag vertically until the insertion cue shows the destination; the list scrolls near its edges. Release to commit one history step. Names still select editors, sliders still change volume, and shelf dragging still adds instruments.
+
+For keyboard access, focus **Reorder NAME**, press Space/Enter to lift, use Up/Down or Home/End to choose a position, then Space/Enter to drop. Escape cancels; Tab cancels and leaves the handle. Status announces position. Pointer cancellation/window blur also cancels. Track options retains Move up/down. Reordering preserves ids, selection, sounds, patterns and participation, including during playback. Undo once restores the previous order.
+
+The five-tip onboarding guide is unchanged. See docs/GUI_V4.md for decisions and tests/manual/V4_REGRESSION.md for manual acceptance.

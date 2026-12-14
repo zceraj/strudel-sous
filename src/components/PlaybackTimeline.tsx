@@ -1,10 +1,12 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react';
 import { cycleSeconds, formatPlaybackTime, SEEK_STEP, seekCycle, type TimelineSection } from '../controller/transport';
 import Icon from './Icon';
 import './PlaybackTimeline.css';
+const EMPTY_ACTIVITY: number[] = [];
 
 interface Props {
   cycle: number;
+  activity?: number[];
   bars: number;
   bpm: number;
   sections: TimelineSection[];
@@ -18,6 +20,18 @@ interface Props {
 }
 /** Dedicated transport controls: section cards continue to select/edit, never seek implicitly. */
 export default function PlaybackTimeline(p: Props) {
+  const clip = useId().replaceAll(':', '');
+  const peaks = p.activity ?? EMPTY_ACTIVITY;
+  const path = useMemo(
+    () =>
+      peaks
+        .map((a, i) => {
+          const h = Math.max(0, a) * 28;
+          return `M${i * 4 + 2} ${32 - h}v${2 * h}`;
+        })
+        .join(' '),
+    [peaks],
+  );
   const bar = useRef<HTMLInputElement>(null);
   const currentBar = Math.min(p.bars, Math.floor(p.cycle) + 1);
   useEffect(() => {
@@ -67,32 +81,60 @@ export default function PlaybackTimeline(p: Props) {
           </button>
         )}
       </div>
-      <input
-        className="seek-slider"
-        type="range"
-        aria-label="Playback position"
-        aria-valuetext={description}
-        min={0}
-        max={max}
-        step={SEEK_STEP}
-        value={value}
-        title="Drag to seek; arrows move one step, Page Up/Down one bar, Home/End to the edges"
-        style={{ '--seek-progress': (value / Math.max(SEEK_STEP, max)) * 100 + '%' } as CSSProperties}
-        onChange={(e) => p.onSeek(Number(e.target.value))}
-        onKeyDown={(e) => {
-          let next: number | undefined;
-          if (e.key === 'Home') next = 0;
-          else if (e.key === 'End') next = max;
-          else if (e.key === 'PageUp') next = value + 1;
-          else if (e.key === 'PageDown') next = value - 1;
-          else if (e.shiftKey && e.key === 'ArrowRight') next = value + 0.25;
-          else if (e.shiftKey && e.key === 'ArrowLeft') next = value - 0.25;
-          if (next != null) {
-            e.preventDefault();
-            p.onSeek(seekCycle(next, p.bars));
-          }
-        }}
-      />
+      <div className="activity-heading">
+        <span>Musical activity</span>
+        <small>{peaks.some((p) => p > 0) ? 'Notes, chords & beats' : 'Add notes or beats to shape your song'}</small>
+      </div>
+      <div
+        className="timeline-activity"
+        title="Composition activity from notes, chords, drums, participation and volume. Not a recorded audio waveform."
+      >
+        <svg
+          className="activity-wave"
+          viewBox={`0 0 ${Math.max(4, peaks.length * 4)} 64`}
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <defs>
+            <clipPath id={clip}>
+              <rect
+                x="0"
+                y="0"
+                width={(Math.max(4, peaks.length * 4) * value) / Math.max(SEEK_STEP, max)}
+                height="64"
+              />
+            </clipPath>
+          </defs>
+          <path className="activity-unplayed" d={path} />
+          <path className="activity-played" d={path} clipPath={`url(#${clip})`} />
+        </svg>
+        <input
+          className="seek-slider"
+          type="range"
+          aria-label="Playback position"
+          aria-valuetext={description}
+          min={0}
+          max={max}
+          step={SEEK_STEP}
+          value={value}
+          title="Drag to seek; arrows move one step, Page Up/Down one bar, Home/End to the edges"
+          style={{ '--seek-progress': (value / Math.max(SEEK_STEP, max)) * 100 + '%' } as CSSProperties}
+          onChange={(e) => p.onSeek(Number(e.target.value))}
+          onKeyDown={(e) => {
+            let next: number | undefined;
+            if (e.key === 'Home') next = 0;
+            else if (e.key === 'End') next = max;
+            else if (e.key === 'PageUp') next = value + 1;
+            else if (e.key === 'PageDown') next = value - 1;
+            else if (e.shiftKey && e.key === 'ArrowRight') next = value + 0.25;
+            else if (e.shiftKey && e.key === 'ArrowLeft') next = value - 0.25;
+            if (next != null) {
+              e.preventDefault();
+              p.onSeek(seekCycle(next, p.bars));
+            }
+          }}
+        />
+      </div>
       <div className="timeline-navigation">
         <label>
           Section{' '}

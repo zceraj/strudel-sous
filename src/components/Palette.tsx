@@ -50,13 +50,23 @@ function Tile({
     </button>
   );
 }
-const categories = [
+interface ShelfGroup {
+  category: string;
+  label: string;
+  groupId?: string;
+  instruments: { id: string; label: string }[];
+}
+const strings = INSTRUMENT_GROUPS.find((g) => g.category === 'strings')!;
+const categories: ShelfGroup[] = [
+  { ...strings, groupId: 'guitar', label: 'Guitar', instruments: strings.instruments.filter((i) => i.id === 'guitar') },
   { category: 'drums', label: 'Drums', instruments: [{ id: 'drums', label: 'Drum Kit' }] },
-  ...INSTRUMENT_GROUPS,
+  ...['keys', 'synths'].map((category) => INSTRUMENT_GROUPS.find((g) => g.category === category)!),
+  { ...strings, instruments: strings.instruments.filter((i) => i.id !== 'guitar') },
+  ...['winds', 'mallets'].map((category) => INSTRUMENT_GROUPS.find((g) => g.category === category)!),
 ];
 export default function Palette({ onAdd }: Props) {
   const [search, setSearch] = useState('');
-  const [closed, setClosed] = useState<Record<string, boolean>>({ mallets: true, strings: true, winds: true });
+  const [closed, setClosed] = useState<Record<string, boolean>>({ mallets: true, winds: true, strings: true });
   const query = search.trim().toLowerCase();
   const shown = categories
     .map((g) => ({
@@ -94,27 +104,28 @@ export default function Palette({ onAdd }: Props) {
       </div>
       <div className="palette-body">
         {shown.map((g) => {
-          const expanded = !closed[g.category];
+          const groupId = g.groupId ?? g.category;
+          const expanded = !closed[groupId];
           const icon = g.category as IconName;
           return (
             <section
               className={'pal-group ' + (g.category === 'drums' ? 'type-drums' : 'cat-' + g.category)}
-              key={g.category}
+              key={groupId}
               aria-label={g.label}
             >
               <button
                 type="button"
                 className="category-toggle"
                 aria-expanded={expanded}
-                aria-controls={'category-' + g.category}
-                onClick={() => setClosed((p) => ({ ...p, [g.category]: !p[g.category] }))}
+                aria-controls={'category-' + groupId}
+                onClick={() => setClosed((p) => ({ ...p, [groupId]: !p[groupId] }))}
               >
                 <Icon name={icon} />
                 <span>{g.label}</span>
                 <small>{g.instruments.length}</small>
                 <Icon name="chevron" className={expanded ? 'turned' : ''} />
               </button>
-              <div className="category-tiles" id={'category-' + g.category} hidden={!expanded}>
+              <div className="category-tiles" id={'category-' + groupId} hidden={!expanded}>
                 {g.instruments.map((i) => (
                   <Tile
                     key={i.id}

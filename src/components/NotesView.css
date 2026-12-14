@@ -166,3 +166,33 @@
 .bk.down {
   color: var(--on-type);
 }
+.chord-source {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+.roll .chord-preview {
+  cursor: default;
+  box-shadow: none;
+}
+.roll .chord-preview.on::after {
+  display: none;
+}
+.roll .cell.chord-reference:not(.on) {
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--cell) 0 4px,
+    color-mix(in srgb, var(--type) 24%, var(--cell)) 4px 7px
+  );
+  border-color: var(--type);
+}
+.roll .chord-preview.tail {
+  box-shadow: -4px 0 0 var(--type);
+}
+.roll .chord-preview.tail.beat-start {
+  box-shadow: -9px 0 0 var(--type);
+}

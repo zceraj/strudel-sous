@@ -494,3 +494,29 @@ The final scope follows the professor: composition first, with no accounts, comm
 **Implementation decision:** The installed Cyclist has no public cycle setter. Apply a time shift to the complete evaluated pattern through editPattern, evaluate without autostart, serialize/latest-request guard evaluation and scheduler start, and disconnect old output/queued tails. Chase held notes/chords once with their remaining duration. Retain the original data schema, model, generator and project history. See docs/PLAYBACK_TRANSPORT.md.
 
 **Verification:** Added five real-pattern/model cases, nine component cases, five adapter-native cases and five browser transport cases. The final full suite is 236 Vitest, 29 native and 55 Chromium tests. Actual oscillator/chord/local-sample audio scheduling, cancellation and tempo were measured; human listening and other browser engines remain pending.
+
+## GUI-R16-R24 V4 refinements - 2026-12-13
+
+**Original:** V3 passed automated suites, but toolbar grouping, instrument discovery, timeline visualization, chord/note visibility, empty code and track movement needed targeted improvements.
+
+**Revised:** All nine requirements implemented without new product scope or file migration. Detailed criteria are in docs/GUI_V4.md.
+
+| ID  | Original                          | Revised                                                                              | Reason / verification                                                     |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| R16 | Mixed toolbar order               | Undo/Redo left; Save/Play right; horizontal Tempo and Clear retained                 | Clear hierarchy; theme/geometry browser checks                            |
+| R17 | Original family order             | Guitar first; common sounds next; Mallets & Bells last; complete catalog retained    | Discovery; catalog/search/collapse tests                                  |
+| R18 | Plain seek range                  | Model activity with played-area contrast under actual seek range                     | Song orientation; density/mask and retained seek tests                    |
+| R19 | Notes tab selected separate music | Exact voiced read-only chord preview; explicit independent source                    | Approved user choice; real-pattern and actual oscillator/rectangle checks |
+| R20 | Save in upper chrome              | One Save draft beside Play; header status retained                                   | Action grouping; save/recovery tests                                      |
+| R21 | Existing intro guide              | Unchanged                                                                            | Requested preservation; source hash and retained tests                    |
+| R22 | Empty tracks absent from code     | Named eligible silent rest patterns with real settings                               | Immediate learning feedback; catalog/parser and engine-silence tests      |
+| R23 | Menu-only reorder                 | Dedicated staged handle, pointer/touch/keys, cue/autoscroll, one Undo, menu retained | Direct manipulation; data/history/browser/live-phase checks               |
+| R24 | Short collapsed code target       | Available viewport height below measured chrome; whole strip button                  | Discoverability; production captures/activation/resize tests              |
+
+**Architecture:** Isolated activity/projection/reorder helpers extend existing boundaries. No projected chord notes are stored or duplicated into code. Existing patterns, catalog, validation, version-1 JSON and audio/seek adapter remain. No dependency added.
+
+**Verification:** 253 Vitest + 29 native + 63 Chromium tests passed (345 total, V3 320). Lint/types, root/subpath builds and built-asset smokes pass. Source-only online installation with an empty cache succeeds. Five production before/after screenshot pairs and logs are included. Listening, native zoom/touch, AT and other browsers remain pending.
+
+**Security:** Fresh audits now succeed: zero production-only known findings; five development-package findings remain (1 low, 1 moderate, 3 critical). Lockfile unchanged; no unrelated toolchain major migration. Earlier DNS-blocked reports are historical. See docs/DEPENDENCY_SECURITY.md.
+
+**Packaging:** Course documentation, technical notes, source, tests and useful evidence stay in the application. Conversation-transfer documents are separate. No push/merge/deploy performed.

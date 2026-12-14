@@ -17,6 +17,8 @@ import './NotesView.css';
 
 interface Props {
   track: InstrumentTrack;
+  reference?: Note[];
+  readOnly?: boolean;
   onChange: (changes: Partial<InstrumentTrack>) => void;
   playStep: number | null;
   /** Playhead bar, counted up to MAX_BARS (this track uses it modulo its length), or null. */
@@ -42,7 +44,7 @@ const TYPING_LABEL: Record<number, string> = Object.fromEntries(
  * Notes view: a piano roll (click to add, drag right to hold longer) and a playable keyboard that can record into it.
  * Longer loops are edited one bar at a time; steps in the model count from the start of the loop.
  */
-export default function NotesView({ track, onChange, playStep, playBar }: Props) {
+export default function NotesView({ track, onChange, playStep, playBar, reference = [], readOnly = false }: Props) {
   const [noteLen, setNoteLen] = useState(2);
   const [recording, setRecording] = useState(false);
   const [cursor, setCursor] = useState(0);
@@ -73,7 +75,9 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
     });
   };
 
-  const rows = scaleRows(track.root, track.scale, track.octave);
+  const rows = [
+    ...new Set([...scaleRows(track.root, track.scale, track.octave), ...reference.map((n) => n.midi)]),
+  ].sort((a, b) => b - a);
   const hidden = track.notes.filter((n) => !rows.includes(n.midi)).length;
   const kbStart = (track.octave + 1) * 12;
 
@@ -96,7 +100,7 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
     previewNotes(latest.current, [midi], 0.5);
     setDown(midi);
     setTimeout(() => setDown((d) => (d === midi ? null : d)), 160);
-    if (!recording) return;
+    if (!recording || readOnly) return;
     onChange({ notes: addNote(latest.current.notes, midi, writeAt) });
     if (!stack) setCursor((c) => (c + noteLen) % loopSteps);
   };
@@ -158,8 +162,8 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
 
   return (
     <div className="notes-view">
-      <BarTabs bars={track.bars} view={view} onView={setTab} playBar={bar} onCopy={copyBar} />
-      {hidden > 0 && (
+      <BarTabs bars={track.bars} view={view} onView={setTab} playBar={bar} onCopy={readOnly ? undefined : copyBar} />
+      {!readOnly && hidden > 0 && (
         <p className="hint">
           {hidden} note{hidden > 1 ? 's are' : ' is'} outside this key, scale or octave. They still play. Switch back to
           see them.
@@ -176,8 +180,9 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
                     key={i}
                     type="button"
                     className={[i === step && 'playing', cursorCls(i)].filter(Boolean).join(' ') || undefined}
-                    aria-label={`Record from step ${i + 1}`}
-                    title="Record from here"
+                    aria-label={`${readOnly ? 'Preview' : 'Record from'} step ${i + 1}`}
+                    title={readOnly ? 'Chord preview timing' : 'Record from here'}
+                    disabled={readOnly}
                     onClick={() => {
                       setCursor(off + i);
                       setRecording(true);
@@ -203,8 +208,29 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
                   <BeatGroups>
                     {Array.from({ length: STEPS_PER_BAR }, (_, i) => {
                       const at = off + i;
-                      const n = noteAt(track.notes, midi, at);
+                      const referenceNote = noteAt(reference, midi, at);
+                      const n = readOnly ? referenceNote : noteAt(track.notes, midi, at);
                       const head = n?.step === at;
+                      if (readOnly)
+                        return (
+                          <span
+                            key={i}
+                            className={cellClass(
+                              !!n,
+                              i,
+                              step,
+                              [n && n.step !== at && 'tail', 'chord-preview'].filter(Boolean).join(' '),
+                            )}
+                            role={n?.step === at ? 'img' : undefined}
+                            data-chord-midi={n?.step === at ? midi : undefined}
+                            data-chord-step={n?.step === at ? at : undefined}
+                            data-chord-length={n?.step === at ? n.len : undefined}
+                            aria-label={
+                              n?.step === at ? `Chord tone ${name}, step ${i + 1}, ${n.len} steps long` : undefined
+                            }
+                            aria-hidden={n?.step !== at ? true : undefined}
+                          />
+                        );
                       return (
                         <button
                           key={i}
@@ -214,7 +240,9 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
                             !!n,
                             i,
                             step,
-                            [n && !head && 'tail', cursorCls(i)].filter(Boolean).join(' '),
+                            [n && !head && 'tail', referenceNote && 'chord-reference', cursorCls(i)]
+                              .filter(Boolean)
+                              .join(' '),
                           )}
                           aria-pressed={!!n}
                           aria-label={`${name} step ${i + 1}${n ? (head ? `, ${n.len} step${n.len > 1 ? 's' : ''} long` : ', held') : ''}`}
@@ -235,25 +263,29 @@ export default function NotesView({ track, onChange, playStep, playBar }: Props)
           })}
         </div>
       </div>
-      <div className="kb-bar">
-        <button
-          type="button"
-          className="btn rec"
-          aria-pressed={recording}
-          title="Write the keys you play into the pattern"
-          onClick={() => setRecording(!recording)}
-        >
-          {recording ? '● Recording into pattern' : '● Record into pattern'}
-        </button>
-        <Select label="Note length" value={noteLen} options={NOTE_LENGTHS} onChange={setNoteLen} />
-        <button type="button" className="btn" onClick={() => onChange({ notes: [] })}>
-          Clear notes
-        </button>
-      </div>
+      {!readOnly && (
+        <div className="kb-bar">
+          <button
+            type="button"
+            className="btn rec"
+            aria-pressed={recording}
+            title="Write the keys you play into the pattern"
+            onClick={() => setRecording(!recording)}
+          >
+            {recording ? '● Recording into pattern' : '● Record into pattern'}
+          </button>
+          <Select label="Note length" value={noteLen} options={NOTE_LENGTHS} onChange={setNoteLen} />
+          <button type="button" className="btn" onClick={() => onChange({ notes: [] })}>
+            Clear notes
+          </button>
+        </div>
+      )}
       <p className="hint">
-        {recording
-          ? `Each key you play is written at ${track.bars > 1 ? `bar ${Math.floor(cursor / STEPS_PER_BAR) + 1}, ` : ''}step ${(cursor % STEPS_PER_BAR) + 1} and the cursor moves on. Hold Shift to stack a chord. `
-          : 'Keys only play sounds. Turn on Record to write them into the pattern. '}
+        {readOnly
+          ? 'Chord preview is read-only. Keyboard keys audition individual tones without changing the pattern. '
+          : recording
+            ? `Each key you play is written at ${track.bars > 1 ? `bar ${Math.floor(cursor / STEPS_PER_BAR) + 1}, ` : ''}step ${(cursor % STEPS_PER_BAR) + 1} and the cursor moves on. Hold Shift to stack a chord. `
+            : 'Keys only play sounds. Turn on Record to write them into the pattern. '}
         Letters are computer-key shortcuts; keys marked “click” use mouse or touch. Your computer keyboard plays notes
         too: A S D F G H J K for white keys, W E T Y U for black keys, Z and X to change octave.
       </p>

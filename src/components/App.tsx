@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { compositionActivity } from '../model/activity';
 import { playbackBars, timelineSections } from '../controller/transport';
 import PlaybackTimeline from './PlaybackTimeline';
 import { usePlayback } from '../controller/usePlayback';
@@ -29,6 +30,17 @@ import './App.css';
 import './FinalPolish.css';
 
 export default function App() {
+  const chrome = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = chrome.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const measure = () =>
+      el.parentElement?.style.setProperty('--studio-inset', Math.ceil(el.getBoundingClientRect().height + 20) + 'px');
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    measure();
+    return () => observer.disconnect();
+  }, []);
   const session = useProject(undefined, true);
   const { project, lines, addTrack, updateTrack, removeTrack, updateSong, setBpm, clearTracks } = session;
   const [help, setHelp] = useState(firstVisit);
@@ -55,6 +67,7 @@ export default function App() {
     [project, lines, loopId],
   );
   const playCode = playLines.map((l) => l.text).join('\n');
+  const activity = useMemo(() => compositionActivity(project, loopId), [project, loopId]);
   const playback = usePlayback(playCode, (cycle) => locate(project, cycle, only), {
     bars: playbackBars(project, only),
     key: only ? 'loop:' + only.index + ':' + only.sectionId : 'song',
@@ -120,7 +133,7 @@ export default function App() {
       <a className="skip-link" href="#composer">
         Skip to composer
       </a>
-      <div className="studio-chrome">
+      <div className="studio-chrome" ref={chrome}>
         <NavBar
           onHelp={() => {
             setHelp(true);
@@ -136,7 +149,6 @@ export default function App() {
             savedAt={session.savedAt}
             dirty={session.dirty}
             error={session.storageError}
-            onSave={session.save}
             onReplace={replace}
             onExample={() => setExamplePending(true)}
           />
@@ -146,6 +158,7 @@ export default function App() {
           onBpmChange={setBpm}
           playing={playback.playing}
           loading={playback.loading}
+          onSave={session.save}
           onPlay={playback.start}
           onStop={halt}
           error={playback.error}
@@ -201,6 +214,7 @@ export default function App() {
             playback={
               <PlaybackTimeline
                 cycle={playback.cycle}
+                activity={activity}
                 bars={playbackBars(project, only)}
                 bpm={project.bpm}
                 sections={seekSections}
@@ -228,6 +242,7 @@ export default function App() {
               else setActionError('This composition supports up to 32 tracks.');
             }}
             onMove={session.move}
+            onReorder={session.reorder}
             section={section}
             sectionContext={
               section

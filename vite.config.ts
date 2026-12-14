@@ -12,5 +12,8 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['./tests/setup.ts'],
+    // Transform browser-oriented Strudel imports so the unused Salat integration can be mocked
+    // in pure voicing tests. Production resolution and real-engine browser tests remain real.
+    server: { deps: { inline: [/@strudel\/(core|mini|tonal)/] } },
   },
 });

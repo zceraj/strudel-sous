@@ -1,0 +1,7 @@
+{
+  "date": "2026-12-13",
+  "scope": "Application source, tests, scripts, package/lock, Vite, TypeScript and Playwright configuration; docs/evidence not executable inputs",
+  "compared_files": 104,
+  "differences": [],
+  "passed": true
+}

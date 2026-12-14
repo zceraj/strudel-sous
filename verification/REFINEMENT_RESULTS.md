@@ -1,5 +1,7 @@
 # GUI refinement verification results
 
+> Historical report. Current V4 evidence: [V4_RESULTS.md](V4_RESULTS.md).
+
 Date: December 8, 2026. This report describes the final R01–R15 implementation. Older final-project/redesign reports and logs are historical; their results are not substituted for this run.
 
 ## Executed checks

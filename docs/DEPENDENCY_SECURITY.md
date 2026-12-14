@@ -1,59 +1,42 @@
 # Dependency security review
 
-Review date: December 8, 2026. **The reported vulnerabilities are not resolved by this GUI revision.**
+Current review: December 13, 2026. **Five development-package findings remain unresolved; production-only audit reports zero known findings.** No dependency or lockfile changes were made in V4.
 
-## Evidence and limits
+## Current evidence
 
-Mateo reported npm ci installing 343 packages and five vulnerabilities: one low, one moderate and three critical. Both npm audit --json and npm audit --omit=dev --json were executed here, but the registry advisory endpoint failed with DNS ENOTFOUND. Raw responses are in verification/refinement-audit-initial.json and refinement-audit-production.json, with stderr beside each. Neither result is a clean audit.
+Registry access now works. Fresh npm audit --json exited 1 with **5 affected packages: 1 low, 1 moderate, 3 critical**. npm audit --omit=dev --json exited 0 with an empty vulnerabilities object. Raw outputs are [v4-audit.json](../verification/v4-audit.json) and [v4-audit-production.json](../verification/v4-audit-production.json); stderr is retained separately. These results supersede V3's DNS-blocked attempts. Zero known production findings is not an exhaustive security guarantee.
 
-The review also inspected the unchanged package lock, installed dependency paths and relevant cached npm advisory records. Matching versions are recorded in verification/refinement-advisory-analysis.json; cached records have timestamps and are not presented as a new registry report. Primary GitHub advisories were reviewed on the date above.
+V4 completed a source-only online npm ci using an initially empty cache: 343 packages installed, followed by successful lint/types, unit/native tests and production build. See [V4_RESULTS.md](../verification/V4_RESULTS.md). Installed package/lockfile versions are unchanged.
 
-The cached matches involve five unique package names and are consistent with the user's reported grouping, but that is an inference, not a reproduction of the current npm count. A package count is different from an advisory count.
+## Affected packages and exposure
 
-## Affected installed packages
+| Package/version      | Dependency path                                    | Current finding / migration consideration                                                                                                                                         |
+| -------------------- | -------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| cross-spawn 7.0.6    | ESLint development dependency                      | Critical/high Windows command and argument injection reports; related fixes require 7.1.1. Audit says compatible fix available.                                                   |
+| tinypool 1.1.1       | Vitest development dependency                      | Critical prototype-pollution gadgets in worker/run options; fixes require 2.1.2 for both reported issues. Vitest 3 requires 1.x; a forced nested major override is not validated. |
+| vitest 3.2.7         | Direct development dependency                      | Audit aggregates pool/mocker dependencies and traversal exposure, resulting in critical package severity. Suggested coordinated fix is a major migration to 5.1.2.                |
+| @vitest/mocker 3.2.7 | Vitest development dependency                      | Moderate redirect traversal and manual mock injection; patched ranges start at 4.1.11/4.1.12 respectively. Migrate coherently with Vitest.                                        |
+| minimatch 11.0.9     | Nested under typescript-estree development tooling | Low shared matcher-cache poisoning; fixed in 11.0.10. Audit says compatible fix available. Separate 3.1.5 is outside this report's range.                                         |
 
-| Package/version      | Dependency path and exposure                                           | Findings and upstream fix information                                                                                                                                                     |
-| -------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| cross-spawn 7.0.6    | Transitive development dependency of eslint 9.39.5                     | Windows command/argument injection advisories. GHSA-ghv9-86vm-4v8m is critical and fixes at 7.1.0; later related fixes require 7.1.1.                                                     |
-| tinypool 1.1.1       | Transitive development dependency of vitest 3.2.7                      | Critical worker/run-options prototype-pollution gadgets; the two reviewed advisories require 2.1.1 and 2.1.2 respectively.                                                                |
-| vitest 3.2.7         | Direct development dependency                                          | Cached npm metadata flags its vulnerable tinypool dependency as critical and its mocker dependency as moderate. This is inherited exposure, not an additional application runtime engine. |
-| @vitest/mocker 3.2.7 | Transitive development dependency of Vitest                            | Moderate redirect/mock registration issues. Reviewed fixes are 4.1.11 for redirect traversal and 4.1.12 for manual mock code injection.                                                   |
-| minimatch 11.0.9     | Nested under @typescript-eslint/typescript-estree 8.73.0 (development) | Low-severity shared matcher-cache poisoning; fixed at 11.0.10. The separate minimatch 3.1.5 instance is outside this advisory's range.                                                    |
+Matching locked entries are development-only. Dependency trees/earlier cached analysis remain in verification/refinement-tool-dependencies.json, refinement-production-dependencies.json and refinement-advisory-analysis.json. The current audit is new live evidence, not an inference from cached counts.
 
-Every matching lockfile entry is marked dev:true. Dependency-tree evidence is in verification/refinement-tool-dependencies.json and refinement-production-dependencies.json. These known findings concern the build/test toolchain rather than browser composition imports. **That does not certify production dependencies free of other vulnerabilities**: the live production-only audit was blocked too.
+Cross-spawn reports concern Windows spawning with untrusted arguments/command handling. Tinypool requires upstream pollution plus affected option handling. Mocker concerns reachable mock-registration routes. This project uses jsdom Vitest, no standalone mocker/interceptor plugin or Vitest browser mode, and separate Playwright E2E. These configuration observations limit some exposure; they are not exploitability tests or a guarantee. Vulnerable tools matter when processing untrusted code or exposing development services.
 
-The cross-spawn issue requires Windows command execution with untrusted arguments through affected batch-command handling. The Tinypool issues require an upstream prototype-pollution primitive and particular option handling. These prerequisites limit exploitability but do not make vulnerable versions acceptable by definition.
+Installed Vite 6.4.6 includes the previously reviewed GHSA-p4f5-76q4-ffq7 fix; this is not an exhaustive clearance of all Vite advisories.
 
-The reviewed mocker advisories concern reachable development-server mock registration. This project does not configure the standalone mocker/interceptor plugin or Vitest browser mode; unit tests run in jsdom, while browser E2E uses Playwright. That is a source/configuration observation and reduces the specific documented attack surface; no exploitability audit or security guarantee is claimed.
+## Decision and follow-up
 
-The installed Vite 6.4.6 already includes the fix for GHSA-p4f5-76q4-ffq7. This is not a claim that every Vite advisory was exhaustively cleared.
+This GUI-only V4 preserves the proven lock and adds no packages. A coordinated Vitest/mocker/pool major migration exceeds the targeted refinements and requires independent compatibility review. Compatible cross-spawn/minimatch patches also remain open; this delivery fixes none of the five findings.
 
-## Decision
+On a separate team branch, review compatible patches and a supported Vitest migration; confirm all affected ranges, install cleanly, rerun lint/format/types, all unit/native/browser suites, root/subpath builds and manual listening. Capture both fresh audits again. Do not blindly apply npm audit fix --force or force a transitive major. Keep development/test servers local; publish static production assets.
 
-No untested package upgrade, forced fix, patched dependency source or lockfile edit was made. Patched package tarballs were not available in the local cache and the registry was unreachable. Some suggested fixes cross major-version boundaries: for example, Vitest 3.2.7 requires tinypool ^1.1.1, so overriding it to 2.x is not a verified compatible fix. Moving the Vitest/mocker family together requires a reviewed migration and full suite execution.
+Commands: npm audit; npm audit --omit=dev; npm audit --json; npm audit --omit=dev --json; npm ls vitest tinypool @vitest/mocker cross-spawn minimatch --all.
 
-Safe minor updates for cross-spawn/minimatch can be evaluated when registry access is available. The toolchain issues remain open work; GUI test/build passes do not resolve them.
+An audit network error never means zero vulnerabilities. The full audit is expected to fail while these findings remain.
 
-## Follow-up procedure
+## Primary advisory references
 
-On a network-connected machine, retain the full outputs:
-
-```sh
-npm audit
-npm audit --omit=dev
-npm audit --json
-npm audit --omit=dev --json
-npm ls vitest tinypool @vitest/mocker cross-spawn minimatch --all
-npm audit fix --dry-run
-```
-
-Review findings and the proposed dependency changes on a separate team branch. Check that each fixed version lies outside every relevant affected range. Prefer compatible updates; evaluate a coordinated supported Vitest/mocker migration and its Tinypool version instead of forcing one nested major override. Do not use npm audit fix --force blindly.
-
-After a deliberate update, perform npm ci in a fresh directory, lint, format:check, typecheck, test:pure, all unit/component and browser tests, root/subpath production builds and manual listening. Run both audits again and record exact results. Keep development and test servers bound to localhost; serve a static build for publication.
-
-## Primary sources
-
-Reviewed December 8, 2026:
+Live audit URLs are retained in raw JSON; their primary advisory content was reviewed in the earlier December 8 investigation:
 
 - https://github.com/advisories/GHSA-ghv9-86vm-4v8m
 - https://github.com/advisories/GHSA-m6qr-m48x-3xhh
@@ -65,4 +48,4 @@ Reviewed December 8, 2026:
 - https://github.com/advisories/GHSA-3924-r96c-gp9w
 - https://github.com/vitejs/vite/security/advisories/GHSA-p4f5-76q4-ffq7
 
-Severity labels and patched ranges can change; the fresh npm/GitHub results should be checked before a dependency update or submission.
+Older refinement-audit-*.json describe blocked December 8 requests; cached records carry their own timestamps. They remain historical evidence, not current results. Severity/ranges may change; rerun before updating.

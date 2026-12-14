@@ -47,7 +47,7 @@ describe('F4: a new project starts empty', () => {
       .forEach((cell) => expect(cell).toHaveAttribute('aria-pressed', 'false'));
     await add('Grand Piano');
     expect(within(editor()).queryAllByRole('button', { name: /for \d+ eighth/ })).toHaveLength(0); // no chords
-    expect(code()).toContain('silence');
+    expect(code()).toContain('note("~").s("piano")');
   });
 });
 
@@ -57,14 +57,14 @@ describe('F6: adding an instrument creates a track', () => {
     for (const group of ['Drums', 'Keys', 'Mallets & Bells', 'Strings', 'Winds', 'Synths']) {
       expect(within(palette()).getByRole('region', { name: group })).toBeInTheDocument();
     }
-    const strings = within(palette()).getByRole('region', { name: 'Strings' });
+    const strings = within(palette()).getByRole('region', { name: 'Guitar' });
     expect(within(strings).getByRole('button', { name: 'Add Guitar track' })).toBeInTheDocument();
   });
 
   it('clicking a tile adds the track at the bottom and selects it', async () => {
     await add('Drum Kit');
     await add('Marimba');
-    expect(tracks().map((t) => within(t).getAllByRole('button')[0].textContent)).toEqual(['Drums', 'Marimba']);
+    expect(tracks().map((t) => t.querySelector('.track-name')?.textContent)).toEqual(['Drums', 'Marimba']);
     expect(trackHead('Marimba')).toHaveAttribute('aria-current', 'true');
     expect(within(editor()).getByRole('heading', { name: 'Marimba' })).toBeInTheDocument();
   });
@@ -91,7 +91,7 @@ describe('F7 / D4: toggling a step updates the cell and the code together', () =
     expect(code()).toContain('s("[~ bd ~ ~] ~ ~ ~").bank("RolandTR808")');
     await userEvent.click(cell);
     expect(cell).toHaveAttribute('aria-pressed', 'false');
-    expect(code()).toContain('silence');
+    expect(code()).toContain('s("~").bank("RolandTR808")');
   });
 
   it('adds a note on the piano roll (default length: an eighth)', async () => {
@@ -131,7 +131,7 @@ describe('Notes view: keyboard', () => {
     await add('Saxophone');
     await userEvent.click(within(editor()).getByRole('button', { name: 'Play C3' }));
     expect(preview).toHaveBeenCalled();
-    expect(code()).toContain('silence');
+    expect(code()).toContain('note("~").s("sax")');
     await userEvent.click(within(editor()).getByRole('button', { name: /Record into pattern/ }));
     await userEvent.click(within(editor()).getByRole('button', { name: 'Play C3' }));
     expect(code()).toContain('note("c3 _ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~").s("sax")');
@@ -528,7 +528,9 @@ describe('sections and the song', () => {
     expect(harpBar1()).toHaveAttribute('aria-pressed', 'false');
 
     await userEvent.click(within(song()).getByRole('button', { name: 'Loop this section' }));
-    expect(code()).toContain('// Playing only "Intro", on repeat\n// Drums\ns("[bd ~ ~ ~] ~ ~ ~")');
+    expect(code()).toContain('const intro = drums');
+    expect(code()).toContain('const harp = note("~").s("harp")');
+    expect(code()).toContain('// Playing only "Intro", on repeat\nintro');
     expect(code()).not.toContain('arrange(');
   });
 

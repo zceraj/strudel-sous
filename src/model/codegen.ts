@@ -141,7 +141,9 @@ export function chordName(t: Pick<InstrumentTrack, 'root' | 'scale' | 'sevenths'
  * Each bar uses the coarsest grid that fits: "C" (whole bar), "[C G]" (halves), "[C G Am F]" (beats)
  * or 8 eighths, with "_" to hold. Chords that cross a bar line are split there. Returns null if empty.
  */
-export function chordProgression(t: InstrumentTrack): string | null {
+export function chordProgression(
+  t: Pick<InstrumentTrack, 'bars' | 'chords' | 'root' | 'scale' | 'sevenths'>,
+): string | null {
   const bars: string[] = [];
   for (let b = 0; b < t.bars; b++) {
     const lo = b * EIGHTHS_PER_BAR;
@@ -220,6 +222,18 @@ export function trackToCode(t: Track): string | null {
   return t.type === 'drums' ? drumCode(t) : instrumentCode(t);
 }
 
+/** A real silent pattern preserves the sound mapping while an eligible track is empty. */
+export function emptyTrackCode(t: Track): string {
+  if (t.type === 'drums') return withGain('s("~")' + (t.kit ? `.bank("${t.kit}")` : ''), t.volume);
+  let code = `note("~").s("${instrumentSound(t.instrument, t.tone)}")`;
+  if (INSTRUMENTS[t.instrument].synth) {
+    if (t.fm > 0) code += `.fm(${t.fm})`;
+    if (t.vibrato > 0) code += `.vib(${t.vibrato}).vibmod(0.3)`;
+  }
+  return withGain(code, t.volume);
+}
+const commentName = (name: string) => name.replace(/[\r\n\u2028\u2029]/g, ' ');
+
 export interface CodeLine {
   text: string;
   /** The track this line came from, for highlighting the selected track. */
@@ -271,8 +285,7 @@ export function programLines(project: Project, options: ProgramOptions = {}): Co
   const anySolo = project.tracks.some((t) => t.solo);
   const parts = project.tracks
     .filter((t) => !t.muted && (!anySolo || t.solo))
-    .map((t) => ({ t, code: trackToCode(t) }))
-    .filter((p): p is { t: Track; code: string } => p.code !== null);
+    .map((t) => ({ t, code: trackToCode(t) ?? emptyTrackCode(t) }));
 
   const head: CodeLine = { text: `setcpm(${project.bpm}/4) // ${project.bpm} BPM, 4 beats per cycle` };
   return [head, ...(isSong(project) ? songLines(project, parts, options) : layerLines(parts))];
@@ -284,14 +297,14 @@ function layerLines(parts: Array<{ t: Track; code: string }>): CodeLine[] {
   if (parts.length === 1) {
     const [{ t, code }] = parts;
     return [
-      { text: `// ${t.name}`, trackId: t.id },
+      { text: `// ${commentName(t.name)}`, trackId: t.id },
       { text: code, trackId: t.id },
     ];
   }
   return [
     { text: 'stack(' },
     ...parts.flatMap(({ t, code }, i) => [
-      { text: `  // ${t.name}`, trackId: t.id },
+      { text: `  // ${commentName(t.name)}`, trackId: t.id },
       { text: `  ${code}${i < parts.length - 1 ? ',' : ''}`, trackId: t.id },
     ]),
     { text: ')' },
@@ -303,15 +316,24 @@ function songLines(project: Project, parts: Array<{ t: Track; code: string }>, o
   // Sections in the order they first play (or just the one on repeat).
   const order = only ? [only] : [...new Set(project.arrangement)].flatMap((id) => sectionById(project, id) ?? []);
   const playing = (s: Section) => parts.filter(({ t }) => s.parts[t.id]?.some(Boolean));
+  const represented = parts.filter(
+    ({ t }) => trackToCode(t) === null || order.some((s) => s.parts[t.id]?.some(Boolean)),
+  );
 
   // Only one section, and no track sits out any bar: arrange() would play exactly what a plain stack of
   // its tracks plays, so write that instead. A new project stays simple code until the song needs more.
-  if (order.length === 1 && playing(order[0]).every(({ t }) => !barMask(order[0].parts[t.id]))) {
+  if (
+    order.length === 1 &&
+    playing(order[0]).length === represented.length &&
+    playing(order[0]).every(({ t }) => !barMask(order[0].parts[t.id]))
+  ) {
     const comment =
-      only && project.arrangement.length > 1 ? [{ text: `// Playing only "${only.name}", on repeat` }] : [];
+      only && project.arrangement.length > 1
+        ? [{ text: `// Playing only "${commentName(only.name)}", on repeat` }]
+        : [];
     return [...comment, ...layerLines(playing(order[0]))];
   }
-  const used = parts.filter(({ t }) => order.some((s) => playing(s).some((x) => x.t === t)));
+  const used = represented;
 
   const names = new Set<string>();
   const trackName = new Map(used.map(({ t }) => [t.id, toIdentifier(t.name, 'track', names)]));
@@ -335,7 +357,7 @@ function songLines(project: Project, parts: Array<{ t: Track; code: string }>, o
 
   lines.push({ text: '' });
   if (only) {
-    lines.push({ text: `// Playing only "${only.name}", on repeat` }, { text: sectionName.get(only.id)! });
+    lines.push({ text: `// Playing only "${commentName(only.name)}", on repeat` }, { text: sectionName.get(only.id)! });
     return lines;
   }
   lines.push({ text: '// The song: each section and how many bars it lasts' }, { text: 'arrange(' });

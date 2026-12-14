@@ -1,5 +1,7 @@
-import type { CSSProperties } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { CHORD_RANGES, CHORD_STYLES, INSTRUMENTS, NOTE_NAMES, SCALES, type InstrumentTrack } from '../model';
+import { chordProjection, type ChordSource } from '../controller/chordProjection';
+import type { Note } from '../model';
 import ChordTimeline from './ChordTimeline';
 import { Select, Stepper } from './EditorParts';
 import NotesView from './NotesView';
@@ -14,23 +16,74 @@ interface Props {
 /** Pitched instruments: a Chords | Notes toggle, the controls that fit the instrument, then the chosen view. */
 export default function InstrumentEditor({ track, onChange, playStep, playBar }: Props) {
   const inst = INSTRUMENTS[track.instrument];
-  const chords = track.mode === 'chords';
+  const [view, setView] = useState(track.mode);
+  const chords = view === 'chords';
+  const readOnly = track.mode === 'chords' && track.chords.length > 0;
+  const source = useMemo<ChordSource>(
+    () => ({
+      bars: track.bars,
+      chords: track.chords,
+      root: track.root,
+      scale: track.scale,
+      sevenths: track.sevenths,
+      range: track.range,
+      style: track.style,
+    }),
+    [track.bars, track.chords, track.root, track.scale, track.sevenths, track.range, track.style],
+  );
+  const [projection, setProjection] = useState<{ source: ChordSource | null; notes: Note[]; error: string | null }>({
+    source: null,
+    notes: [],
+    error: null,
+  });
+  const [retry, setRetry] = useState(0);
+  useEffect(() => {
+    if (view !== 'notes' || !source.chords.length) return;
+    let cancelled = false;
+    setProjection({ source: null, notes: [], error: null });
+    chordProjection(source)
+      .then((notes) => {
+        if (!cancelled) setProjection({ source, notes, error: null });
+      })
+      .catch((e) => {
+        if (!cancelled) setProjection({ source, notes: [], error: 'Chord preview could not load. ' + String(e) });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [view, source, retry]);
 
   return (
     <>
       <div className="editor-top">
         <div className="seg" role="group" aria-label="Editing view">
-          <button type="button" aria-pressed={chords} onClick={() => onChange({ mode: 'chords' })}>
+          <button
+            type="button"
+            aria-pressed={chords}
+            onClick={() => {
+              setView('chords');
+              onChange({ mode: 'chords' });
+            }}
+          >
             Chords
           </button>
-          <button type="button" aria-pressed={!chords} onClick={() => onChange({ mode: 'notes' })}>
+          <button
+            type="button"
+            aria-pressed={!chords}
+            onClick={() => {
+              setView('notes');
+              if (!track.chords.length) onChange({ mode: 'notes' });
+            }}
+          >
             Notes
           </button>
         </div>
         <p className="hint">
           {chords
             ? 'Place chords on the timeline. Every chord here fits the key.'
-            : 'Play the keyboard or draw on the grid. Drag right to hold a note longer.'}
+            : readOnly
+              ? 'Chord tones are read-only here. Edit them in Chords, or choose Edit independent notes for a separate melody.'
+              : 'Play the keyboard or draw on the grid. Drag right to hold a note longer.'}
         </p>
       </div>
       <div className="smart-controls" aria-label="Instrument controls">
@@ -46,7 +99,7 @@ export default function InstrumentEditor({ track, onChange, playStep, playBar }:
           options={Object.entries(SCALES).map(([k, s]) => [k, s.label])}
           onChange={(scale) => onChange({ scale })}
         />
-        {chords ? (
+        {chords || readOnly ? (
           <>
             <Select
               label="Play style"
@@ -111,10 +164,49 @@ export default function InstrumentEditor({ track, onChange, playStep, playBar }:
           </div>
         )}
       </div>
+      {!chords && track.chords.length > 0 && (
+        <div className="chord-source" data-no-musical-typing>
+          <div className="seg" role="group" aria-label="Notes playback source">
+            <button type="button" aria-pressed={track.mode === 'chords'} onClick={() => onChange({ mode: 'chords' })}>
+              Chord preview
+            </button>
+            <button type="button" aria-pressed={track.mode === 'notes'} onClick={() => onChange({ mode: 'notes' })}>
+              Edit independent notes
+            </button>
+          </div>
+          <p className="hint">
+            {readOnly
+              ? 'Playing chords. These rectangles are read-only; edit them in Chords.'
+              : 'Playing independent notes. Striped chord references are silent.'}{' '}
+            Both patterns are kept separately.
+          </p>
+          {projection.source !== source && (
+            <p role="status" className="hint">
+              Loading chord voicings…
+            </p>
+          )}
+          {projection.source === source && projection.error && (
+            <p role="alert">
+              {projection.error}{' '}
+              <button type="button" className="btn" onClick={() => setRetry((n) => n + 1)}>
+                Retry chord preview
+              </button>
+            </p>
+          )}
+        </div>
+      )}
       {chords ? (
         <ChordTimeline key={track.id} track={track} onChange={onChange} playBar={playBar} playStep={playStep} />
       ) : (
-        <NotesView key={track.id} track={track} onChange={onChange} playStep={playStep} playBar={playBar} />
+        <NotesView
+          key={track.id}
+          track={track}
+          onChange={(changes) => onChange('notes' in changes ? { ...changes, mode: 'notes' } : changes)}
+          playStep={playStep}
+          playBar={playBar}
+          readOnly={readOnly}
+          reference={projection.source === source ? projection.notes : []}
+        />
       )}
     </>
   );
