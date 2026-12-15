@@ -24,8 +24,8 @@ const ratio = (a, b) => {
 for (const theme of ['light', 'dark'])
   test('I9: documented text and essential cell tokens meet contrast in ' + theme, () => {
     const tokens = {};
-    for (const block of css.matchAll(/(:root\s*\{|@media \(prefers-color-scheme: dark\)\s*\{\s*:root\s*\{)([^}]+)}/g)) {
-      if (block[1].startsWith(':root') || theme === 'dark') declarations(block[2], tokens);
+    for (const block of css.matchAll(/(:root\[data-theme='dark'\]\s*\{|:root\s*\{)([^}]+)}/g)) {
+      if (!block[1].includes('dark') || theme === 'dark') declarations(block[2], tokens);
     }
     const pairs = [
       ['fg', 'surface'],
