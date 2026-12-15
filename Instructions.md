@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-`npm ci` installs the exact versions in `package-lock.json` (about 340 packages, under a minute on a normal connection).
+`npm ci` installs the exact versions in `package-lock.json` (343 packages).
 
 ### What you should see
 
@@ -79,7 +79,7 @@ npm run build
 - **Linux:** if Playwright reports missing system libraries, run `npx playwright install --with-deps chromium`.
 - **`npm run test:pure` fails with "does not provide an export named 'registerHooks'"** on Node older than 22.15. Upgrade Node. The app and the other suites are unaffected.
 - **No sound on the first Play:** samples download the first time an instrument plays, which can take a few seconds. Sound needs internet access. On iPhone, turn off silent mode.
-- **Safari and Firefox** were not tested as thoroughly as Chrome. Everything is expected to work, but automated browser tests run only in Chromium.
+- **Safari and Firefox** are not covered by the automated browser tests, which run only in Chromium. Check them by hand (see Testing.md).
 - **Saved drafts live in this browser only.** Private windows or clearing site data delete them. Use **Project > Export JSON** to keep a copy.
 - **One tab at a time:** two tabs editing the same draft will overwrite each other.
 - `npm audit` reports five findings in development-only test tools and none in the shipped app. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).

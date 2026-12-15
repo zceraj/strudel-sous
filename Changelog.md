@@ -19,7 +19,7 @@
 
 **Scope:** No community/authentication/library features, new effects, master volume, audio export or editable-code parser were introduced. Copy sections duplicates participation/length, while track patterns remain shared; reuse references the same section. This makes the existing behavior explicit.
 
-Each entry is dated by when the change was implemented. The requirement changes below were made together on **2026-12-07**, after the professor's scope feedback. The original Requirements Specification is unchanged; it remains the reference these entries are measured against. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
+Each entry is dated by when the change was implemented. The requirement changes below were implemented on **2026-12-07**, following the professor's scope feedback. The original Requirements Specification is unchanged; it remains the reference these entries are measured against. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
 
 The final scope follows the professor: composition first, with no accounts, community publishing or full project library. Baseline snapshot: eabb7a7481830b1a46b64853eaeaf5af1b476811. Requirements not listed as changed retain their original intent: F6–F9, F13, D4, I1, I3, I10, C1–C4. Their implementation/test mapping is in Testing.md. N1–N6 are new ids without collisions.
 
@@ -529,7 +529,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** Whole-song playback plays once from the selected position by default. At the end, the player stops the audio and shows the full duration, and the next Play starts again from bar 1. A **Repeat** button beside Save draft restores continuous playback and can be toggled mid-song without restarting audio. Section loops keep repeating regardless. Repeat is a session preference: it is not saved and defaults to off on reload.
 
-**Reason:** Once sections made it possible to build a whole song, an endless loop no longer matched what Play means for a song: there was no way to hear where it ends, and every listen had to be ended with Stop. Playing once and stopping at the end matches how people listen to a finished piece. Looping remains the better behavior while working on one section, so section loops are unchanged and Repeat keeps looping available for the whole song.
+**Reason:** ** TO-DO: Write out reasoning **
 
 **Implementation:** The playback adapter filters next-pass events before Strudel schedules them (tests/model/songBoundary.test.ts). The existing audio clock detects completion, and the existing Stop path disconnects the audio. Exported programs and saved compositions keep their format and contents.
 
@@ -541,6 +541,6 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** A sun/moon button in the top bar switches between light and dark. The choice is saved in the browser and applied before the first paint, so there is no flash of the wrong theme. On a first visit, or when storage is blocked, the system setting is still used. Both themes keep the I9 contrast checks (tests/native/contrast.test.mjs, tests/e2e/accessibility.spec.ts). The theme is a view preference and never enters the composition, its files or Undo history.
 
-**Reason:** The appearance someone wants while composing is not always their system default, and the app gave them no way to change it without leaving. A switch stored in the browser gives back the one useful part of the removed profile page, without reintroducing accounts.
+**Reason:** ** TO-DO: Write out reasoning **
 
 **Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.
