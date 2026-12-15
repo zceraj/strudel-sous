@@ -1,6 +1,6 @@
 # Testing Strudel SOUS
 
-This file describes V4 (GUI-R16-R24) and retains earlier musical seeking/following coverage. Current executed results are in [verification/V4_RESULTS.md](verification/V4_RESULTS.md); prior final-project logs are retained as historical evidence. Read [Instructions.md](Instructions.md) for setup. Tests describe observable behavior rather than a claim that this revision has already passed every suite.
+This file describes V4 through GUI-R25 and retains earlier musical seeking/following coverage. Current executed results are in [verification/R25_RESULTS.md](verification/R25_RESULTS.md). Prior final-project logs remain available. Read [Instructions.md](Instructions.md) for setup.
 
 ## Commands
 
@@ -171,3 +171,13 @@ All baseline tests remain covered; 25 additions extend 320 tests to 345. A few e
 Pure chord tests use real core/mini/tonal; only an unused Kabelsalat export is mocked for Node module compatibility, and the mock throws if instantiated. Component audio/projection mocks are explicit. Real-engine browser cases verify no AudioContext from viewing, matching chord pitches/onsets, one context, no duplicate voices, and no oscillators for silent mixed tracks. They do not assert human-heard audio or remote samples. Existing real transport/mobile tests were rerun.
 
 Production before/after captures use scripts/capture-v4.mjs before|after with the corresponding build. Do not regenerate baseline captures with V4. Five pairs supplement earlier screenshots. Run tests/manual/V4_REGRESSION.md and all older worksheets before acceptance.
+
+## GUI-R25 · Single playback and Repeat
+
+| Coverage                                      | Automated checks                                                                                                                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Default, seeking, restart and live preference | tests/components/Transport.test.tsx checks the endpoint, final bar, restart, tempo/seek, no extra history, repeated passes, independent section loop and clearing/undoing an arrangement. |
+| Scheduler boundary                            | tests/model/songBoundary.test.ts checks shifted onsets, final events, scheduling lookahead and deterministic toggles after a scheduler query has crossed the boundary.                    |
+| Browser and audio                             | tests/e2e/transport.spec.ts includes real Strudel oscillator and output graph probes, near-end seeking with a silent section, and Repeat keyboard/layout checks at 320–1440px.            |
+
+See verification/R25_RESULTS.md for the baseline and final results. The retained R14 manual Stop phase test enables Repeat explicitly to preserve its original looping assertion.

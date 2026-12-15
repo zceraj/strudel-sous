@@ -6,6 +6,7 @@ const EMPTY_ACTIVITY: number[] = [];
 
 interface Props {
   cycle: number;
+  completed: boolean;
   activity?: number[];
   bars: number;
   bpm: number;
@@ -197,7 +198,13 @@ export default function PlaybackTimeline(p: Props) {
         </button>
       </div>
       <p className="timeline-hint">
-        {p.loading ? 'Seeking / loading audio… ' : p.playing ? 'Playing. ' : 'Choose a start before Play. '}
+        {p.loading
+          ? 'Seeking / loading audio… '
+          : p.playing
+            ? 'Playing. '
+            : p.completed
+              ? 'Song finished. Press Play to restart or seek to a new position. '
+              : 'Choose a start before Play. '}
         Drag or use arrow keys to seek in sixteenth steps. Section cards choose what you edit.
       </p>
     </section>

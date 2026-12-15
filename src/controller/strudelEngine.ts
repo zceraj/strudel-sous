@@ -1,3 +1,4 @@
+import { boundSongPattern, resetSongBoundary, type ScheduledPattern } from './songBoundary';
 import { prepareSeekPattern, type SeekPattern, type SeekSpan } from './seekPattern';
 
 /**
@@ -79,8 +80,10 @@ function load(): Promise<StrudelModule> {
     const s = (await import('@strudel/web')) as unknown as StrudelModule;
     if (ctx) s.setAudioContext(ctx);
     repl = await s.initStrudel({
-      editPattern: (pattern: SeekPattern) =>
-        prepareSeekPattern(pattern, cycleOffset, (begin, end) => new s.TimeSpan(begin, end)),
+      editPattern: (pattern: SeekPattern) => {
+        const shifted = prepareSeekPattern(pattern, cycleOffset, (begin, end) => new s.TimeSpan(begin, end));
+        return boundSongPattern(shifted as SeekPattern & ScheduledPattern, cycleOffset);
+      },
       onEvalError: (error: unknown) => {
         evaluationError = error;
       },
@@ -157,6 +160,7 @@ export function stop(): void {
   ++previewRevision;
   playing = false;
   cycleOffset = 0;
+  resetSongBoundary();
   loaded?.hush();
   loaded?.resetGlobalEffects();
 }

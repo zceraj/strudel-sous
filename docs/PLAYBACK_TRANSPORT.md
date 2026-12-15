@@ -51,3 +51,9 @@ The first Play still unlocks an AudioContext synchronously in the gesture. Seeki
 Raw measurements: ../verification/refinement-real-audio-seek.json and refinement-real-chord-seek.json. Human listening, remote sample availability and other browser engines are not inferred from those measurements.
 
 Valid plain-loop imports with no section arrangement still show the playback timeline; their occurrence selector is disabled. Derived track activity and section-only code are memoized so clock-driven rendering does not repeatedly scan unchanged musical data.
+
+## GUI-R25 whole-song boundary
+
+Repeat is a transient preference in the transport. Section scopes bypass the whole-song boundary. For a whole-song run the adapter applies Strudel's withHaps after the existing seek shift and suppresses onsets at or past the selected absolute cycle. The displayed/exported program continues to come directly from the composition. The normal clock poll detects the end and invokes the existing Stop path. Seeking or changing scope resets the boundary with the new starting offset. Live tempo edits keep the same musical boundary.
+
+The scheduler queries ahead of audible playback. Once a query crosses a boundary, that transition is committed. If Repeat is switched off after next-pass events were already queued, that pass finishes. If Repeat is switched on after the cutoff has already excluded next-pass events, the song still finishes and the new setting applies to the next Play. This avoids replaying or dropping the start of a pass mid-transition. Natural completion uses the same tail disconnection as manual Stop.

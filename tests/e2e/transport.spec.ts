@@ -366,3 +366,112 @@ test.describe('real Strudel seeking', () => {
     );
   });
 });
+
+test('GUI-R25: real playback schedules the final hit, blocks the next pass, disconnects audio and restarts at zero', async ({
+  page,
+}) => {
+  await watchAudio(page);
+  await page.route(/raw\.githubusercontent\.com|strudel\.cc|codeberg\.org/, (route) =>
+    route.fulfill({ contentType: 'application/json', body: '{}' }),
+  );
+  const melody = createInstrumentTrack('puretone', {
+    volume: 0.35,
+    notes: [
+      { midi: 60, step: 0, len: 4 },
+      { midi: 72, step: 15, len: 1 },
+    ],
+  });
+  let p = { ...createProject(), bpm: 180, tracks: [melody] };
+  p = setSectionBars(p, p.arrangement[0], 1) as typeof p;
+  p = addToSection(p, p.arrangement[0], melody.id) as typeof p;
+  await seed(page, p);
+  await page.goto('/');
+  const repeat = page.getByRole('button', { name: 'Repeat', exact: true });
+  const play = page.getByRole('button', { name: 'Play', exact: true });
+  const notes = async () => (await probe(page)).events.filter((e) => e.kind === 'osc' && (e.hz ?? 0) > 100);
+  await expect(repeat).toHaveAttribute('aria-pressed', 'false');
+  await play.click();
+  await expect.poll(async () => (await probe(page)).roots.some((r) => r.live && r.rms > 0.001)).toBe(true);
+  await expect(page.getByText(/Song finished/)).toBeVisible();
+  const completed = await probe(page);
+  expect(completed.contexts).toBe(1);
+  expect(completed.disconnects).toBeGreaterThan(0);
+  await expect.poll(async () => (await probe(page)).roots.every((root) => root.rms < 0.00001)).toBe(true);
+  const single = await notes();
+  expect(single.map((note) => Math.round(note.hz!))).toEqual([262, 523]);
+  expect(single[1].time - single[0].time).toBeCloseTo(1.25, 2);
+  expect(completed.now).toBeGreaterThan(single[1].time);
+  await expect(page.getByLabel('Playback time', { exact: true })).toHaveText('0:01.3 / 0:01.3');
+
+  await repeat.click();
+  await expect(play).toBeVisible();
+  await play.click();
+  await expect.poll(async () => (await notes()).filter((note) => Math.round(note.hz!) === 262).length).toBe(3);
+  const repeating = await probe(page);
+  await repeat.click();
+  await expect(page.getByText(/Song finished/)).toBeVisible();
+  const afterToggle = await probe(page);
+  const all = await notes();
+  expect(all.map((note) => Math.round(note.hz!))).toEqual([262, 523, 262, 523, 262, 523]);
+  expect(all[4].time - all[2].time).toBeCloseTo(4 / 3, 2);
+  expect(afterToggle.contexts).toBe(1);
+  expect(afterToggle.disconnects).toBeGreaterThan(repeating.disconnects);
+  await writeFile(
+    'verification/r25-audio.json',
+    JSON.stringify({ completed, repeating, afterToggle, notes: all }, null, 2),
+  );
+});
+
+test('GUI-R25: Repeat is keyboard accessible and fits alongside Save and Play at narrow widths', async ({ page }) => {
+  await page.goto('/');
+  const repeat = page.getByRole('button', { name: 'Repeat', exact: true });
+  const save = page.getByRole('button', { name: 'Save draft', exact: true });
+  const play = page.getByRole('button', { name: 'Play', exact: true });
+  for (const width of [1440, 900, 400, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const [a, b, c] = await Promise.all([repeat.boundingBox(), save.boundingBox(), play.boundingBox()]);
+    expect(a!.x).toBeGreaterThanOrEqual(0);
+    expect(a!.x + a!.width).toBeLessThanOrEqual(b!.x);
+    expect(b!.x + b!.width).toBeLessThanOrEqual(c!.x);
+    expect(c!.x + c!.width).toBeLessThanOrEqual(width);
+  }
+  await repeat.focus();
+  await page.keyboard.press('Space');
+  await expect(repeat).toHaveAttribute('aria-pressed', 'true');
+  await expect(repeat).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(repeat).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('GUI-R25: seeking to the last step plays the remaining note and finishes a later silent section by clock', async ({
+  page,
+}) => {
+  await watchAudio(page);
+  await page.route(/raw\.githubusercontent\.com|strudel\.cc|codeberg\.org/, (route) =>
+    route.fulfill({ contentType: 'application/json', body: '{}' }),
+  );
+  const melody = createInstrumentTrack('puretone', {
+    notes: [
+      { midi: 60, step: 0, len: 4 },
+      { midi: 72, step: 15, len: 1 },
+    ],
+  });
+  let p: Project = { ...createProject(), bpm: 180, tracks: [melody] };
+  p = setSectionBars(p, p.arrangement[0], 1);
+  p = addToSection(p, p.arrangement[0], melody.id);
+  p = addSection(p, 1);
+  p = setSectionBars(p, p.arrangement[1], 1);
+  await seed(page, p);
+  await page.goto('/');
+  const seek = position(page);
+  await seek.focus();
+  await page.keyboard.press('End');
+  await page.keyboard.press('PageDown');
+  await expect(seek).toHaveValue('0.9375');
+  await page.getByRole('button', { name: 'Play', exact: true }).click();
+  await expect.poll(async () => (await probe(page)).events.filter((e) => e.kind === 'osc').length).toBe(1);
+  await expect(page.getByText(/Song finished/)).toBeVisible();
+  const result = await probe(page);
+  expect(result.events.filter((e) => e.kind === 'osc').map((e) => Math.round(e.hz!))).toEqual([523]);
+  await expect(page.getByLabel('Playback time', { exact: true })).toHaveText('0:02.6 / 0:02.6');
+});

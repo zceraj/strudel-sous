@@ -43,7 +43,7 @@ The Song playback timeline in Arrangement controls **actual musical playback**. 
 - Click or drag the timeline before Play to choose a starting position; drag it while playing to seek without using Stop.
 - Use Section to jump to a particular occurrence, including reused sections. Enter a one-based Bar and press Go for exact navigation in long songs.
 - Focus Playback position: arrows move one sixteenth step; Shift+Left/Right moves one beat; Page Up/Down moves one bar; Home/End goes to the first/last step. Start returns to the beginning.
-- Current/total time is the current position and duration of **one pass**, calculated from bars and tempo. Songs and section loops continue repeating at the end.
+- Current/total time is the current position and duration of **one pass**, calculated from bars and tempo. The whole song stops at the end by default. Turn **Repeat** on beside Save draft to play continuously. A section loop repeats independently. After a natural finish, **Play** starts again from the beginning.
 - Stop keeps the current musical phase; Play resumes there. A new/imported/cleared composition or a change between whole-song and section-loop scope resets the position.
 - Follow playback is on initially. Tracks show the playing section and its participation bars. Turn it off to freeze the view, or select a section card to inspect/edit another section. Turning it back on resumes following without moving the audio.
 - A section loop is pinned independently of the editing selection. Its timeline is local to that section. Whole song exits the loop and resets to the song beginning.

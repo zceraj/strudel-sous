@@ -1,0 +1,66 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> strudel-sous@0.1.0 test
+> vitest run
+
+
+ RUN  v3.2.7 C:/Users/mateo/OneDrive/Documents/ChatGPT/GUI Design/r25/work/strudel-sous
+
+ Γ£ô tests/model/persistence.test.ts (5 tests) 10ms
+ Γ£ô tests/model/song.test.ts (15 tests) 14ms
+ Γ£ô tests/model/codegen.test.ts (116 tests) 183ms
+stdout | tests/model/v4.test.ts > R19: actual Strudel C-major projection includes the right pitches, timing and duration without copying music
+≡ƒîÇ @strudel/core loaded ≡ƒîÇ
+
+ Γ£ô tests/model/project.test.ts (16 tests) 25ms
+ Γ£ô tests/model/transport.test.ts (5 tests) 9ms
+ Γ£ô tests/model/v4.test.ts (10 tests) 472ms
+   Γ£ô R19: actual Strudel C-major projection includes the right pitches, timing and duration without copying music  438ms
+ Γ£ô tests/components/Redesign.test.tsx (8 tests) 2156ms
+   Γ£ô GUI1: search reveals collapsed sounds, handles no results and can be cleared  681ms
+   Γ£ô GUI3: contextual beat guidance points to the real Kick cells and removes highlights when dismissed  555ms
+ Γ£ô tests/components/V4.test.tsx (7 tests) 2543ms
+   Γ£ô R16/R20/R21: toolbar starts with history, has one Save beside Play, and retains the onboarding guide  400ms
+   Γ£ô R19: independent note editing is explicit and preserves chord blocks as a silent reference  737ms
+   Γ£ô R23: keyboard move commits once, preserves participation, supports cancel and Undo/Redo  483ms
+ Γ£ô tests/components/FinalFeatures.test.tsx (9 tests) 3354ms
+   Γ£ô F22/N4: rename, duplicate, reorder, delete, undo and redo preserve the composition  1416ms
+   Γ£ô F14/F16: saves the draft and restores its model after remounting  379ms
+   Γ£ô F9: replacing a drum row changes its sample expression and keeps the rhythm  335ms
+ Γ£ô tests/components/Refinement.test.tsx (7 tests) 3709ms
+   Γ£ô GUI-R03/R04: sound and variation headings explain sample selection without changing rhythm  680ms
+   Γ£ô GUI-R09: Clear belongs to the transport and keeps cancel, focus, Undo and name/tempo safeguards  753ms
+   Γ£ô GUI-R10: count follows duplicate, deletion, import, clear and history without a separate counter  945ms
+   Γ£ô GUI-R11: visible options affordance keeps named actions for drums and pitched tracks  874ms
+ Γ£ô tests/components/Transport.test.tsx (9 tests) 3747ms
+   Γ£ô GUI-R14: choosing a position before Play starts at that bar without touching data or history  357ms
+   Γ£ô GUI-R14: rapid active scrubbing coalesces; Stop cancels a pending seek and resumes from the cursor  830ms
+   Γ£ô GUI-R15: Tracks follow each playing occurrence; switching off freezes the view without reevaluation  695ms
+   Γ£ô GUI-R15: selecting a section during playback pauses following, while seek remains independent  330ms
+   Γ£ô GUI-R14/R15: section-loop seeking stays local when inspecting another section; exiting resets transport  709ms
+   Γ£ô GUI-R14: Stop retains the absolute musical phase after a full song pass, while the timeline wraps  394ms
+ Γ£ô tests/components/App.test.tsx (46 tests) 13117ms
+   Γ£ô F4: a new project starts empty > a new track has nothing filled in  357ms
+   Γ£ô Notes view: keyboard > playing a key previews it; with Record on it is written into the pattern  546ms
+   Γ£ô F10: changing parameters updates the value and the code > track volume and synth FM  441ms
+   Γ£ô I5: the playhead follows Strudel > highlights the current step while playing  406ms
+   Γ£ô I5: the playhead follows Strudel > the track area has a bar ruler as long as the section, and one playhead line through every track  504ms
+   Γ£ô F12: mute and solo > Mute removes only that track from the code  361ms
+   Γ£ô F12: mute and solo > Solo plays only the soloed track  374ms
+   Γ£ô F12: mute and solo > Mute and Solo on the same track turn each other off  499ms
+   Γ£ô F22: deleting a track > removes it from the list and the code  315ms
+   Γ£ô Clear workspace > asks first, then removes every track (Cancel keeps them)  591ms
+   Γ£ô loop length and bar tabs > a longer drum loop repeats the beat, and each bar can then be edited on its own  454ms
+   Γ£ô loop length and bar tabs > asks before a shorter loop deletes bars  638ms
+   Γ£ô loop length and bar tabs > a piano switched to Notes can use all 4 bars of its loop  472ms
+   Γ£ô sections and the song > adds sections and chooses which tracks play in each  737ms
+   Γ£ô sections and the song > the song can be renamed by double-clicking its name  674ms
+   Γ£ô sections and the song > a section can have a custom name typed in, from the bottom of the name list  743ms
+   Γ£ô sections and the song > new tracks join the selected section, and a section can loop on its own  425ms
+   Γ£ô sections and the song > shows the playhead in the section that is playing  387ms
+   Γ£ô sections and the song > Clear workspace goes back to one empty section  334ms
+
+ Test Files  12 passed (12)
+      Tests  253 passed (253)
+   Start at  22:08:10
+   Duration  16.43s (transform 1.61s, setup 5.18s, collect 8.66s, tests 29.34s, environment 14.98s, prepare 2.50s)

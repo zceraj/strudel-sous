@@ -8,7 +8,7 @@ Strudel lets people make music with code, but beginners must learn syntax, patte
 
 Strudel SOUS is a visual composer and a bridge to the Strudel language. Users build rhythms in a drum grid, place chords on a timeline, or draw and record pitched notes. The corresponding read-only code stays visible and is the exact program passed to the audio adapter. The application opens directly into composition, with no account gate. A short guide, original starter composition, understandable track controls, local recovery and portable files address the problems observed during paper-prototype testing.
 
-**Run it:** [Instructions.md](Instructions.md). **Evidence and test commands:** [Testing.md](Testing.md). **Scope decisions:** [Changelog.md](Changelog.md). **Actual verification status:** [verification/V4_RESULTS.md](verification/V4_RESULTS.md).
+**Run it:** [Instructions.md](Instructions.md). **Evidence and test commands:** [Testing.md](Testing.md). **Scope decisions:** [Changelog.md](Changelog.md). **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md).
 
 ## Composer
 
@@ -17,6 +17,7 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - Pitched instruments retain both Chords and Notes patterns; only the chosen source plays. Opening Notes with chords shows a read-only preview of actual Strudel voicings without changing playback; Edit independent notes explicitly chooses the separate note pattern. Piano-roll notes support lengths and drag-to-hold, a playable keyboard, musical typing and step recording. Chords support key, major/minor families, triads/sevenths, six play styles and voicing range.
 - Each track has a loop length, volume, Mute and Solo. Rename, independently duplicate, reorder or delete tracks. Drag the six-dot handle or use its keyboard controls to reorder with one Undo step; track-menu Move up/down remains available. Undo/Redo retains up to 50 prior composition edits in the current tab.
 - A model-derived musical-activity drawing sits behind the interactive seek range, reflecting notes, chords, beats, masks and gain. It is not a recorded waveform.
+- Whole-song playback defaults to one pass. Repeat beside Save draft enables continuous playback. Section loops remain independent.
 - Sections control track participation by bar. Create, copy, repeat, rename, resize, reorder or remove section occurrences and loop a selected section.
 - Save one local draft, export/import versioned JSON, copy code or download the exact shown program as .strudel. No full project library.
 - Purple branding, instrument-family colours, explicit hit markers, accessible control names, visible focus, smaller-screen layouts, reduced-motion support and light/dark system themes.
@@ -65,7 +66,7 @@ A Project contains name, BPM, ordered tracks, section definitions and an arrange
 | Track volume          | .gain(...)                                     | 0–1.5; normal gain 1 is omitted                                               |
 | Tempo                 | setcpm(BPM/4)                                  | One cycle = one 4/4 bar                                                       |
 | Per-bar participation | .mask("<1 0 ...>")                             | Track plays/sits out bars of a section                                        |
-| Sections in order     | arrange([bars, section], ...)                  | Song loops; a repeated section references the same definition                 |
+| Sections in order     | arrange([bars, section], ...)                  | A reused section references the same definition                               |
 | Mute/Solo             | Filter layers before generation                | Muted tracks omitted; if any Solo is active, only soloed, unmuted tracks play |
 
 Notes are stored as actual pitches: changing key/scale/octave changes the visible piano-roll range, not stored music. Off-screen notes are reported and still play. Switching instrument mode preserves the other mode's pattern. Held notes/chords crossing a bar are retriggered at the next bar boundary, as in the baseline generator.
@@ -99,7 +100,7 @@ Strudel is the underlying music engine: [strudel.cc](https://strudel.cc). API re
 
 GUI-R01-R15 add thin themed scrollbars, readable beat/step labels, aligned Drum type and Sample columns, keyboard/hover Sample help, Single sound vs not-in-kit states, measured overflow corrections, a full lavender code-strip button, larger track options, readable participation instructions and a live track count. Redundant Workspace navigation and the fixed 4/4 display are removed. Musical timing remains four beats per bar. Song playback adds actual audio seeking, a draggable/keyboard seek range, section/bar navigation, current/total one-pass duration and Start. Tracks follow the playing section by default; Follow playback or selecting an editing section lets you inspect another section. Stop retains the cursor; changing song/section-loop scope resets it.
 
-Current V4 verification passed 253 unit/component tests, 29 native tests and 63 Chromium tests (345 total). See the current report for build/install details and limits; prior reports describe earlier builds.
+V4 with GUI-R25 passed 260 unit/component tests, 29 native tests and 66 Chromium tests (355 total). See the verification report for installation, builds and remaining manual checks.
 
 **Five development-tool vulnerabilities remain open.** Fresh online audits succeeded on December 13: full audit reports 1 low, 1 moderate and 3 critical package findings; production-only audit reports zero. Affected packages are cross-spawn, tinypool/Vitest, @vitest/mocker and nested minimatch. No dependency or lockfile migration was made in this focused revision. Fresh source-only online npm ci and build now succeed; the older DNS limitation is historical. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md) for findings, exposure and follow-up commands.
 

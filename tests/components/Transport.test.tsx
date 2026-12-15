@@ -60,6 +60,24 @@ it('GUI-R14: section and bar navigation distinguish reused occurrences and suppo
   fireEvent.keyDown(seek(), { key: 'Home' });
   expect(seek()).toHaveValue('0');
 });
+
+it('R25 updates the boundary when a reused section is resized and cancels pending completion on Clear', async () => {
+  await start();
+  await tick(0.5);
+  await userEvent.selectOptions(screen.getByRole('combobox', { name: /^Length$/ }), '4');
+  await tick(6);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  await userEvent.click(screen.getByRole('button', { name: 'Clear workspace' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Clear all' }));
+  await tick(10);
+  expect(screen.queryByText(/Song finished/)).not.toBeInTheDocument();
+  expect(seek()).toHaveValue('0');
+  expect(stop).toHaveBeenCalledTimes(1);
+  await userEvent.click(screen.getByRole('button', { name: 'Undo' }));
+  expect(repeat()).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByLabelText('Playback time')).toHaveTextContent('0:00.0 / 0:23.0');
+});
+
 it('GUI-R14: rapid active scrubbing coalesces; Stop cancels a pending seek and resumes from the cursor', async () => {
   await start();
   await tick(0.5);
@@ -141,6 +159,7 @@ it('GUI-R14: tempo changes recompute time from bars and preserve the stopped cur
 });
 
 it('GUI-R14: Stop retains the absolute musical phase after a full song pass, while the timeline wraps', async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'Repeat' }));
   await start();
   await tick(9.25);
   expect(seek()).toHaveValue('3.25');
@@ -159,4 +178,75 @@ it('GUI-R14: valid plain-loop imports without arrangement sections retain a usab
   fireEvent.change(seek(), { target: { value: '1.5' } });
   await start();
   expect(play).toHaveBeenLastCalledWith(code(), 1.5);
+});
+
+const repeat = () => screen.getByRole('button', { name: 'Repeat' });
+
+it('R25 defaults to one pass and restarts from zero after natural completion without editing the draft', async () => {
+  const before = code(),
+    draft = localStorage.getItem(DRAFT_KEY);
+  expect(repeat()).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.change(seek(), { target: { value: '3' } });
+  await start();
+  expect(play).toHaveBeenLastCalledWith(before, 3);
+  await tick(5.99);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  await tick(6);
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/Song finished/)).toBeVisible();
+  expect(screen.getByLabelText('Playback time')).toHaveTextContent('0:13.8 / 0:13.8');
+  expect(seek()).toHaveAttribute('aria-valuetext', expect.stringContaining('bar 6 of 6'));
+  await userEvent.click(repeat());
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(code()).toBe(before);
+  expect(localStorage.getItem(DRAFT_KEY)).toBe(draft);
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeDisabled();
+  await start();
+  expect(play).toHaveBeenLastCalledWith(before, 0);
+});
+
+it('R25 toggles in flight without starting or stopping the engine and finishes the current pass', async () => {
+  await start();
+  await tick(5.8);
+  await userEvent.click(repeat());
+  await tick(6.125);
+  expect(seek()).toHaveValue('0.125');
+  await userEvent.click(repeat());
+  expect(play).toHaveBeenCalledTimes(1);
+  expect(stop).not.toHaveBeenCalled();
+  await tick(11.99);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  await tick(12);
+  expect(stop).toHaveBeenCalledTimes(1);
+  expect(screen.getByText(/Song finished/)).toBeVisible();
+});
+
+it('R25 leaves section looping independent and retains the whole-song repeat preference across scope changes', async () => {
+  await userEvent.click(screen.getByRole('button', { name: 'Loop this section' }));
+  await start();
+  await tick(2.25);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  await userEvent.click(repeat());
+  await tick(4.25);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  vi.mocked(getCycle).mockReturnValue(0);
+  await userEvent.click(screen.getByRole('button', { name: 'Whole song' }));
+  expect(repeat()).toHaveAttribute('aria-pressed', 'true');
+  await tick(6.25);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+});
+
+it('R25 finishes at the current arrangement length after seeking and a live tempo change', async () => {
+  await start();
+  await tick(1);
+  fireEvent.change(seek(), { target: { value: '3' } });
+  vi.mocked(getCycle).mockReturnValue(3);
+  fireEvent.change(screen.getByRole('slider', { name: 'Tempo' }), { target: { value: '120' } });
+  await waitFor(() => expect(play).toHaveBeenLastCalledWith(expect.stringContaining('setcpm(120/4)'), 3));
+  await tick(5.5);
+  expect(screen.getByRole('button', { name: 'Stop' })).toBeEnabled();
+  await tick(6);
+  expect(screen.getByLabelText('Playback time')).toHaveTextContent('0:12.0 / 0:12.0');
+  await userEvent.click(screen.getByRole('button', { name: 'Return to beginning' }));
+  expect(seek()).toHaveValue('0');
 });

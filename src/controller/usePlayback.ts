@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { PlayPosition } from '../model';
 import { getCycle, play, stop } from './strudelEngine';
+import { getSongBoundary, resetSongBoundary, updateSongBoundary } from './songBoundary';
 import { seekCycle, wrapCycle } from './transport';
 
 export type { PlayPosition };
@@ -24,6 +25,9 @@ export function usePlayback(
   const [error, setError] = useState<string | null>(null),
     [position, setPosition] = useState<PlayPosition | null>(null);
   const [cycle, setCycle] = useState(0);
+  const [repeat, setRepeat] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const repeatRef = useRef(false);
   const request = useRef(0),
     active = useRef(false),
     running = useRef(false),
@@ -47,6 +51,10 @@ export function usePlayback(
     lastPlayed.current = next;
     setError(null);
     setLoading(true);
+    if (startAt != null) {
+      resetSongBoundary();
+      if (scopeRef.current.key === 'song') updateSongBoundary(scopeRef.current.bars, startAt, repeatRef.current);
+    }
     try {
       if (startAt == null) await play(next);
       else await play(next, startAt);
@@ -71,12 +79,21 @@ export function usePlayback(
   runRef.current = run;
   const start = () => {
     clearTimeout(seekTimer.current);
+    if (completed) {
+      cursor.current = 0;
+      setCompleted(false);
+      setCycle(0);
+    }
     active.current = true;
     void runRef.current(codeRef.current, cursor.current);
   };
-  const halt = () => {
+  const halt = (finished = false) => {
     const actual = getCycle();
-    if (actual != null && Number.isFinite(actual)) storeCursor(actual);
+    if (finished) {
+      cursor.current = 0;
+      setCycle(scopeRef.current.bars);
+      setCompleted(true);
+    } else if (actual != null && Number.isFinite(actual)) storeCursor(actual);
     ++request.current;
     clearTimeout(seekTimer.current);
     active.current = false;
@@ -87,9 +104,19 @@ export function usePlayback(
     setLoading(false);
     setPosition(null);
   };
+  const haltRef = useRef(halt);
+  haltRef.current = halt;
+  const toggleRepeat = () => {
+    const next = !repeatRef.current;
+    repeatRef.current = next;
+    setRepeat(next);
+    if (active.current && scopeRef.current.key === 'song')
+      updateSongBoundary(scopeRef.current.bars, getCycle() ?? cursor.current, next);
+  };
   const seek = (target: number) => {
     const at = seekCycle(target, scopeRef.current.bars);
     storeCursor(at);
+    setCompleted(false);
     setError(null);
     clearTimeout(seekTimer.current);
     if (!active.current) return;
@@ -114,6 +141,7 @@ export function usePlayback(
       stop();
       cursor.current = 0;
       setCycle(0);
+      setCompleted(false);
       setPosition(null);
       setPlaying(false);
       if (active.current) void runRef.current(code, 0);
@@ -121,21 +149,28 @@ export function usePlayback(
       return;
     }
     if (!active.current) {
-      const at = wrapCycle(cursor.current, scope.bars);
+      const at = completed ? scope.bars : wrapCycle(cursor.current, scope.bars);
       setCycle(at);
       return;
     }
+    if (scope.key === 'song') updateSongBoundary(scope.bars, getCycle() ?? cursor.current, repeatRef.current);
     if (code === lastPlayed.current) return;
     const timer = setTimeout(() => {
       if (active.current) void runRef.current(code, running.current ? undefined : cursor.current);
     }, 150);
     return () => clearTimeout(timer);
-  }, [code, scope.key, scope.bars]);
+  }, [code, scope.key, scope.bars, completed]);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
+      if (!active.current || !running.current) return;
       const actual = getCycle();
       if (actual == null || !Number.isFinite(actual) || actual < 0) return;
+      const end = getSongBoundary();
+      if (end !== null && actual >= end) {
+        haltRef.current(true);
+        return;
+      }
       const wrapped = wrapCycle(actual, scopeRef.current.bars);
       cursor.current = actual;
       setCycle(wrapped);
@@ -157,5 +192,17 @@ export function usePlayback(
       stop();
     };
   }, []);
-  return { playing, loading, error, position: playing ? position : null, cycle, start, stop: halt, seek };
+  return {
+    playing,
+    loading,
+    error,
+    position: playing ? position : null,
+    cycle,
+    start,
+    stop: () => halt(),
+    seek,
+    repeat,
+    toggleRepeat,
+    completed,
+  };
 }

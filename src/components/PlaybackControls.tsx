@@ -8,6 +8,9 @@ interface Props {
   onBpmChange: (bpm: number) => void;
   playing: boolean;
   loading?: boolean;
+  repeat: boolean;
+  onRepeat: () => void;
+  completed: boolean;
   onSave: () => boolean;
   onPlay: () => void;
   onStop: () => void;
@@ -91,11 +94,22 @@ export default function PlaybackControls(p: Props) {
       <div className="transport-state" role="status" aria-live="polite">
         <span className={'state-dot ' + (active ? 'active' : '')} aria-hidden="true" />
         <span>
-          {p.loading ? 'Loading audio…' : p.playing ? 'Playing' : 'Ready'}
+          {p.loading ? 'Loading audio…' : p.playing ? 'Playing' : p.completed ? 'Finished' : 'Ready'}
           <small>{p.scope}</small>
         </span>
       </div>
       <div className="playback-actions">
+        <button
+          type="button"
+          className="btn repeat-button"
+          aria-label="Repeat"
+          aria-pressed={p.repeat}
+          onClick={p.onRepeat}
+          title="Repeat the whole song. Section loops play independently of this setting."
+        >
+          <Icon name="repeat" />
+          <span>Repeat</span>
+        </button>
         <button type="button" className="btn save-button" onClick={p.onSave} title="Save one draft on this browser">
           Save draft
         </button>

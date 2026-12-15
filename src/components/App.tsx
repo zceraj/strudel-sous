@@ -160,6 +160,9 @@ export default function App() {
           loading={playback.loading}
           onSave={session.save}
           onPlay={playback.start}
+          repeat={playback.repeat}
+          onRepeat={playback.toggleRepeat}
+          completed={playback.completed}
           onStop={halt}
           error={playback.error}
           onUndo={session.undo}
@@ -214,6 +217,7 @@ export default function App() {
             playback={
               <PlaybackTimeline
                 cycle={playback.cycle}
+                completed={playback.completed}
                 activity={activity}
                 bars={playbackBars(project, only)}
                 bpm={project.bpm}

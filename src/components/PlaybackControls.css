@@ -21,9 +21,15 @@
   margin-left: auto;
   flex-shrink: 0;
 }
-.playback-actions .save-button {
+.playback-actions .save-button,
+.playback-actions .repeat-button {
   min-height: 40px;
   white-space: nowrap;
+}
+.repeat-button[aria-pressed='true'] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--fg);
 }
 @media (max-width: 760px) {
   .playback-actions {

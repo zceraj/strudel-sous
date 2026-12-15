@@ -13,3 +13,5 @@ GUI1–GUI9 map the redesign acceptance criteria to concrete component/browser t
 GUI-R01–R15 acceptance decisions are in [GUI_REFINEMENT.md](../docs/GUI_REFINEMENT.md), with concrete coverage in [Testing.md](../Testing.md). R14 (High) requires actual synchronized seeking and R15 (High) requires default-on playback following with independent inspection. Their full human procedure is [PLAYBACK_TRANSPORT.md](manual/PLAYBACK_TRANSPORT.md); these additions do not remove the original musical requirements.
 
 GUI-R16-R24 are defined in [GUI_V4.md](../docs/GUI_V4.md), mapped in [Testing.md](../Testing.md#v4-acceptance-and-test-coverage), and extended by [V4_REGRESSION.md](manual/V4_REGRESSION.md). R19 uses the approved read-only chord preview and one active source. Current executed total: 345 tests; human results remain pending.
+
+GUI-R25 maps to the transport component, model and real-engine browser checks in [Testing.md](../Testing.md#gui-r25--single-playback-and-repeat). [verification/R25_RESULTS.md](../verification/R25_RESULTS.md) records execution results.

@@ -520,3 +520,9 @@ The final scope follows the professor: composition first, with no accounts, comm
 **Security:** Fresh audits now succeed: zero production-only known findings; five development-package findings remain (1 low, 1 moderate, 3 critical). Lockfile unchanged; no unrelated toolchain major migration. Earlier DNS-blocked reports are historical. See docs/DEPENDENCY_SECURITY.md.
 
 **Packaging:** Course documentation, technical notes, source, tests and useful evidence stay in the application. Conversation-transfer documents are separate. No push/merge/deploy performed.
+
+## GUI-R25 · Single playback and Repeat
+
+Whole-song playback now defaults to one pass from the selected position. At the end, the player stops audio and shows the full duration. Play starts over after completion. The Repeat button beside Save draft restores continuous playback and can be toggled mid-song. Section loops remain independent. Repeat is a session preference and defaults to off again on reload.
+
+The playback adapter filters next-pass events before Strudel schedules them. The existing audio clock triggers completion and the existing Stop path disconnects audio. Exported programs and saved compositions retain their existing format and contents.
