@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Icon from './Icon';
+import ThemeToggle from './ThemeToggle';
 import './NavBar.css';
 
 export default function NavBar({ onHelp, children }: { onHelp?: () => void; children?: ReactNode }) {
@@ -21,6 +22,7 @@ export default function NavBar({ onHelp, children }: { onHelp?: () => void; chil
       </div>
       <div className="header-actions">
         {children}
+        <ThemeToggle />
         {onHelp && (
           <button
             type="button"

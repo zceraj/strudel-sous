@@ -20,6 +20,8 @@ const paths = {
   check: 'm5 12 4 4L19 6',
   code: 'm8 6-6 6 6 6 M16 6l6 6-6 6 M14 3l-4 18',
   note: 'M9 18V5l11-2v13 M9 7l11-2 M9 18c0 4-7 5-7 1s7-5 7-1 M20 16c0 4-7 5-7 1s7-5 7-1',
+  sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4',
+  moon: 'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',
 } as const;
 export type IconName = keyof typeof paths;
 export default function Icon({

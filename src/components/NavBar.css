@@ -44,8 +44,13 @@
   gap: 8px;
   min-width: 0;
 }
-.help-button {
+.help-button,
+.theme-toggle {
   background: transparent;
+}
+.theme-toggle {
+  min-width: 32px;
+  padding-inline: 6px;
 }
 .help-button span {
   font-size: 0;
