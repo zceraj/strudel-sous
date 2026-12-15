@@ -8,7 +8,11 @@ Strudel lets people make music with code, but beginners must learn syntax, patte
 
 Strudel SOUS is a visual composer and a bridge to the Strudel language. Users build rhythms in a drum grid, place chords on a timeline, or draw and record pitched notes. The corresponding read-only code stays visible and is the exact program passed to the audio adapter. The application opens directly into composition, with no account gate. A short guide, original starter composition, understandable track controls, local recovery and portable files address the problems observed during paper-prototype testing.
 
-**Try it live:** <https://zceraj.github.io/strudel-sous/>. **Run it locally:** [Instructions.md](Instructions.md). **Evidence and test commands:** [Testing.md](Testing.md). **Scope decisions:** [Changelog.md](Changelog.md). **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md).
+- **Try it live:** <https://zceraj.github.io/strudel-sous/>
+- **Run it locally:** [Instructions.md](Instructions.md)
+- **Evidence and test commands:** [Testing.md](Testing.md)
+- **Scope decisions:** [Changelog.md](Changelog.md)
+- **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md)
 
 ## Composer
 
@@ -34,13 +38,26 @@ The existing React 18 / TypeScript / Vite application and its MVC-inspired bound
 
 ```mermaid
 flowchart TD
-  V["React composer panels"] --> C["useProject controller"]
-  C --> M["Project model and pure transformations"]
-  M --> G["programLines code generation"]
-  G --> P["Read-only code panel"]
-  G --> A["usePlayback and Strudel adapter"]
-  C --> D["Validated JSON and local draft"]
-  A --> V
+  subgraph V["React panels: what the user does"]
+    direction LR
+    PAL["Palette<br/>search sounds · click or drag an instrument to add a track"]
+    TL["TrackList<br/>select · rename · duplicate · delete · drag to reorder<br/>volume · Mute · Solo · loop length · bars it plays in"]
+    DR["DrumEditor<br/>toggle steps · pick kit · drum type · sample"]
+    IN["InstrumentEditor<br/>draw, hold and record notes · place and resize chords<br/>key, scale, play style, range · Grit and Wobble"]
+    SB["SongBar<br/>add, copy, reuse, rename, resize, reorder, remove sections"]
+    VW["View choices (App state, not saved)<br/>loop a section · Follow playback · light/dark theme"]
+    TB["Toolbar and Project menu<br/>Tempo · Undo/Redo · Clear · Save draft<br/>Export/Import JSON · Load example"]
+    TR["Transport<br/>Play · Stop · seek · Repeat"]
+  end
+  PAL & TL & DR & IN & SB & TB --> C["useProject controller<br/>immutable edits · 50-step Undo/Redo · autosave after 600 ms"]
+  C --> M["Model: project.ts · song.ts · trackActions.ts<br/>pure track, loop and arrangement transforms"]
+  M --> G["codegen.ts programLines()<br/>drops muted/unsoloed tracks · masks · arrange()"]
+  G --> P["CodePanel (read-only)<br/>highlight selected track · copy · download .strudel"]
+  G --> A["usePlayback → strudelEngine.ts<br/>150 ms debounce · seek · one pass or Repeat"]
+  TR --> A
+  VW -. "loop scope" .-> A
+  C --> D["persistence.ts<br/>validated JSON files · one localStorage draft"]
+  A -- "playhead every 30 ms" --> V
 ```
 
 The model is the source of truth. UI components describe user intent; the controller applies immutable changes and owns bounded history. Pure model functions handle loop resizing, arrangement transformations, safe serialization and code generation. The code panel receives the same CodeLine array joined for playback. Direct previews use the selected model's voice; they do not change composition data.
