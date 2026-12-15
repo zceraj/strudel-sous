@@ -9,7 +9,7 @@
 }
 .brand-group {
   display: flex;
-  gap: 24px;
+  gap: 9px;
   align-items: center;
   flex: none;
 }
@@ -23,9 +23,30 @@
   letter-spacing: -0.055em;
 }
 .brand-mark {
+  display: block;
   width: 32px;
   height: 32px;
   color: var(--accent);
+}
+.brand-spin {
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+.brand-spin.spinning .brand-mark {
+  animation: brand-spin 0.8s ease-in-out;
+}
+@keyframes brand-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brand-spin.spinning .brand-mark {
+    animation-duration: 0.01s;
+  }
 }
 .navbar nav a {
   color: var(--muted);
@@ -62,9 +83,6 @@
 @media (max-width: 1100px) {
   .navbar {
     padding-inline: 16px;
-  }
-  .brand-group {
-    gap: 12px;
   }
   .navbar nav {
     display: none;
