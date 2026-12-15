@@ -8,7 +8,11 @@ Strudel lets people make music with code, but beginners must learn syntax, patte
 
 Strudel SOUS is a visual composer and a bridge to the Strudel language. Users build rhythms in a drum grid, place chords on a timeline, or draw and record pitched notes. The corresponding read-only code stays visible and is the exact program passed to the audio adapter. The application opens directly into composition, with no account gate. A short guide, original starter composition, understandable track controls, local recovery and portable files address the problems observed during paper-prototype testing.
 
-**Run it:** [Instructions.md](Instructions.md). **Evidence and test commands:** [Testing.md](Testing.md). **Scope decisions:** [Changelog.md](Changelog.md). **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md).
+- **Try it live:** <https://zceraj.github.io/strudel-sous/>
+- **Run it locally:** [Instructions.md](Instructions.md)
+- **Evidence and test commands:** [Testing.md](Testing.md)
+- **Scope decisions:** [Changelog.md](Changelog.md)
+- **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md)
 
 ## Composer
 
@@ -20,9 +24,9 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - Whole-song playback defaults to one pass. Repeat beside Save draft enables continuous playback. Section loops remain independent.
 - Sections control track participation by bar. Create, copy, repeat, rename, resize, reorder or remove section occurrences and loop a selected section.
 - Save one local draft, export/import versioned JSON, copy code or download the exact shown program as .strudel. No full project library.
-- Purple branding, instrument-family colours, explicit hit markers, accessible control names, visible focus, smaller-screen layouts, reduced-motion support and light/dark system themes.
+- Purple branding, instrument-family colours, explicit hit markers, accessible control names, visible focus, smaller-screen layouts, reduced-motion support, and light and dark themes. The sun/moon button in the top bar switches between them and remembers the choice; the first visit follows the system setting.
 
-This is the **Modern & Playful V4 refinement** delivery, dated December 13, 2026. It is not a deployed release. The final verification report distinguishes component/model tests, real Chromium browser execution, native checks and human listening. The previous 73-check manual review (72 passes and one tutorial clarity concern) was supplied by Mateo; it is baseline evidence, not a completed manual review of this redesign.
+The app is deployed to GitHub Pages from `main` on every push. A 73-check manual review of the composer (72 passes; one tutorial-clarity concern, which led to the current guide) is recorded in [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md).
 
 The V4 transport puts Undo/Redo at the left and one Save draft beside right-side Play/Stop; Tempo stays horizontal. The first-use guide is unchanged. The redesigned studio has a compact persistent transport; a searchable, collapsible sound shelf; compact track menus; numbered per-bar participation; a 16-step drum ruler with beat groups; labeled piano keys; slider-backed synth dials showing real values; and optional code wrapping. Help is a contextual, five-tip guide that opens a real drum editor and marks Kick steps 1 and 9. Project contains import/export and Load example. Clear workspace is next to Undo/Redo in the persistent transport; Cancel returns to Clear and confirmed clearing focuses Undo.
 
@@ -34,13 +38,26 @@ The existing React 18 / TypeScript / Vite application and its MVC-inspired bound
 
 ```mermaid
 flowchart TD
-  V["React composer panels"] --> C["useProject controller"]
-  C --> M["Project model and pure transformations"]
-  M --> G["programLines code generation"]
-  G --> P["Read-only code panel"]
-  G --> A["usePlayback and Strudel adapter"]
-  C --> D["Validated JSON and local draft"]
-  A --> V
+  subgraph V["React panels: what the user does"]
+    direction LR
+    PAL["Palette<br/>search sounds · click or drag an instrument to add a track"]
+    TL["TrackList<br/>select · rename · duplicate · delete · drag to reorder<br/>volume · Mute · Solo · loop length · bars it plays in"]
+    DR["DrumEditor<br/>toggle steps · pick kit · drum type · sample"]
+    IN["InstrumentEditor<br/>draw, hold and record notes · place and resize chords<br/>key, scale, play style, range · Grit and Wobble"]
+    SB["SongBar<br/>add, copy, reuse, rename, resize, reorder, remove sections"]
+    VW["View choices (App state, not saved)<br/>loop a section · Follow playback · light/dark theme"]
+    TB["Toolbar and Project menu<br/>Tempo · Undo/Redo · Clear · Save draft<br/>Export/Import JSON · Load example"]
+    TR["Transport<br/>Play · Stop · seek · Repeat"]
+  end
+  PAL & TL & DR & IN & SB & TB --> C["useProject controller<br/>immutable edits · 50-step Undo/Redo · autosave after 600 ms"]
+  C --> M["Model: project.ts · song.ts · trackActions.ts<br/>pure track, loop and arrangement transforms"]
+  M --> G["codegen.ts programLines()<br/>drops muted/unsoloed tracks · masks · arrange()"]
+  G --> P["CodePanel (read-only)<br/>highlight selected track · copy · download .strudel"]
+  G --> A["usePlayback → strudelEngine.ts<br/>150 ms debounce · seek · one pass or Repeat"]
+  TR --> A
+  VW -. "loop scope" .-> A
+  C --> D["persistence.ts<br/>validated JSON files · one localStorage draft"]
+  A -- "playhead every 30 ms" --> V
 ```
 
 The model is the source of truth. UI components describe user intent; the controller applies immutable changes and owns bounded history. Pure model functions handle loop resizing, arrangement transformations, safe serialization and code generation. The code panel receives the same CodeLine array joined for playback. Direct previews use the selected model's voice; they do not change composition data.
@@ -87,6 +104,11 @@ The JSON envelope contains format, version, savedAt and a validated Project. Cod
 | tests/e2e/                      | Playwright workspace, files, keyboard/focus and mobile audio-context tests                      |
 | tests/manual/                   | Listening, sample audition, cross-browser and beginner evaluation procedures                    |
 | .github/workflows/ci.yml        | Lint, format, types, unit, browser tests, Pages build and existing deployment workflow          |
+| tests/helpers/                  | strudelSyntax.ts: runs generated programs against Strudel's real mini-notation parser           |
+| docs/                           | Architecture state diagrams, design decisions, playback transport notes, screenshots            |
+| scripts/                        | Screenshot capture, production-build checks and the loader used by the native Node tests        |
+| verification/                   | Logs and results from earlier test, build and audit runs                                        |
+| index.html, vite.config.ts      | App entry (applies the saved theme before first paint) and Vite/Vitest configuration            |
 
 ## Evolution and limits
 
@@ -100,8 +122,8 @@ Strudel is the underlying music engine: [strudel.cc](https://strudel.cc). API re
 
 GUI-R01-R15 add thin themed scrollbars, readable beat/step labels, aligned Drum type and Sample columns, keyboard/hover Sample help, Single sound vs not-in-kit states, measured overflow corrections, a full lavender code-strip button, larger track options, readable participation instructions and a live track count. Redundant Workspace navigation and the fixed 4/4 display are removed. Musical timing remains four beats per bar. Song playback adds actual audio seeking, a draggable/keyboard seek range, section/bar navigation, current/total one-pass duration and Start. Tracks follow the playing section by default; Follow playback or selecting an editing section lets you inspect another section. Stop retains the cursor; changing song/section-loop scope resets it.
 
-V4 with GUI-R25 passed 260 unit/component tests, 29 native tests and 66 Chromium tests (355 total). See the verification report for installation, builds and remaining manual checks.
+The final build passes 263 unit/component tests, 29 native tests and 66 Chromium tests (358 total). See [Testing.md](Testing.md) for what they cover and which checks remain manual.
 
 **Five development-tool vulnerabilities remain open.** Fresh online audits succeeded on December 13: full audit reports 1 low, 1 moderate and 3 critical package findings; production-only audit reports zero. Affected packages are cross-spawn, tinypool/Vitest, @vitest/mocker and nested minimatch. No dependency or lockfile migration was made in this focused revision. Fresh source-only online npm ci and build now succeed; the older DNS limitation is historical. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md) for findings, exposure and follow-up commands.
 
-Official course documentation, technical design notes and useful verification evidence remain in the application. Conversation-transfer handoff documents are supplied separately. Final manual acceptance is in [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md), supplementing the complete 73-check regression.
+Manual acceptance procedures are in [tests/manual/](tests/manual/); logs from earlier verification runs are kept in [verification/](verification/).

@@ -1,106 +1,186 @@
 # Testing Strudel SOUS
 
-This file describes V4 through GUI-R25 and retains earlier musical seeking/following coverage. Current executed results are in [verification/R25_RESULTS.md](verification/R25_RESULTS.md). Prior final-project logs remain available. Read [Instructions.md](Instructions.md) for setup.
+This is a guide to the test suite for someone who did not write it: how to run it, how it is organized, which requirements it covers, and what still needs a person to check. Requirement IDs (F, D, I, C) come from our Requirements Specification. N1–N6 and the GUI/GUI-R IDs were added during implementation; [Changelog.md](Changelog.md) explains each one.
 
-## Commands
+## How to run the tests
+
+From a fresh clone (see [Instructions.md](Instructions.md) for prerequisites, including Node.js 22.15+):
 
 ```sh
 npm ci
+npm test                        # unit + component tests (Vitest)
+npx playwright install chromium # once
+npm run test:e2e                # end-to-end browser tests (Playwright)
+npm run test:pure               # native Node tests
+```
+
+Code-quality checks, which CI also runs on every push:
+
+```sh
 npm run lint
 npm run format:check
 npm run typecheck
-npm run test:pure
-npm test
-npx playwright install chromium
-npm run test:e2e
 npm run build
-npm run preview -- --strictPort
 ```
 
-On Linux use **npx playwright install --with-deps chromium** if system libraries are missing. Playwright starts the development server on http://localhost:5173 using strictPort. Preview uses http://localhost:4173. Use a clean directory containing only the delivered source and lockfile to verify installation. Do not replace npm ci with an unreviewed lockfile update to hide an installation failure.
+Useful variations:
 
-## What each layer proves
+```sh
+npx vitest run tests/model/song.test.ts           # one file
+npx vitest run -t "Mute"                          # tests whose name matches
+npx playwright test tests/e2e/workspace.spec.ts   # one browser file
+npx playwright test --headed                      # watch the browser
+npx playwright show-report                        # open the HTML report after a run
+```
 
-| Layer                      | Files                                                                  | Evidence and limits                                                                                                                                                                                                                                                     |
-| -------------------------- | ---------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Native Node                | tests/native/*.test.mjs                                                | Real pure model, serialization, duplication, arrangement and adapter control logic. The adapter's Strudel/AudioContext are fake. Contrast tests calculate documented CSS token pairs, not every rendered combination. No npm dependencies needed; requires Node 22.15+. |
-| Vitest + Testing Library   | tests/model/, tests/components/                                        | Existing editors, model/code consistency, persistence, guide, history, import confirmation, navigation warning and errors. Audio is mocked in component tests.                                                                                                          |
-| Strudel mini parser        | tests/helpers/strudelSyntax.ts, model/codegen.test.ts and song.test.ts | Uses installed @strudel/mini's real parser. Full JavaScript is evaluated against a constrained test facade to check supported method calls; this is not a real Strudel audio execution.                                                                                 |
-| Playwright workspace/files | tests/e2e/workspace.spec.ts, composition-files.spec.ts                 | Real browser interactions, file downloads and reimport, responsive layout, editor/code updates, keyboard, guide and recovery. Audio is explicitly stubbed in these suites.                                                                                              |
-| Playwright mobile engine   | tests/e2e/mobile-audio.spec.ts                                         | Real @strudel/web with empty mocked sample manifests; checks gesture/context ownership and suspension/resume on Chromium's mobile emulation. Does not prove iOS Safari or audible samples.                                                                              |
-| Keyboard/focus             | tests/e2e/accessibility.spec.ts                                        | Accessible names, keyboard step toggling, dialog focus/Tab trapping/Escape/return focus in both themes. No claim of full WCAG conformance or screen-reader audit.                                                                                                       |
-| Human validation           | tests/manual/MANUAL_TESTS.md                                           | Audible sound, sample identities, timing, real Safari/other browsers, visual review and beginner usability. Record the actual tester and results.                                                                                                                       |
+`npm run test:e2e` starts the dev server on port 5173 itself. If another server is already using that port, Playwright reuses it. On Linux, use `npx playwright install --with-deps chromium` if system libraries are missing.
 
-CI retains lint, formatting, typecheck, Vitest, Chromium and Pages build jobs; native checks were added. The existing main-branch deployment job was preserved. No workflow run, deployment, repository access or Pages setting was verified from this session.
+## Reading the results
 
-## Actual execution status
+| Command             | A passing run ends with                     | Current result |
+| ------------------- | ------------------------------------------- | -------------- |
+| `npm test`          | `Test Files 12 passed` / `Tests 263 passed` | 263 passed     |
+| `npm run test:e2e`  | `66 passed`                                 | 66 passed      |
+| `npm run test:pure` | `ℹ pass 29` and `ℹ fail 0`                  | 29 passed      |
 
-V4 passes **253 Vitest tests in 12 files, 29 native tests and 63 Chromium tests (345 total)**. V3 passed 236 + 29 + 55; V4 adds 17 unit/component and 8 browser cases, retaining all baseline coverage. All prior 215 component/model tests and 38 browser tests are retained; two redundant-navigation assertions were intentionally updated for GUI-R08. Twenty-one additional component/model cases and seventeen additional browser cases cover GUI refinement and transport behaviors. Five additional native cases check seeking, stale evaluations, asynchronous-start cancellation, invalid positions and playhead latency compensation. Native contrast checks also cover the lavender code control.
+That is 358 automated tests, with none skipped, `todo` or `fixme`. Test names describe the behavior they check, and the ones written for a specific requirement start with its ID (for example `F12: …` or `I4 / F7: …`). The tables below map each requirement to its tests, so a failing name leads back to the requirement it protects. Vitest prints the failing assertion with a diff. Playwright lists each test as it runs and writes an HTML report to `playwright-report/` (`npx playwright show-report`), showing the failing step and the error.
 
-See [verification/V4_RESULTS.md](verification/V4_RESULTS.md) for current commands, logs, production builds, clean installation and environment limits. Older reports are historical. Automated checks do not establish audible sound, remote sample availability, native mobile behavior, screen-reader usability or a new beginner study.
+## Test organization
 
-V4 fresh online audits succeeded: five affected development packages (1 low, 1 moderate, 3 critical); production-only audit reports zero. Raw JSON is retained. Development findings are unresolved; zero known production advisories is not a security guarantee. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).
+Frameworks: **Vitest** with **React Testing Library** (jsdom) for model and component tests, **Playwright** (Chromium) for end-to-end tests, and Node's built-in **node:test** runner for the native tests.
+
+| Location                                                                              | Framework    | What it covers                                                                                                                       |
+| ------------------------------------------------------------------------------------- | ------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| tests/model/codegen.test.ts                                                           | Vitest       | Model → Strudel code for every instrument, chord style, loop length, mute/solo and song arrangement; validated by the real parser    |
+| tests/model/song.test.ts                                                              | Vitest       | Section and arrangement operations, and `locate()` for the playhead                                                                  |
+| tests/model/project.test.ts                                                           | Vitest       | Track factories, ids, loop resizing and the shared model behind the view and the code                                                |
+| tests/model/persistence.test.ts                                                       | Vitest       | Save/load round trips, timestamps, and rejection of corrupt, oversized or unsupported files                                          |
+| tests/model/transport.test.ts, songBoundary.test.ts                                   | Vitest       | Seeking, bar/time conversion and the end-of-song boundary, using real Strudel pattern objects                                        |
+| tests/model/v4.test.ts                                                                | Vitest       | Timeline activity drawing, chord preview voicings, silent code for empty tracks and track reordering                                 |
+| tests/components/App.test.tsx                                                         | Vitest + RTL | The main composing flows through the real UI: add tracks, drum grid, notes, chords, tempo, mute/solo, code panel, playback controls  |
+| tests/components/FinalFeatures.test.tsx                                               | Vitest + RTL | Guide, save/autosave, unsaved-work warning, import confirmation, track rename/duplicate/delete, Undo/Redo                            |
+| tests/components/Redesign, Refinement, Transport, V4, NavBar, ThemeToggle `.test.tsx` | Vitest + RTL | Later GUI requirements: sound search, menus, sample help, Clear, seek timeline, Follow, Repeat, reorder, top bar and theme switch    |
+| tests/e2e/workspace.spec.ts                                                           | Playwright   | Core tasks in a real browser: add by click and drag, toggle steps, play/stop, labels and tooltips, responsive code panel             |
+| tests/e2e/composition-files.spec.ts                                                   | Playwright   | Save and reload, JSON export/import round trip, code download and copy, example loading, guide                                       |
+| tests/e2e/accessibility.spec.ts                                                       | Playwright   | Keyboard-only composing, dialog focus trapping and return, named controls in both themes                                             |
+| tests/e2e/mobile-audio.spec.ts, real-engine.spec.ts                                   | Playwright   | The real `@strudel/web` engine: phone audio unlock, suspend/resume, and that generated programs evaluate                             |
+| tests/e2e/redesign, refinement, transport, v4 `.spec.ts`                              | Playwright   | Later GUI requirements in a real browser, including measured audio onsets after seeking                                              |
+| tests/e2e/app_setup.spec.ts                                                           | Playwright   | The app loads                                                                                                                        |
+| tests/native/*.test.mjs                                                               | node:test    | Model and engine adapter logic without a browser: 500-track stress, failed storage writes, playback race conditions, contrast ratios |
+| tests/helpers/strudelSyntax.ts                                                        | (helper)     | `validateStrudel`: runs generated programs against a fake Strudel API, parsing every mini-notation string with Strudel's real parser |
+| tests/manual/                                                                         | (checklists) | Step-by-step human checks for what automation cannot prove; see below                                                                |
+
+Tests are independent: each component test renders a fresh App with storage cleared, and each browser test gets a fresh page. Component tests replace the audio engine with a mock (`vi.mock`); browser tests either stub it with `page.route` or, in the real-engine suites, run the real engine with local fixture samples.
 
 ## Requirement traceability
 
-All retained functional requirements have named automated tests. “Automated” below means implemented; a passing result is claimed only where the verification report says it was run. Short titles refer to matching describe/test names in the specified files.
+Every retained requirement has at least one named automated test, and all of them pass on the current build. The coverage column gives the file and the start of the test's name. The last column says what automation cannot prove; the next section explains how to check that by hand.
 
-| ID  | Final observable requirement                                                                   | Named automated coverage                                                                                                               | Manual remainder                                                   |
-| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| F4  | Open directly into fresh empty composer, or restore this browser's draft; Clear confirms reset | model/project: “a new project starts from scratch”; components/App: “Clear workspace”; e2e/workspace: “F4: a new project starts empty” | Fresh browser visual review                                        |
-| F5  | Dismiss, finish and reopen first-use guide without blocking editing                            | components/FinalFeatures: “F5: first-visit guide…”; e2e/composition-files: “F5: first-use guidance…”                                   | Beginner comprehension                                             |
-| F6  | Click or drag a supported instrument into a named editable track                               | components/App: “F6: adding an instrument…”; e2e/workspace: “F6: dragging…”; native/composition: external drag data rejection          | Touch click-to-add                                                 |
-| F7  | Toggle percussion hit/rest with immediate pattern/code state                                   | components/App: “F7 / D4…”; e2e/workspace: “I4 / F7…”                                                                                  | Listening                                                          |
-| F8  | Pitched editor exposes notes/chords rather than drum-only controls                             | components/App and e2e/workspace: “F8 / I11…”                                                                                          | Pitch identity                                                     |
-| F9  | Sound, kit and variant changes preserve timing and update code                                 | components/FinalFeatures: “F9: replacing a drum row…”; components/App: “F9…”; native/composition: missing kit sounds                   | Audition catalog                                                   |
-| F10 | Global tempo and applicable track parameters update generated program                          | components/App: “F10…”; model/codegen: notes/chord code; native/composition: held notes/effects                                        | Audible tempo/timbre                                               |
-| F11 | Real-engine Play/Stop, visible loading and retryable failures                                  | components/App: “F11 / I6…”; e2e/workspace: “F11 / I5…”; mobile-audio suite; native/engine suite                                       | Actual sound, sample fetches and stop tails                        |
-| F12 | Mute silences a track; Solo filters others                                                     | components/App: “F12…”; model/codegen: mute/solo; e2e/workspace: “F12…”; native/composition: empty/all-muted/solo                      | Listening                                                          |
-| F13 | Read-only generated code follows edits and track highlighting                                  | components/App: “F13…”; native/composition: “D4/F13…”                                                                                  | Learning value                                                     |
-| F14 | Save one local draft and display timestamp; autosave after idle                                | model/persistence: timestamp/restore; components/FinalFeatures: “F14/F16…” and “C5/I6…”; native/composition: failed write              | Quotas/privacy modes                                               |
-| F15 | Warn before leaving unsaved work; confirm destructive replacement/reset                        | components/FinalFeatures: “F15: unsaved edits…”; e2e/composition-files: cancellation/undo; components/App: Clear                       | Browser's actual unload dialog                                     |
-| F16 | Restore a browser draft or import an editable composition file                                 | components/FinalFeatures: save/remount; e2e/composition-files: Save/reload and JSON round-trip                                         | Another machine with exported file                                 |
-| F21 | Export editable JSON or the current Strudel program; copy code                                 | e2e/composition-files: JSON/code export round-trip and clipboard; native/model persistence round-trip                                  | Download permissions                                               |
-| F22 | Rename, independently duplicate, delete and reorder tracks                                     | components/FinalFeatures: “F22/N4…”; native/composition: duplication/order/reference cleanup                                           | Conventional gesture expectations                                  |
-| D1  | Preserve every model field; regenerate equivalent code after load                              | model/persistence: round-trip; native/composition: “D1/D2/F21…”                                                                        | None beyond external samples                                       |
-| D2  | Restore music after closing/reopening on the same origin                                       | e2e/composition-files: Save/reload; components/FinalFeatures: remount                                                                  | Browser storage policies                                           |
-| D3  | Stable independent ids and complete per-track data                                             | model/project: “D3…”; native/composition: 500 projects/500 tracks; persistence validator                                               | None                                                               |
-| D4  | Visual state and program share the same model                                                  | model/project: “D4…”; components/App; native/composition: exact CodeLine concatenation                                                 | Audio externally dependent                                         |
-| I1  | Label instrument, editor, playback and code areas                                              | e2e/workspace: “I1…”                                                                                                                   | New user identifies areas unaided                                  |
-| I2  | Name and explain unfamiliar controls                                                           | components/App: “I2…”; e2e/workspace: tooltip tests                                                                                    | All hover text/layout                                              |
-| I3  | Selection is visible and opens matching editor                                                 | components/App and e2e/workspace: “I3…”                                                                                                | Screen-reader clarity                                              |
-| I4  | Active/rest state changes immediately with a non-colour hit mark                               | e2e/workspace: “I4 / F7…”; accessibility keyboard test                                                                                 | Shape/non-text indicators                                          |
-| I5  | Scheduler position drives step/bar/section playheads                                           | model/song: “the playhead in a song”; components/App: “I5…”; e2e/workspace: moving playhead                                            | Synchronization with sound                                         |
-| I6  | Save/import/audio success and failure feedback                                                 | components/FinalFeatures: malformed import and “C5/I6…”; components/App playback error; native/engine failures                         | Comprehensible messages                                            |
-| I7  | Confirm/Cancel, Escape and focus handling for replacement dialogs                              | e2e/accessibility: keyboard/focus tests; components/FinalFeatures: import Cancel                                                       | Native unload wording                                              |
-| I8  | Single workspace remains the current location                                                  | components/App: navigation bar tests                                                                                                   | No other pages in scope                                            |
-| I9  | Readable themes and essential controls                                                         | native/contrast: two theme tests; e2e/accessibility: named/focused controls                                                            | Full rendered text/non-text contrast, zoom, screen reader          |
-| I10 | Compose through labelled controls without code typing                                          | e2e/workspace: “C3 / I10…”; e2e/accessibility keyboard tests                                                                           | Beginner usability session                                         |
-| I11 | Relevant controls per drum/sample/synth/chord/note context                                     | components/App and e2e/workspace: “F8 / I11…”                                                                                          | Sound-specific correctness                                         |
-| I12 | Distinguish local draft, editable file and code                                                | e2e/composition-files: export/reimport; components/FinalFeatures: save/remount                                                         | User explains each action                                          |
-| C1  | Run in modern browser                                                                          | e2e/app_setup: app load; workspace suites                                                                                              | Desktop browser matrix                                             |
-| C2  | React/TypeScript with real @strudel/web adapter                                                | mobile-audio suite; typecheck/build commands; native/engine adapter logic                                                              | Real full-engine program/audio                                     |
-| C3  | Create/edit/play without typing Strudel                                                        | e2e/workspace: “C3 / I10…”                                                                                                             | Beginner acceptance                                                |
-| C4  | Valid generated subset                                                                         | model/codegen and song: real mini parser; native/composition: JavaScript syntax                                                        | Full engine execution across catalog                               |
-| C5  | Operation failure retains saved and current music                                              | native/composition: failed write/corruption; model/persistence; components/FinalFeatures: import/save failure                          | Storage disabled in real browser                                   |
-| C6  | Defined supported subset only                                                                  | model/codegen: all catalog options/styles; constrained syntax helper; persistence unsupported values                                   | Catalog audition                                                   |
-| C7  | Documented reproducible repository and tests                                                   | CI; native tests; clean-install procedure in Instructions                                                                              | Fresh online source-only install/build checked; see current report |
-| N1  | Bound and validate versioned imports before confirmation/replacement                           | native/composition: malformed, references, unknown fields; model/persistence; component/e2e file tests                                 | Platform file picker                                               |
-| N2  | Section arrangement, masks, repeated references and loop sections                              | model/song suite; components/App section tests; native/composition arrangement test                                                    | Audible transitions                                                |
-| N3  | Latest-request playback, cancellation, retries and context ownership                           | native/engine: eleven tests; components/FinalFeatures loading cancellation; mobile-audio suite                                         | Real network races/device audio                                    |
-| N4  | Bounded Undo/Redo for composition edits                                                        | components/FinalFeatures: “F22/N4…”; e2e/composition-files: undo after delete                                                          | Drag history granularity                                           |
-| N5  | Notes/chords modes, held notes, musical typing and recording                                   | components/App: Notes keyboard and Chords suites; model/codegen note/chord/loop tests                                                  | Keyboard timing/preview and real notes                             |
-| N6  | Original starter composition and safe replacement                                              | e2e/composition-files: load/cancel example; native composition round-trip                                                              | Listening and beginner learning                                    |
+### Functional (F)
 
-Removed requirements: **F1, F2, F3, F17, F18, F19, F20, F23, D5, D6, D7**. Each has an individual entry in [Changelog.md](Changelog.md). Their obsolete placeholder tests were removed, not counted as passing. F5 and F14–F16 were reimplemented for the revised flow; I8/I12 retain revised single-workspace/file semantics. The historical PDF remains unchanged.
+| ID  | Final observable requirement                                                                   | Named automated coverage                                                                                                               | Manual remainder                            |
+| --- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| F4  | Open directly into fresh empty composer, or restore this browser's draft; Clear confirms reset | model/project: “a new project starts from scratch”; components/App: “Clear workspace”; e2e/workspace: “F4: a new project starts empty” | Fresh browser visual review                 |
+| F5  | Dismiss, finish and reopen first-use guide without blocking editing                            | components/FinalFeatures: “F5: first-visit guide…”; e2e/composition-files: “F5: first-use guidance…”                                   | Beginner comprehension                      |
+| F6  | Click or drag a supported instrument into a named editable track                               | components/App: “F6: adding an instrument…”; e2e/workspace: “F6: dragging…”; native/composition: external drag data rejection          | Touch click-to-add                          |
+| F7  | Toggle percussion hit/rest with immediate pattern/code state                                   | components/App: “F7 / D4…”; e2e/workspace: “I4 / F7…”                                                                                  | Listening                                   |
+| F8  | Pitched editor exposes notes/chords rather than drum-only controls                             | components/App and e2e/workspace: “F8 / I11…”                                                                                          | Pitch identity                              |
+| F9  | Sound, kit and variant changes preserve timing and update code                                 | components/FinalFeatures: “F9: replacing a drum row…”; components/App: “F9…”; native/composition: missing kit sounds                   | Audition catalog                            |
+| F10 | Global tempo and applicable track parameters update generated program                          | components/App: “F10…”; model/codegen: notes/chord code; native/composition: held notes/effects                                        | Audible tempo/timbre                        |
+| F11 | Real-engine Play/Stop, visible loading and retryable failures                                  | components/App: “F11 / I6…”; e2e/workspace: “F11 / I5…”; mobile-audio suite; native/engine suite                                       | Actual sound, sample fetches and stop tails |
+| F12 | Mute silences a track; Solo filters others                                                     | components/App: “F12…”; model/codegen: mute/solo; e2e/workspace: “F12…”; native/composition: empty/all-muted/solo                      | Listening                                   |
+| F13 | Read-only generated code follows edits and track highlighting                                  | components/App: “F13…”; native/composition: “D4/F13…”                                                                                  | Learning value                              |
+| F14 | Save one local draft and display timestamp; autosave after idle                                | model/persistence: timestamp/restore; components/FinalFeatures: “F14/F16…” and “C5/I6…”; native/composition: failed write              | Quotas/privacy modes                        |
+| F15 | Warn before leaving unsaved work; confirm destructive replacement/reset                        | components/FinalFeatures: “F15: unsaved edits…”; e2e/composition-files: cancellation/undo; components/App: Clear                       | Browser's actual unload dialog              |
+| F16 | Restore a browser draft or import an editable composition file                                 | components/FinalFeatures: save/remount; e2e/composition-files: Save/reload and JSON round-trip                                         | Another machine with exported file          |
+| F21 | Export editable JSON or the current Strudel program; copy code                                 | e2e/composition-files: JSON/code export round-trip and clipboard; native/model persistence round-trip                                  | Download permissions                        |
+| F22 | Rename, independently duplicate, delete and reorder tracks                                     | components/FinalFeatures: “F22/N4…”; native/composition: duplication/order/reference cleanup                                           | Conventional gesture expectations           |
+
+### Data (D)
+
+| ID  | Final observable requirement                                      | Named automated coverage                                                                 | Manual remainder             |
+| --- | ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------- |
+| D1  | Preserve every model field; regenerate equivalent code after load | model/persistence: round-trip; native/composition: “D1/D2/F21…”                          | None beyond external samples |
+| D2  | Restore music after closing/reopening on the same origin          | e2e/composition-files: Save/reload; components/FinalFeatures: remount                    | Browser storage policies     |
+| D3  | Stable independent ids and complete per-track data                | model/project: “D3…”; native/composition: 500 projects/500 tracks; persistence validator | None                         |
+| D4  | Visual state and program share the same model                     | model/project: “D4…”; components/App; native/composition: exact CodeLine concatenation   | Audio externally dependent   |
+
+### Interaction (I)
+
+| ID  | Final observable requirement                                      | Named automated coverage                                                                                       | Manual remainder                                          |
+| --- | ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| I1  | Label instrument, editor, playback and code areas                 | e2e/workspace: “I1…”                                                                                           | New user identifies areas unaided                         |
+| I2  | Name and explain unfamiliar controls                              | components/App: “I2…”; e2e/workspace: tooltip tests                                                            | All hover text/layout                                     |
+| I3  | Selection is visible and opens matching editor                    | components/App and e2e/workspace: “I3…”                                                                        | Screen-reader clarity                                     |
+| I4  | Active/rest state changes immediately with a non-colour hit mark  | e2e/workspace: “I4 / F7…”; accessibility keyboard test                                                         | Shape/non-text indicators                                 |
+| I5  | Scheduler position drives step/bar/section playheads              | model/song: “the playhead in a song”; components/App: “I5…”; e2e/workspace: moving playhead                    | Synchronization with sound                                |
+| I6  | Save/import/audio success and failure feedback                    | components/FinalFeatures: malformed import and “C5/I6…”; components/App playback error; native/engine failures | Comprehensible messages                                   |
+| I7  | Confirm/Cancel, Escape and focus handling for replacement dialogs | e2e/accessibility: keyboard/focus tests; components/FinalFeatures: import Cancel                               | Native unload wording                                     |
+| I8  | Single workspace remains the current location                     | components/App: navigation bar tests                                                                           | No other pages in scope                                   |
+| I9  | Readable themes and essential controls                            | native/contrast: two theme tests; e2e/accessibility: named/focused controls                                    | Full rendered text/non-text contrast, zoom, screen reader |
+| I10 | Compose through labelled controls without code typing             | e2e/workspace: “C3 / I10…”; e2e/accessibility keyboard tests                                                   | Beginner usability session                                |
+| I11 | Relevant controls per drum/sample/synth/chord/note context        | components/App and e2e/workspace: “F8 / I11…”                                                                  | Sound-specific correctness                                |
+| I12 | Distinguish local draft, editable file and code                   | e2e/composition-files: export/reimport; components/FinalFeatures: save/remount                                 | User explains each action                                 |
+
+### Constraint (C)
+
+| ID  | Final observable requirement                      | Named automated coverage                                                                                      | Manual remainder                                                   |
+| --- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| C1  | Run in modern browser                             | e2e/app_setup: app load; workspace suites                                                                     | Desktop browser matrix                                             |
+| C2  | React/TypeScript with real @strudel/web adapter   | mobile-audio suite; typecheck/build commands; native/engine adapter logic                                     | Real full-engine program/audio                                     |
+| C3  | Create/edit/play without typing Strudel           | e2e/workspace: “C3 / I10…”                                                                                    | Beginner acceptance                                                |
+| C4  | Valid generated subset                            | model/codegen and song: real mini parser; native/composition: JavaScript syntax                               | Full engine execution across catalog                               |
+| C5  | Operation failure retains saved and current music | native/composition: failed write/corruption; model/persistence; components/FinalFeatures: import/save failure | Storage disabled in real browser                                   |
+| C6  | Defined supported subset only                     | model/codegen: all catalog options/styles; constrained syntax helper; persistence unsupported values          | Catalog audition                                                   |
+| C7  | Documented reproducible repository and tests      | CI; native tests; clean-install procedure in Instructions                                                     | Fresh online source-only install/build checked; see current report |
+
+### New requirements added during implementation (N)
+
+| ID  | Final observable requirement                                         | Named automated coverage                                                                               | Manual remainder                       |
+| --- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ | -------------------------------------- |
+| N1  | Bound and validate versioned imports before confirmation/replacement | native/composition: malformed, references, unknown fields; model/persistence; component/e2e file tests | Platform file picker                   |
+| N2  | Section arrangement, masks, repeated references and loop sections    | model/song suite; components/App section tests; native/composition arrangement test                    | Audible transitions                    |
+| N3  | Latest-request playback, cancellation, retries and context ownership | native/engine: eleven tests; components/FinalFeatures loading cancellation; mobile-audio suite         | Real network races/device audio        |
+| N4  | Bounded Undo/Redo for composition edits                              | components/FinalFeatures: “F22/N4…”; e2e/composition-files: undo after delete                          | Drag history granularity               |
+| N5  | Notes/chords modes, held notes, musical typing and recording         | components/App: Notes keyboard and Chords suites; model/codegen note/chord/loop tests                  | Keyboard timing/preview and real notes |
+| N6  | Original starter composition and safe replacement                    | e2e/composition-files: load/cancel example; native composition round-trip                              | Listening and beginner learning        |
+
+Removed requirements: **F1, F2, F3, F17, F18, F19, F20, F23, D5, D6, D7**. Each has an individual entry in [Changelog.md](Changelog.md). Their placeholder tests were removed rather than left skipped, because the features no longer exist. F5 and F14–F16 were reimplemented for the revised flow; I8 and I12 keep their revised single-workspace and file meaning.
+
+## What is not tested automatically
+
+Automated tests prove the program, the UI state and the audio scheduling. They cannot hear sound or judge whether something is clear to a person. These checks are manual. Each takes a minute or two in Chrome on the [live site](https://zceraj.github.io/strudel-sous/) or `npm run dev`.
+
+| What                         | Requirements      | How to check it                                                                                                                                                                                                                        |
+| ---------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audible sound and timing     | F7, F10, F11, F12 | **Project > Load example**, confirm, press **Play**. You should hear drums, bass and piano in time. Mute the drums: they go silent and the rest keeps playing. Solo the piano: only piano plays. **Stop** silences everything at once. |
+| Tempo and instrument sounds  | F9, F10, I11      | While playing, raise **Tempo** by about 40 BPM: the music speeds up without stopping. Change the drum kit and a piano track's instrument: the sound changes, the rhythm does not.                                                      |
+| Remote samples load          | F11, C2           | On a first visit, pick an instrument you have not played yet and press Play. "Loading" shows briefly, then sound starts within a few seconds.                                                                                          |
+| Browser's leave-page warning | F15               | Make an edit without saving, then close the tab. The browser asks whether to leave. Its wording is controlled by the browser.                                                                                                          |
+| Saved work survives restart  | D2, F14, F16      | Make a beat, press **Save draft**, quit the browser completely and reopen the page. The beat is still there.                                                                                                                           |
+| Screen reader                | I3, I9, I10       | With VoiceOver (macOS: Cmd+F5) or NVDA, Tab to a drum step: it announces the drum and step number (for example "Kick step 1") and whether it is on, and pressing Space announces the change.                                           |
+| Real browser zoom            | I9                | Zoom to 200% (Cmd/Ctrl +). Every control is still reachable; grids scroll inside their own areas.                                                                                                                                      |
+| Safari, Firefox, phones      | C1                | Repeat the first row in Safari and Firefox, and on an iPhone with silent mode off. Automated browser tests run only in Chromium (plus its phone emulation).                                                                            |
+| Beginner comprehension       | F5, I1, I2, C3    | Give someone new the app with no explanation and ask them to make a beat. Note where they get stuck. The tutorial wording was revised after the last round of this check.                                                              |
+
+The full checklists, with expected results for each step, are:
+
+- [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md): sound, samples, network and devices.
+- [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md): the 73-check end-to-end walkthrough of every composing task.
+- [tests/manual/PLAYBACK_TRANSPORT.md](tests/manual/PLAYBACK_TRANSPORT.md): seeking, Follow and Repeat by ear.
+- [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md) and [tests/manual/V4_REGRESSION.md](tests/manual/V4_REGRESSION.md): the later GUI requirements.
 
 ## Interpreting failures
 
-A failed import test means validation or preservation is broken; do not relax the schema merely to accept a fixture. A failed parser test means the generated musical subset needs investigation. Passing mocked audio tests cannot clear an audible-output problem. A failed browser download test can expose a real browser capability issue even if serialization passes. A token contrast pass does not excuse a low-contrast rendered control. Record new test failures in verification/REFINEMENT_RESULTS.md with actual outputs and rerun the affected checks after fixing the cause.
+A failed import test means validation or preservation is broken; do not relax the schema merely to accept a fixture. A failed parser test means the generated musical subset needs investigation. Passing mocked audio tests cannot clear an audible-output problem. A failed browser download test can expose a real browser capability issue even if serialization passes. A token contrast pass does not excuse a low-contrast rendered control. Fix the cause and rerun the affected suite; logs from earlier verification runs are kept in [verification/](verification/).
 
-## GUI redesign acceptance and test coverage
+## Coverage of later GUI requirements
 
-The original F/D/I/C/N requirement mapping above is retained. No musical requirement, data schema or audio contract was removed by the redesign. The following additions respond to the approved redesign handoff and reported tutorial clarity issue.
+The sections below map the GUI requirements added during implementation (see [Changelog.md](Changelog.md)) to their tests. They add to the F/D/I/C/N coverage above and replace none of it.
+
+### GUI1–GUI9: redesign
+
+The redesign responded to the tutorial-clarity issue found in the manual review. No musical requirement, data schema or audio contract was removed.
 
 | ID   | Observable acceptance behavior                                                                                               | Automated evidence                                                                   | Human follow-up                                               |
 | ---- | ---------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- |
@@ -128,15 +208,15 @@ The 125%/150% automated checks use CSS content scaling, not the browser's native
 
 Run the complete checklist in [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md), plus the sample/network/device procedures in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md). Record the new results separately from Mateo's baseline 73-check review.
 
-## GUI-R01-R15 acceptance coverage
+### GUI-R01–R13: refinement
 
 The current acceptance map is in [docs/GUI_REFINEMENT.md](docs/GUI_REFINEMENT.md). Component tests are tests/components/Refinement.test.tsx; browser cases are tests/e2e/refinement.spec.ts. Coverage includes sample states and code/preview preservation, toolbar Clear/cancel/Undo/focus, track counts through files/history, headings, large menu targets, code-strip interaction, both themes, readable headers and real vs phantom overflow.
 
 At 1440px the grid must have zero extra scroll range. Narrow/long-content tests require positive scroll ranges and prove that the final drum step and last section remain reachable. This prevents hiding inaccessible content to make a scrollbar disappear. Sample-help tests cover focus, Escape and reactivation. Clear confirmation focuses Undo because Clear becomes disabled after reset.
 
-The final package is checked for required docs, excluded generated dependencies/builds, no conversation-transfer handoff files and matching entry hashes. Useful logs and actual before/after screenshots are retained. New manual procedures are in [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md); results remain pending until a human records them for this build.
+New manual procedures are in [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md).
 
-## Transport acceptance and actual audio evidence
+### GUI-R14 and GUI-R15: seeking and following
 
 | Requirement                                                                           | Automated coverage                                                                                                                                                                             | What remains manual                                                        |
 | ------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -153,9 +233,9 @@ These tests demonstrate real scheduling and a nonzero audio graph, not sound hea
 
 The complete new listening and interaction procedure is tests/manual/PLAYBACK_TRANSPORT.md. Run it as well as GUI_REFINEMENT.md and the original 73-check GUI_REGRESSION.md; record new results for this build.
 
-## V4 acceptance and test coverage
+### GUI-R16–R24: toolbar, timeline, chords and reordering
 
-All baseline tests remain covered; 25 additions extend 320 tests to 345. A few expectations intentionally change for empty-track emission, Guitar ordering and selecting track names instead of new handles.
+All earlier tests are retained. A few expectations were deliberately changed for empty-track code, Guitar ordering, and selecting tracks by name instead of the new reorder handle.
 
 | Requirement                     | Concrete coverage                                                                                        | Manual remainder                  |
 | ------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------------------------- |
@@ -170,9 +250,9 @@ All baseline tests remain covered; 25 additions extend 320 tests to 345. A few e
 
 Pure chord tests use real core/mini/tonal; only an unused Kabelsalat export is mocked for Node module compatibility, and the mock throws if instantiated. Component audio/projection mocks are explicit. Real-engine browser cases verify no AudioContext from viewing, matching chord pitches/onsets, one context, no duplicate voices, and no oscillators for silent mixed tracks. They do not assert human-heard audio or remote samples. Existing real transport/mobile tests were rerun.
 
-Production before/after captures use scripts/capture-v4.mjs before|after with the corresponding build. Do not regenerate baseline captures with V4. Five pairs supplement earlier screenshots. Run tests/manual/V4_REGRESSION.md and all older worksheets before acceptance.
+Before/after screenshots for these changes are in [docs/screenshots](docs/screenshots) (produced with scripts/capture-v4.mjs).
 
-## GUI-R25 · Single playback and Repeat
+### GUI-R25: single playback and Repeat
 
 | Coverage                                      | Automated checks                                                                                                                                                                          |
 | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -180,4 +260,12 @@ Production before/after captures use scripts/capture-v4.mjs before|after with th
 | Scheduler boundary                            | tests/model/songBoundary.test.ts checks shifted onsets, final events, scheduling lookahead and deterministic toggles after a scheduler query has crossed the boundary.                    |
 | Browser and audio                             | tests/e2e/transport.spec.ts includes real Strudel oscillator and output graph probes, near-end seeking with a silent section, and Repeat keyboard/layout checks at 320–1440px.            |
 
-See verification/R25_RESULTS.md for the baseline and final results. The retained R14 manual Stop phase test enables Repeat explicitly to preserve its original looping assertion.
+The earlier R14 Stop-position test now turns Repeat on first, since it checks behavior across a loop.
+
+### Light and dark theme switch
+
+| Coverage                  | Automated checks                                                                                                                 |
+| ------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| Switching and remembering | tests/components/ThemeToggle.test.tsx: switches between light and dark and remembers the choice; starts from a saved dark choice |
+| Top bar placement         | tests/components/NavBar.test.tsx                                                                                                 |
+| Contrast in both themes   | tests/native/contrast.test.mjs (I9 token pairs); tests/e2e/accessibility.spec.ts runs its focus and dialog checks in both themes |

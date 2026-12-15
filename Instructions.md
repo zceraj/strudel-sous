@@ -1,121 +1,110 @@
 # Run Strudel SOUS
 
-No account, server backend, API key or database is required.
+Strudel SOUS runs entirely in the browser. It needs no account, server, API key, database or `.env` file.
 
-## Install and launch
+## Access / Hosting
 
-Use Node.js 22.15 or newer and npm. CI uses Node 22; the delivered code was verified on Node 24.21.0 / npm 11.19.0 on Windows.
+**Live site: <https://zceraj.github.io/strudel-sous/>**
 
-Extract the ZIP and open a terminal in the strudel-sous folder containing package.json:
+Open it in desktop Chrome, Edge or Firefox. The link redirects to `zaraceraj.com/strudel-sous/`, which serves the same build. Every push to `main` is rebuilt and redeployed by GitHub Actions (`.github/workflows/ci.yml`), so the live site matches `main`.
+
+Click anywhere (for example **Play**) before expecting sound. Browsers only allow audio after a user gesture.
+
+## Local setup
+
+Use this if the live site is unavailable, or to run the tests.
+
+### Prerequisites
+
+- **Node.js 22.15 or newer** (Node 24 LTS recommended). Check with `node -v`. Older Node 22 releases run the app but cannot run the native test suite (`npm run test:pure`).
+- **npm 10 or newer**, which comes with Node. Check with `npm -v`.
+- **Git**.
+- An internet connection. `npm ci` downloads packages, and the app loads instrument samples from the web while playing.
+
+### Install and launch
 
 ```sh
+git clone https://github.com/zceraj/strudel-sous.git
+cd strudel-sous
 npm ci
-npm run dev -- --strictPort
+npm run dev
 ```
 
-Open http://localhost:5173. Stop the server with Ctrl+C. Start from the delivered source: these changes have not been pushed to the upstream GitHub repository.
+`npm ci` installs the exact versions in `package-lock.json` (343 packages).
 
-V4 was verified with a fresh source-only directory and an initially empty npm cache: online npm ci installed 343 packages, then lint, types, 253 unit/component tests, 29 native checks and production build passed. See verification/V4_RESULTS.md for logs and browser-mode limits. Earlier blocked-registry reports describe V3; no dependencies were copied to establish this clean install.
+### What you should see
 
-## Make your first beat
+The terminal prints `Local: http://localhost:5173/`. Open that address. The studio appears with:
 
-1. Click **Drum Kit** on the sound shelf. The selected track opens its drum machine below the tracks.
-2. In the **Kick** row, turn on steps **1** and **9**. These are the first cells of beats 1 and 3. Four steps make a beat; 16 steps make a bar.
-3. Press **Play**. Some instruments may take a few seconds to load the first time. Press **Stop** at any time, including while loading.
-4. Add **Grand Piano**, then select the **Pop** chord progression. Open **Notes** to see a read-only preview of actual chord voicings while chords keep playing. Choose **Edit independent notes** to draw or record a separate melody instead. Its striped chord reference is silent. Chords and independent notes are preserved; exactly one source plays. Keys audition without recording; Record writes notes only in independent editing.
-5. Adjust **Tempo**, track volume, **Mute** and **Solo**. Mute/Solo affect that track in the whole song. Each track's numbered bars control whether it participates in those bars of the selected section.
-6. Open **Help** to reopen the five-tip guide. Tip 2 opens an existing drum track or adds one and highlights its real Kick cells. You can dismiss the guide at any time.
+- a **sound shelf** of instruments on the left,
+- an empty **Tracks** area with one song section called **Intro**,
+- a toolbar with **Undo/Redo**, **Tempo**, **Save draft** and **Play**,
+- a **Strudel code** panel on the right (a collapsed lavender strip on narrower windows).
 
-Use search to find instruments; each family can collapse. Every instrument can be clicked or dragged into the tracks. The **three-dot track button** contains Rename, Duplicate, Move up/down and Delete. Undo/Redo are at the far left of the second toolbar. Save draft and Play/Stop are at its far right; Tempo remains horizontal. Guitar appears first and Mallets & Bells last.
+On the first visit a five-tip **Help** guide opens. Close it or follow it. Stop the server with Ctrl+C.
 
-## Arrange and preserve music
+To try the production build instead:
 
-Use the plus control beside the section lane to add an empty section, copy the selected section or reuse an existing section. **Copy** creates separate participation/length settings. **Reuse** links the same section definition. Track notes and drum patterns are shared throughout the song. Select **How sections work** for the explanation. Loop this section changes both playback and shown code. Its timeline is local to the pinned section, even while you inspect another section. Use Whole song in the timeline to leave it and reset to the song's beginning.
+```sh
+npm run build
+npm run preview
+```
 
-**Save draft**, beside Play in the second toolbar, stores one composition in this browser. Autosave runs after a 600 ms editing pause. **Project > Export JSON** downloads a portable editable backup; **Project > Import JSON** validates and confirms replacement. **Project > Load example** and toolbar **Clear workspace** ask first. Clear is after Undo/Redo; Cancel returns focus to Clear and confirmed clearing focuses Undo. Undo can restore replaced/deleted music in the current session.
+The preview runs at <http://localhost:4173/>.
 
-The code panel is read only. Select a track to highlight its lines; enable **Wrap lines** or scroll horizontally. **Copy code** and **Download code** use the exact shown program. At medium widths, the lavender collapsed strip fills the available viewport height below the toolbar; click anywhere on it or activate it with the keyboard. Close with **Hide code** or Escape; on phones, code sits below the editor. Empty eligible instruments immediately appear as valid silent rest code.
+## Running the tests
 
-## Seek and follow playback
+```sh
+npm test                        # 263 unit and component tests (Vitest), about 15 s
+npx playwright install chromium # once, downloads the test browser
+npm run test:e2e                # 66 browser tests (Playwright); starts the dev server itself
+npm run test:pure               # 29 native Node tests; needs Node 22.15+
+```
 
-The Song playback timeline in Arrangement controls **actual musical playback**. Its handle is separate from section cards and track participation buttons. Musical activity underneath reflects model density, notes, holds, chords, beats, gain, mute/solo and section participation, with played/unplayed contrast. It is not recorded audio amplitude. Tempo changes duration, not the musical shape.
-
-- Click or drag the timeline before Play to choose a starting position; drag it while playing to seek without using Stop.
-- Use Section to jump to a particular occurrence, including reused sections. Enter a one-based Bar and press Go for exact navigation in long songs.
-- Focus Playback position: arrows move one sixteenth step; Shift+Left/Right moves one beat; Page Up/Down moves one bar; Home/End goes to the first/last step. Start returns to the beginning.
-- Current/total time is the current position and duration of **one pass**, calculated from bars and tempo. The whole song stops at the end by default. Turn **Repeat** on beside Save draft to play continuously. A section loop repeats independently. After a natural finish, **Play** starts again from the beginning.
-- Stop keeps the current musical phase; Play resumes there. A new/imported/cleared composition or a change between whole-song and section-loop scope resets the position.
-- Follow playback is on initially. Tracks show the playing section and its participation bars. Turn it off to freeze the view, or select a section card to inspect/edit another section. Turning it back on resumes following without moving the audio.
-- A section loop is pinned independently of the editing selection. Its timeline is local to that section. Whole song exits the loop and resets to the song beginning.
-
-Seeking restarts the Strudel scheduler at a shifted musical position, with a short scheduling delay. Rapid dragging is coalesced over 45 ms. Old output/tails are disconnected; held notes/chords are re-attacked with remaining duration. This is musical seeking, not seamless sample-file scrubbing or reconstruction of earlier effects/envelope state. Position/follow preferences are not saved in JSON or Undo history.
-
-## Checks and production
+All three commands should finish with every test passing and none skipped. The quality checks CI also runs are:
 
 ```sh
 npm run lint
 npm run format:check
 npm run typecheck
-npm run test:pure
-npm test
-npx playwright install chromium
-npm run test:e2e
 npm run build
-npm run preview -- --strictPort
 ```
 
-Preview is http://localhost:4173. On Linux, browser setup may require npx playwright install --with-deps chromium. Tests and results are documented in Testing.md. Optional socket-free browser mode is described there.
+[Testing.md](Testing.md) explains what each suite covers, how requirements map to tests, and which checks are manual.
 
-For a GitHub Pages subpath in PowerShell:
+## Known issues
 
-```powershell
-$env:BASE_PATH = '/strudel-sous/'
-npm run build
-Remove-Item Env:BASE_PATH
-```
+- **Port 5173 must be free** for `npm run test:e2e`, which starts its own dev server there. Stop any running `npm run dev` first, or Playwright reuses it.
+- **npm 11 prints `npm warn install-scripts … esbuild`** during `npm ci`. This is harmless: esbuild's platform binary installs without that script, and the app builds and runs normally. Nothing needs approving.
+- **Linux:** if Playwright reports missing system libraries, run `npx playwright install --with-deps chromium`.
+- **`npm run test:pure` fails with "does not provide an export named 'registerHooks'"** on Node older than 22.15. Upgrade Node. The app and the other suites are unaffected.
+- **No sound on the first Play:** samples download the first time an instrument plays, which can take a few seconds. Sound needs internet access. On iPhone, turn off silent mode.
+- **Safari and Firefox** are not covered by the automated browser tests, which run only in Chromium. Check them by hand (see Testing.md).
+- **Saved drafts live in this browser only.** Private windows or clearing site data delete them. Use **Project > Export JSON** to keep a copy.
+- **One tab at a time:** two tabs editing the same draft will overwrite each other.
+- `npm audit` reports five findings in development-only test tools and none in the shipped app. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).
 
-Serve the build and open the printed URL including the subpath. The existing workflow determines the repository path automatically; no deployment was performed here.
+## Quick tour: make your first beat
 
-For reproducible production screenshots after building:
+1. Click **Drum Kit** on the sound shelf. Its drum grid opens below the tracks.
+2. In the **Kick** row, turn on steps **1** and **9** (the start of beats 1 and 3). Four steps make a beat; 16 steps make a bar.
+3. Press **Play**. Press **Stop** at any time, even while sounds are loading.
+4. Add **Grand Piano** and pick the **Pop** chord progression. Open **Notes** to see the chords on a piano roll, or choose **Edit independent notes** to draw your own melody. Exactly one of the two plays.
+5. Try **Tempo**, a track's volume, **Mute** and **Solo**. Watch the code panel update after every change.
+6. Use the **+** beside the sections to add a section, then each track's numbered bars to choose where it plays. **Repeat** makes the whole song loop instead of playing once.
+7. **Save draft** keeps your work in this browser. **Project** has Export/Import JSON and **Load example**, a finished three-track song.
 
-```sh
-node scripts/capture-screenshots.mjs
-```
+Other controls:
 
-This script renders the actual production files in Chromium with request interception, so it requires no web server. Remote manifests are empty fixtures; screenshots do not verify audible samples.
+- **Undo/Redo** covers every musical edit.
+- The **three-dot** track button renames, duplicates, moves or deletes a track. You can also drag the **six-dot** handle to reorder.
+- The sun/moon button in the top bar switches between light and dark themes.
+- **Copy code** and **Download code** give you a program that runs on [strudel.cc](https://strudel.cc).
 
-## Limits and final submission
+### Playback timeline
 
-Samples require internet access and a user click/tap to unlock browser audio. Browser storage is local to a device/profile/origin, has quotas and can be cleared; export JSON backups. Edit one draft in one tab. Imports are version-1 Strudel SOUS JSON, at most 2 MB; project limits include 32 tracks, 64 sections, 128 arrangement positions and 1/2/4/8-bar track loops.
+The **Song playback** timeline under the sections controls the actual audio:
 
-No accounts, social publishing, full project library, master volume, audio/MP3 export, custom sample upload or arbitrary code import/editing is provided. Real listening, sample-host outages, native browser zoom, screen readers, Safari/Firefox and actual iOS/Android hardware require manual verification.
-
-Before submitting, run tests/manual/V4_REGRESSION.md and the retained music/transport worksheets, record results in a new dated log, review docs/GUI_V4.md, and integrate the delivered files into a team branch without replacing unrelated teammate work.
-
-## Refined controls and security checks
-
-Drum type selects which drum plays in a row; Sample selects a variation without changing its rhythm. Hover, focus or activate the Sample help button to read its explanation; Escape dismisses it. Single sound means one catalogued variation; not in kit means unavailable and silent. These inventory counts do not confirm that remote sample URLs are reachable.
-
-The enlarged lavender Strudel code strip is one button: activate its icon or text. At medium widths Escape collapses it and returns focus. Track options are the larger three-dot buttons. The transport count follows the composition, including history/import changes; four-beat musical timing is unchanged.
-
-On a machine with npm registry access, run:
-
-```sh
-npm audit
-npm audit --omit=dev
-npm audit --json
-npm audit --omit=dev --json
-npm ls vitest tinypool @vitest/mocker cross-spawn minimatch --all
-```
-
-An audit network error is not zero vulnerabilities. Review docs/DEPENDENCY_SECURITY.md before changing dependencies. Do not apply a forced major upgrade without reviewing the dependency tree and rerunning all tests. Keep development/test servers local; publish the static production build.
-
-Additional GUI-R01-R15 manual checks are in tests/manual/GUI_REFINEMENT.md. Run the complete music regression in tests/manual/GUI_REGRESSION.md as well.
-
-## Reorder tracks
-
-Use the dedicated six-dot handle beside a track name. Drag vertically until the insertion cue shows the destination; the list scrolls near its edges. Release to commit one history step. Names still select editors, sliders still change volume, and shelf dragging still adds instruments.
-
-For keyboard access, focus **Reorder NAME**, press Space/Enter to lift, use Up/Down or Home/End to choose a position, then Space/Enter to drop. Escape cancels; Tab cancels and leaves the handle. Status announces position. Pointer cancellation/window blur also cancels. Track options retains Move up/down. Reordering preserves ids, selection, sounds, patterns and participation, including during playback. Undo once restores the previous order.
-
-The five-tip onboarding guide is unchanged. See docs/GUI_V4.md for decisions and tests/manual/V4_REGRESSION.md for manual acceptance.
+- Click or drag it to choose where Play starts, or drag while playing to jump.
+- When it has focus, the arrow keys move one step. Shift+arrows move one beat, and Page Up/Down moves one bar.
+- **Follow playback** (on by default) keeps the tracks showing the section that is playing. Select a section card to edit a different one while the music plays.
