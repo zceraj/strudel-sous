@@ -85,6 +85,83 @@ The measured 1440px drum overflow came from a remove button wider than its colum
 
 The collapsed code strip is a full native button. Existing portal menus retain names, dismissal and keyboard behavior; trigger styling/target size changed. The spiral and skip link remain; redundant Workspace navigation is removed.
 
+## User control states
+
+These controls decide what plays and what the studio shows. Each one either changes the generated program, which reaches the engine through the Playback states above, or changes only the view. The table says which.
+
+| Control         | Owner                          | Stored in Project / Undo | Effect on playback                                              |
+| --------------- | ------------------------------ | ------------------------ | --------------------------------------------------------------- |
+| Mute / Solo     | Track fields via useProject    | Yes / yes                | New program; while playing, Playing → Loading (150 ms debounce) |
+| Loop section    | App (loopSection, loopIndex)   | No / no                  | New scope; cursor resets to 0 and playback restarts if active   |
+| Follow playback | App (followPlayback)           | No / no                  | None; only which section the tracks, ruler and editor show      |
+| Light / dark    | theme.ts, `data-theme` on html | No / no (localStorage)   | None                                                            |
+
+### Mute and Solo (per track)
+
+programLines keeps a track only if it is not muted and, when any track is soloed, it is soloed too. Mute wins over Solo. A track's audible state therefore depends on the other tracks:
+
+```mermaid
+stateDiagram-v2
+  [*] --> Audible
+  Audible --> Muted: Mute on
+  Muted --> Audible: Mute off (no other Solo)
+  Muted --> SilencedBySolo: Mute off while another track is soloed
+  Audible --> Soloed: Solo on
+  Soloed --> Audible: Solo off (no other Solo)
+  Soloed --> SilencedBySolo: Solo off while another track is soloed
+  Soloed --> Muted: Mute on (Mute overrides Solo)
+  Audible --> SilencedBySolo: another track soloed
+  SilencedBySolo --> Audible: last other Solo turned off
+  SilencedBySolo --> Soloed: Solo on
+  SilencedBySolo --> Muted: Mute on
+```
+
+Muted and SilencedBySolo tracks are left out of the generated code, so the code panel always shows exactly what is heard. Mute and Solo are Project edits: they are saved, exported and undoable, and while audio is playing each one reloads the program like any other edit.
+
+### Playback scope: whole song or one section
+
+```mermaid
+stateDiagram-v2
+  [*] --> Song
+  Song --> SectionLoop: Loop on / pin the shown occurrence
+  SectionLoop --> Song: Loop off / exit loop
+  SectionLoop --> SectionLoop: Loop on for another occurrence
+  Song --> Song: Clear / Load example / Open file
+  SectionLoop --> Song: Clear / Load example / Open file
+```
+
+The scope key (`song` or `loop:index:sectionId`) is passed to usePlayback. A key change cancels any pending seek, stops the engine, moves the cursor to bar 1 and, if playback was active, starts again from there (Playing → Loading). In SectionLoop, the code panel and the engine receive the single-section program, and the seek range covers only that section.
+
+### Following the playhead
+
+```mermaid
+stateDiagram-v2
+  [*] --> Following
+  Following --> Inspecting: select a section card while playing or loading
+  Following --> Inspecting: Follow off / keep the section shown now
+  Inspecting --> Following: Follow on
+  Inspecting --> Following: Clear / Load example / Open file
+  Following --> Following: select a section card while stopped
+```
+
+While Following and playing, the shown section is derived from locate(project, schedulerCycle, only). Inspecting keeps the chosen section on screen while the audio moves on. Stop keeps the section that was showing. Neither state changes the audio, the Project or Undo history.
+
+### Light and dark theme
+
+```mermaid
+stateDiagram-v2
+  [*] --> Saved: theme stored in localStorage
+  [*] --> System: nothing stored / storage blocked
+  Saved --> Light
+  Saved --> Dark
+  System --> Light: prefers light
+  System --> Dark: prefers dark
+  Light --> Dark: toggle / save choice
+  Dark --> Light: toggle / save choice
+```
+
+index.html applies the theme before first paint to avoid a flash. After that, the toggle sets `data-theme` on the html element and saves the choice. If storage is blocked, the theme still applies for the current visit. The theme is a view preference only.
+
 ## Seek and follow transport (GUI-R14 / GUI-R15)
 
 App keeps three view concerns separate: manual section selection, the occurrence pinned for section looping, and the currently displayed occurrence while following. The last is derived from locate(project, schedulerCycle, only). Track participation, ruler and editor playhead receive that section. Manual card selection pauses following during playback; toggling following never changes audio or the Project.
