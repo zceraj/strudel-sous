@@ -19,7 +19,7 @@
 
 **Scope:** No community/authentication/library features, new effects, master volume, audio export or editable-code parser were introduced. Copy sections duplicates participation/length, while track patterns remain shared; reuse references the same section. This makes the existing behavior explicit.
 
-Dates below record this implementation revision on **2026-12-07**, not an invented date of team approval or instructor feedback. The earlier decision dates are unknown. The original graded Requirements Specification PDF has not been edited. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
+Each entry is dated by when the change was implemented. The requirement changes below were made together on **2026-12-07**, after the professor's scope feedback. The original Requirements Specification is unchanged; it remains the reference these entries are measured against. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
 
 The final scope follows the professor: composition first, with no accounts, community publishing or full project library. Baseline snapshot: eabb7a7481830b1a46b64853eaeaf5af1b476811. Requirements not listed as changed retain their original intent: F6–F9, F13, D4, I1, I3, I10, C1–C4. Their implementation/test mapping is in Testing.md. N1–N6 are new ids without collisions.
 
@@ -157,7 +157,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Original:** When a user updates their profile information and selects Save, the system stores the changes and displays the updated information
 
-**Reason:** Account settings have no role in an account-free local composer. Browser theme preference is respected without a profile.
+**Reason:** Account settings have no role in an account-free local composer. The one preference a profile would have held, light or dark appearance, is now a top-bar switch stored in the browser (see the 2026-12-14 theme entry).
 
 ## F21 — 2026-12-07
 
@@ -307,7 +307,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Original:** Text and interactive controls must maintain a contrast ratio of at least 4.5:1 for normal text and 3:1 for essential non-text UI indicators
 
-**Revised:** Check text token pairs at 4.5:1 and essential cell borders at 3:1 in both system themes, with named controls and focus indicators. Full rendered accessibility remains a manual check.
+**Revised:** Check text token pairs at 4.5:1 and essential cell borders at 3:1 in both light and dark themes, with named controls and focus indicators. Full rendered accessibility remains a manual check.
 
 **Reason:** The prototype explicitly identified weak contrast. Dimming entire muted tracks was removed because it also reduced text readability.
 
@@ -481,9 +481,11 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Dependency review:** The user's reported five vulnerabilities were investigated using attempted live audits, lockfile/cache analysis and primary advisories. Live audit DNS was blocked. Vulnerable toolchain versions remain; no unverified forced upgrade was introduced. See docs/DEPENDENCY_SECURITY.md.
 
-**Documentation/package:** Official README, Instructions, Testing, changelog, architecture and human procedures are updated. Conversation-transfer handoffs are excluded from the application and delivered separately. The supplied source already omitted the two prior handoff files; dangling current documentation links were corrected. Technical/historical verification evidence and original team notes are retained.
+**Documentation:** README, Instructions, Testing, this changelog, the architecture notes and the manual test procedures were updated to match. Dangling documentation links were corrected.
 
 ## GUI-R14 / GUI-R15 functional refinements — 2026-12-08
+
+**Change:** Added requirements GUI-R14 (seek within playback) and GUI-R15 (tracks follow the playing section).
 
 **Original:** Play always started at zero. The arrangement indicated the playing section while Tracks could show a different previously selected section.
 
@@ -519,10 +521,26 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Security:** Fresh audits now succeed: zero production-only known findings; five development-package findings remain (1 low, 1 moderate, 3 critical). Lockfile unchanged; no unrelated toolchain major migration. Earlier DNS-blocked reports are historical. See docs/DEPENDENCY_SECURITY.md.
 
-**Packaging:** Course documentation, technical notes, source, tests and useful evidence stay in the application. Conversation-transfer documents are separate. No push/merge/deploy performed.
+## GUI-R25 · Single playback and Repeat — 2026-12-14
 
-## GUI-R25 · Single playback and Repeat
+**Change:** Added requirement GUI-R25. Revises how whole-song playback ends (F11, N2).
 
-Whole-song playback now defaults to one pass from the selected position. At the end, the player stops audio and shows the full duration. Play starts over after completion. The Repeat button beside Save draft restores continuous playback and can be toggled mid-song. Section loops remain independent. Repeat is a session preference and defaults to off again on reload.
+**Original:** The whole song looped forever once Play was pressed. The only way to end it was Stop, and there was no notion of a song finishing.
 
-The playback adapter filters next-pass events before Strudel schedules them. The existing audio clock triggers completion and the existing Stop path disconnects audio. Exported programs and saved compositions retain their existing format and contents.
+**Revised:** Whole-song playback plays once from the selected position by default. At the end, the player stops the audio and shows the full duration, and the next Play starts again from bar 1. A **Repeat** button beside Save draft restores continuous playback and can be toggled mid-song without restarting audio. Section loops keep repeating regardless. Repeat is a session preference: it is not saved and defaults to off on reload.
+
+**Reason:** Once sections made it possible to build a whole song, an endless loop no longer matched what Play means for a song: there was no way to hear where it ends, and every listen had to be ended with Stop. Playing once and stopping at the end matches how people listen to a finished piece. Looping remains the better behavior while working on one section, so section loops are unchanged and Repeat keeps looping available for the whole song.
+
+**Implementation:** The playback adapter filters next-pass events before Strudel schedules them (tests/model/songBoundary.test.ts). The existing audio clock detects completion, and the existing Stop path disconnects the audio. Exported programs and saved compositions keep their format and contents.
+
+## I9 / F20 · Light and dark theme switch — 2026-12-14
+
+**Change:** Revised I9 and the replacement for F20. Added a manual light/dark switch.
+
+**Original:** Light and dark themes followed the operating system's appearance setting only. Changing it meant changing the computer's setting. F20, which would have held preferences in a user profile, was removed with accounts.
+
+**Revised:** A sun/moon button in the top bar switches between light and dark. The choice is saved in the browser and applied before the first paint, so there is no flash of the wrong theme. On a first visit, or when storage is blocked, the system setting is still used. Both themes keep the I9 contrast checks (tests/native/contrast.test.mjs, tests/e2e/accessibility.spec.ts). The theme is a view preference and never enters the composition, its files or Undo history.
+
+**Reason:** The appearance someone wants while composing is not always their system default, and the app gave them no way to change it without leaving. A switch stored in the browser gives back the one useful part of the removed profile page, without reintroducing accounts.
+
+**Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.

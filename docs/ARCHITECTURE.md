@@ -93,6 +93,7 @@ These controls decide what plays and what the studio shows. Each one either chan
 | --------------- | ------------------------------ | ------------------------ | --------------------------------------------------------------- |
 | Mute / Solo     | Track fields via useProject    | Yes / yes                | New program; while playing, Playing → Loading (150 ms debounce) |
 | Loop section    | App (loopSection, loopIndex)   | No / no                  | New scope; cursor resets to 0 and playback restarts if active   |
+| Repeat          | usePlayback (repeat)           | No / no                  | Whole song plays once and stops, or loops; takes effect at once |
 | Follow playback | App (followPlayback)           | No / no                  | None; only which section the tracks, ruler and editor show      |
 | Light / dark    | theme.ts, `data-theme` on html | No / no (localStorage)   | None                                                            |
 
@@ -131,6 +132,20 @@ stateDiagram-v2
 ```
 
 The scope key (`song` or `loop:index:sectionId`) is passed to usePlayback. A key change cancels any pending seek, stops the engine, moves the cursor to bar 1 and, if playback was active, starts again from there (Playing → Loading). In SectionLoop, the code panel and the engine receive the single-section program, and the seek range covers only that section.
+
+### Whole-song Repeat
+
+```mermaid
+stateDiagram-v2
+  [*] --> OnePass
+  OnePass --> Repeating: Repeat on
+  Repeating --> OnePass: Repeat off
+  OnePass --> Finished: song reaches its end while playing
+  Finished --> Playing: Play / restart from bar 1
+  Finished --> Stopped: seek / choose a new position
+```
+
+Repeat is off by default, so the whole song plays once. At the end, usePlayback stops through the same path as Stop, shows the full duration and marks the pass as finished. The next Play starts from the beginning. Toggling Repeat while playing updates the song boundary without restarting audio. A section loop always repeats, whatever this setting.
 
 ### Following the playhead
 
