@@ -22,7 +22,6 @@ export default function NavBar({ onHelp, children }: { onHelp?: () => void; chil
       </div>
       <div className="header-actions">
         {children}
-        <ThemeToggle />
         {onHelp && (
           <button
             type="button"
@@ -34,6 +33,7 @@ export default function NavBar({ onHelp, children }: { onHelp?: () => void; chil
             <span>Help / getting started</span>
           </button>
         )}
+        <ThemeToggle />
       </div>
     </header>
   );
