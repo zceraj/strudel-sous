@@ -2,8 +2,6 @@
 
 ## GUI redesign — 2026-12-08
 
-**Direction:** Modern & Playful. This revision preserves the final composer's model, controllers, generated-code semantics and version-1 file format.
-
 - Consolidated header/file actions and persistent transport; moved rare project and track commands into keyboard-operable disclosures, with portal positioning, outside dismissal and focus return.
 - Added searchable/collapsible instrument families and tactile family icons, keeping every existing instrument, click and drag workflow.
 - Compacted arrangement and track rows. Numbered bar participation has a shape/pattern distinction from global Mute/Solo. Added copy vs reuse and shared-pattern explanations.
@@ -17,11 +15,9 @@
 
 **Feedback provenance:** Mateo reported 72/73 baseline manual checks passing, with tutorial clarity requiring improvement and no confirmed functional failure. No new human usability findings are invented. New GUI requirements GUI1–GUI9 and the verification limits are in Testing.md and verification/REDESIGN_RESULTS.md.
 
-**Scope:** No community/authentication/library features, new effects, master volume, audio export or editable-code parser were introduced. Copy sections duplicates participation/length, while track patterns remain shared; reuse references the same section. This makes the existing behavior explicit.
+**Scope:** Per professor advice and recommendation, the scope was shrunk so there are no community/authentication/library features. There are also no new effects, audio export or editable-code parser.
 
-Each entry is dated by when the change was implemented. The requirement changes below were implemented on **2026-12-07**, following the professor's scope feedback. The original Requirements Specification is unchanged; it remains the reference these entries are measured against. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
-
-The final scope follows the professor: composition first, with no accounts, community publishing or full project library. Baseline snapshot: eabb7a7481830b1a46b64853eaeaf5af1b476811. Requirements not listed as changed retain their original intent: F6–F9, F13, D4, I1, I3, I10, C1–C4. Their implementation/test mapping is in Testing.md. N1–N6 are new ids without collisions.
+The entries below list every change to our Requirements Specification. Most were implemented on 2026-12-07, after the professor's scope feedback. Each entry quotes the original requirement and explains what changed and why. Requirements not listed here were built as written: F6–F9, F13, D4, I1, I3, I10 and C1–C4. N1–N6 are new requirements added during implementation. [Testing.md](Testing.md) maps every requirement to its tests.
 
 ## F1 — 2026-12-07
 
