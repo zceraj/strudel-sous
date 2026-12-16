@@ -48,7 +48,7 @@ The first Play still unlocks an AudioContext synchronously in the gesture. Seeki
 - Browser interaction tests use real native mouse/keyboard controls, and a 128-occurrence/4096-bar arrangement at phone/narrow widths.
 - Two browser cases use the real engine, generated note/chord programs and a decoded local synthetic drum WAV. They measure selected pitches/chord classes, matching oscillator/sample starts, remaining held duration, nonzero output, silence of disconnected output, one AudioContext, latest seeks and live tempo. A cursor-to-onset comparison verifies timing compensation.
 
-Raw measurements: ../verification/refinement-real-audio-seek.json and refinement-real-chord-seek.json. Human listening, remote sample availability and other browser engines are not inferred from those measurements.
+Each run writes its raw measurements as JSON into Playwright's `test-results/` folder. Human listening, remote sample availability and other browser engines are not inferred from those measurements.
 
 Valid plain-loop imports with no section arrangement still show the playback timeline; their occurrence selector is disabled. Derived track activity and section-only code are memoized so clock-driven rendering does not repeatedly scan unchanged musical data.
 

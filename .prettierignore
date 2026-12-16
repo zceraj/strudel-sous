@@ -5,6 +5,4 @@ package-lock.json
 test-results
 playwright-report
 
-# Personal/design notes, not formatted
-
 dist-subpath

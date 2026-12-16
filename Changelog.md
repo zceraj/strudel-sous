@@ -11,9 +11,9 @@
 - Widened the read-only code panel, added horizontal scrolling and optional wrapping, and preserved exact code export/highlighting.
 - Retained light/dark system themes, improved tokens, focus and smaller-screen organization; kept reduced-motion and forced-colors support.
 - Retained all 207 baseline Vitest tests and extended them with 8 redesign tests; extended 29 browser tests with 9 redesign checks. Updated helpers for the new menus/categories. Added a socket-free Vite/Playwright adapter for restricted environments.
-- Added actual production before/after screenshots, redesign architecture/acceptance notes, verification logs and a complete manual regression checklist.
+- Added screenshots, architecture notes and a complete manual regression checklist.
 
-**Feedback provenance:** Mateo reported 72/73 baseline manual checks passing, with tutorial clarity requiring improvement and no confirmed functional failure. No new human usability findings are invented. New GUI requirements GUI1–GUI9 and the verification limits are in Testing.md and verification/REDESIGN_RESULTS.md.
+**Feedback provenance:** Mateo reported 72/73 baseline manual checks passing, with tutorial clarity requiring improvement and no confirmed functional failure. No new human usability findings are invented. New GUI requirements GUI1–GUI9 and their tests are in Testing.md.
 
 **Scope:** Per professor advice and recommendation, the scope was shrunk so there are no community/authentication/library features. There are also no new effects, audio export or editable-code parser.
 
@@ -435,7 +435,7 @@ The entries below list every change to our Requirements Specification. Most were
 
 **Revised:** Remove only obsolete scope placeholders, preserve musical tests and mobile context tests, add model/file/history/guide/adapter/contrast/focus cases, and provide all required root docs.
 
-**Reason:** A test map must describe the actual product. Removed requirements are not passing tests. Full suite execution results, including externally run Chromium checks and setup limitations, are recorded in verification/RESULTS.md.
+**Reason:** A test map must describe the actual product. Removed requirements are not passing tests.
 
 ## GUI1–GUI9 — 2026-12-08 acceptance revisions
 
@@ -455,7 +455,7 @@ The entries below list every change to our Requirements Specification. Most were
 
 ## Targeted GUI refinement — 2026-12-08
 
-**Change:** Implemented GUI-R01–R13 while preserving the original composition model, sound mappings, schema and architecture. Exact sizes are design targets; full test/verification limits are in verification/REFINEMENT_RESULTS.md.
+**Change:** Implemented GUI-R01–R13 while preserving the original composition model, sound mappings, schema and architecture. Exact sizes are design targets; their tests are in Testing.md.
 
 | ID      | Original                                                      | Revised                                                                                              | Reason                                                 | Verification                                                      |
 | ------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -497,7 +497,7 @@ The entries below list every change to our Requirements Specification. Most were
 
 **Original:** V3 passed automated suites, but toolbar grouping, instrument discovery, timeline visualization, chord/note visibility, empty code and track movement needed targeted improvements.
 
-**Revised:** All nine requirements implemented without new product scope or file migration. Detailed criteria are in docs/GUI_V4.md.
+**Revised:** All nine requirements implemented without new product scope or file migration. Each is listed in the table below.
 
 | ID  | Original                          | Revised                                                                              | Reason / verification                                                     |
 | --- | --------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |

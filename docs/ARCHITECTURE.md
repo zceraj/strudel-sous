@@ -1,6 +1,6 @@
 # Composer architecture and state contracts
 
-The original graded PDF is historical evidence. These diagrams describe this implementation. V4 changes are called out below; earlier byte-preservation statements apply to their historical revision.
+These diagrams describe the app as built. How it differs from the original specification is explained in the README and in [Changelog.md](../Changelog.md).
 
 ## Playback
 
@@ -65,25 +65,17 @@ Initialization reads one browser draft and validates it using the same schema as
 
 Add supported instruments in the catalog and register their real sound sources in the adapter. Add new persisted fields to types, defaults, validation, code generation, controls and round-trip tests together. Add schema migrations rather than accepting future versions silently. Keep generated code unidirectional unless a deliberate, separately tested parser is introduced. Do not add a second audio timing model to drive playheads. Large compositions are bounded to keep validation/history predictable; exceeding a UI limit prevents additions rather than corrupting a draft.
 
-## GUI redesign boundaries (December 8, 2026)
+## View-layer components
 
-The earlier GUI1-GUI9 redesign was a view-layer revision: its model and project controller were preserved at that time. App still connects useProject and usePlayback. V4 adds the isolated model/controller changes below; the earlier preservation statement is not a claim about the current whole source tree. The later R14 refinement extends usePlayback and strudelEngine as described below. Menu visibility, search, collapsed categories, code wrapping and guide progress are ephemeral component state. They never enter the Project or history.
+App connects useProject and usePlayback. Menu visibility, search, collapsed categories, code wrapping, guide progress and sample-help visibility are ephemeral component state. They never enter the Project or history.
 
-ActionMenu portals its popup into document.body to avoid clipping inside the track list. The trigger exposes expanded/controls state; the popup is an ordinary labelled group of native buttons, with arrow/Home/End shortcuts, Tab, Escape and outside dismissal. It deliberately does not claim ARIA menu semantics. TrackActions owns its rename input outside the popup so closing the disclosure does not destroy an active rename. ConfirmDialog retains focus containment, Escape cancellation and return to the initiating trigger. Clear now belongs to PlaybackControls: Cancel returns to Clear; confirmed reset focuses Undo.
+ActionMenu portals its popup into document.body to avoid clipping inside the track list. The trigger exposes expanded/controls state; the popup is an ordinary labelled group of native buttons, with arrow/Home/End shortcuts, Tab, Escape and outside dismissal. It deliberately does not claim ARIA menu semantics. TrackActions owns its rename input outside the popup so closing the disclosure does not destroy an active rename. ConfirmDialog retains focus containment, Escape cancellation and return to the initiating trigger. Clear belongs to PlaybackControls and calls App's reset callback, which stops playback, clears tracks/sections and resets editor selection/loop. Cancel returns to Clear; confirmed reset focuses Undo. The track count derives directly from project.tracks.length.
 
 The guide receives selected track and controlled step from App. It requests the same add/select behavior as the shelf. DrumEditor decorates only the actual Kick step-1/9 buttons while tip 2 is active. No tutorial-only rhythm or duplicate grid is used. Musical typing ignores inputs, dialogs and disclosure/guide containers, avoiding accidental previews from navigation keys.
 
-Responsive behavior is local to component CSS and shared theme tokens. The code panel is a desktop column, a collapsible fixed overlay at 761–1200 px, and an in-flow panel on phones. Grids and keyboards scroll inside their own regions; global file/transport controls stay in a sticky chrome area. Arrangement editing contracts remain; the final audio transport adds seeking as described below.
+DrumEditor uses four aligned columns: type, variation/state, steps and remove action. kitCount decides the variation column: zero means unavailable, one means Single sound, and larger counts enable the one-based stepper.
 
-## Final refinement boundaries
-
-Historically GUI-R01-R13 preserved model/controller modules, schema and audio semantics; R14/R15 extended transport/view-following while retaining schema/model/codegen. V4 now extends the generator and project controller below; saved schema and audio adapter remain unchanged from V3. Clear confirmation moved from CompositionActions to PlaybackControls while App's existing reset callback still stops playback, clears tracks/sections and resets editor selection/loop. Track count derives directly from project.tracks.length.
-
-DrumEditor uses four aligned columns: type, variation/state, steps and remove action. kitCount is unchanged: zero means unavailable; one means Single sound; larger counts enable the existing one-based stepper. Sample explanation visibility is transient UI state.
-
-The measured 1440px drum overflow came from a remove button wider than its column, producing a one-pixel outer range. Correcting the column fits the control. The section lane contains playhead/focus vertically and scrolls sideways when needed. Genuine narrow-grid/long-arrangement overflow remains accessible.
-
-The collapsed code strip is a full native button. Existing portal menus retain names, dismissal and keyboard behavior; trigger styling/target size changed. The spiral and skip link remain; redundant Workspace navigation is removed.
+Responsive behavior is local to component CSS and shared theme tokens. The code panel is a desktop column, a collapsible fixed overlay at 761–1200 px, and an in-flow panel on phones. The collapsed code strip is one full-surface native button. Grids and keyboards scroll inside their own regions; global file/transport controls stay in a sticky chrome area. The section lane contains its playhead and focus ring vertically and scrolls sideways only when needed.
 
 ## User control states
 
@@ -202,7 +194,7 @@ The engine calls evaluate(code, false), applies prepareSeekPattern through initS
 
 Pure helpers in transport.ts handle occurrences, bar/time conversion, wrapping and seek bounds. seekPattern.ts shifts the full stacked/arranged pattern and chases a held event at transport zero once, with its remaining duration. New controller/adapter tests exercise cancellation and real pattern queries. PLAYBACK_TRANSPORT.md details the verified audio behavior and limits.
 
-## V4 projection and interaction boundaries
+## Activity, chord preview and reordering
 
 activity.ts computes at most 384 density peaks from active patterns, local track phase, ordered sections, masks, Mute/Solo and gain. App memoizes by Project/scope. Clock ticks only change SVG clipping/native seek position, not audio or history.
 
@@ -212,6 +204,6 @@ Chord editor -> Notes with chords -> read-only Chord preview keeps chord playbac
 
 useTrackReorder stages pointer/keyboard destinations, pointer capture, edge scrolling and cancellation; only drop calls useProject.reorder. The immutable absolute-index transformation retains track objects and section maps. One setProject call creates one Undo step. Stable ids preserve selection/editor. Tab cancels without refocusing; Escape/drop restores handle focus. Menu movement and palette add remain separate.
 
-Empty-track rest code is emitted after original Mute/Solo filtering. Drums use s("~").bank(...); pitched instruments use note("~").s(sound) with real settings. Empty song-track definitions remain visible even if not participating, but masks/layers stay authoritative. Unused nonempty tracks retain baseline omission. No placeholder onset is created. Version-1 schema, validation, persistence, strudelEngine, seekPattern and usePlayback remain unchanged from V3.
+Empty-track rest code is emitted after original Mute/Solo filtering. Drums use s("~").bank(...); pitched instruments use note("~").s(sound) with real settings. Empty song-track definitions remain visible even if not participating, but masks/layers stay authoritative. No placeholder onset is created.
 
-App measures chrome through ResizeObserver for available-height CSS; the collapsed strip remains one native full-surface button with existing overlay/phone behavior. Shelf groups are view-only catalog partitions with unique collapse ids. The V4 pure test inlining of upstream pattern modules is test-only; production resolves original packages. See GUI_V4.md and ../verification/V4_RESULTS.md for design/evidence.
+App measures chrome through ResizeObserver for available-height CSS; the collapsed strip remains one native full-surface button with existing overlay/phone behavior. Shelf groups are view-only catalog partitions with unique collapse ids. The model tests inline upstream pattern modules for Node; production resolves the original packages.

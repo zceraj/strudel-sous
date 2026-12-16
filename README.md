@@ -12,7 +12,6 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - **Run it locally:** [Instructions.md](Instructions.md)
 - **Evidence and test commands:** [Testing.md](Testing.md)
 - **Scope decisions:** [Changelog.md](Changelog.md)
-- **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md)
 
 ## Composer
 
@@ -26,11 +25,11 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - Save one local draft, export/import versioned JSON, copy code or download the exact shown program as .strudel. No full project library.
 - Purple branding, instrument-family colours, explicit hit markers, accessible control names, visible focus, smaller-screen layouts, reduced-motion support, and light and dark themes. The sun/moon button in the top bar switches between them and remembers the choice; the first visit follows the system setting.
 
-The app is deployed to GitHub Pages from `main` on every push. A 73-check manual review of the composer (72 passes; one tutorial-clarity concern, which led to the current guide) is recorded in [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md).
+The app is deployed to GitHub Pages from `main` on every push. A 73-check manual review of the composer (72 passes; one tutorial-clarity concern, which led to the current guide) is the basis of the manual checklist in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
 
 The V4 transport puts Undo/Redo at the left and one Save draft beside right-side Play/Stop; Tempo stays horizontal. The first-use guide is unchanged. The redesigned studio has a compact persistent transport; a searchable, collapsible sound shelf; compact track menus; numbered per-bar participation; a 16-step drum ruler with beat groups; labeled piano keys; slider-backed synth dials showing real values; and optional code wrapping. Help is a contextual, five-tip guide that opens a real drum editor and marks Kick steps 1 and 9. Project contains import/export and Load example. Clear workspace is next to Undo/Redo in the persistent transport; Cancel returns to Clear and confirmed clearing focuses Undo.
 
-See [docs/GUI_V4.md](docs/GUI_V4.md) for GUI-R16-R24 decisions and [tests/manual/V4_REGRESSION.md](tests/manual/V4_REGRESSION.md) for the new human regression procedure. See [docs/GUI_REFINEMENT.md](docs/GUI_REFINEMENT.md) for earlier refinement decisions and acceptance criteria, [docs/GUI_REDESIGN.md](docs/GUI_REDESIGN.md) for design decisions and traceability, and [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md) for the final human regression procedure. Before/after production screenshots are in [docs/screenshots](docs/screenshots).
+Screenshots of the current build (dark, light, chords, notes, medium width and phone) are in [docs/screenshots](docs/screenshots).
 
 ## Architecture and rationale
 
@@ -102,12 +101,11 @@ The JSON envelope contains format, version, savedAt and a validated Project. Cod
 | tests/model/, tests/components/ | Vitest, React Testing Library and the real Strudel mini-notation parser                         |
 | tests/native/                   | Node-only model, mocked adapter and contrast-token checks                                       |
 | tests/e2e/                      | Playwright workspace, files, keyboard/focus and mobile audio-context tests                      |
-| tests/manual/                   | Listening, sample audition, cross-browser and beginner evaluation procedures                    |
+| tests/manual/MANUAL_TESTS.md    | Listening, sample audition, cross-browser and beginner evaluation checklist                     |
 | .github/workflows/ci.yml        | Lint, format, types, unit, browser tests, Pages build and existing deployment workflow          |
 | tests/helpers/                  | strudelSyntax.ts: runs generated programs against Strudel's real mini-notation parser           |
-| docs/                           | Architecture state diagrams, design decisions, playback transport notes, screenshots            |
+| docs/                           | Architecture state diagrams, playback transport notes, dependency audit, screenshots            |
 | scripts/                        | Screenshot capture, production-build checks and the loader used by the native Node tests        |
-| verification/                   | Logs and results from earlier test, build and audit runs                                        |
 | index.html, vite.config.ts      | App entry (applies the saved theme before first paint) and Vite/Vitest configuration            |
 
 ## Evolution and limits
@@ -126,4 +124,4 @@ The final build passes 263 unit/component tests, 29 native tests and 66 Chromium
 
 **Five development-tool vulnerabilities remain open.** Fresh online audits succeeded on December 13: full audit reports 1 low, 1 moderate and 3 critical package findings; production-only audit reports zero. Affected packages are cross-spawn, tinypool/Vitest, @vitest/mocker and nested minimatch. No dependency or lockfile migration was made in this focused revision. Fresh source-only online npm ci and build now succeed; the older DNS limitation is historical. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md) for findings, exposure and follow-up commands.
 
-Manual acceptance procedures are in [tests/manual/](tests/manual/); logs from earlier verification runs are kept in [verification/](verification/).
+Manual acceptance procedures are in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).

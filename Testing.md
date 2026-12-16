@@ -163,16 +163,16 @@ Automated tests prove the program, the UI state and the audio scheduling. They c
 | Safari, Firefox, phones      | C1                | Repeat the first row in Safari and Firefox, and on an iPhone with silent mode off. Automated browser tests run only in Chromium (plus its phone emulation).                                                                            |
 | Beginner comprehension       | F5, I1, I2, C3    | Give someone new the app with no explanation and ask them to make a beat. Note where they get stuck. The tutorial wording was revised after the last round of this check.                                                              |
 
-The full checklists, with expected results for each step, are:
+The full checklist, with expected results for each step, is [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md). It has five parts:
 
-- [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md): sound, samples, network and devices.
-- [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md): the 73-check end-to-end walkthrough of every composing task.
-- [tests/manual/PLAYBACK_TRANSPORT.md](tests/manual/PLAYBACK_TRANSPORT.md): seeking, Follow and Repeat by ear.
-- [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md) and [tests/manual/V4_REGRESSION.md](tests/manual/V4_REGRESSION.md): the later GUI requirements.
+1. Core checks: sound, samples, network, files, accessibility, browsers and beginner usability.
+2. The 73-check walkthrough of every composing task.
+3. Seeking, Follow and Repeat by ear.
+4. and 5. The later interface requirements (GUI-R01–R24).
 
 ## Interpreting failures
 
-A failed import test means validation or preservation is broken; do not relax the schema merely to accept a fixture. A failed parser test means the generated musical subset needs investigation. Passing mocked audio tests cannot clear an audible-output problem. A failed browser download test can expose a real browser capability issue even if serialization passes. A token contrast pass does not excuse a low-contrast rendered control. Fix the cause and rerun the affected suite; logs from earlier verification runs are kept in [verification/](verification/).
+A failed import test means validation or preservation is broken; do not relax the schema merely to accept a fixture. A failed parser test means the generated musical subset needs investigation. Passing mocked audio tests cannot clear an audible-output problem. A failed browser download test can expose a real browser capability issue even if serialization passes. A token contrast pass does not excuse a low-contrast rendered control. Fix the cause and rerun the affected suite.
 
 ## Coverage of later GUI requirements
 
@@ -206,15 +206,15 @@ In this mode the fixture serves the real Vite middleware into Playwright request
 
 The 125%/150% automated checks use CSS content scaling, not the browser's native zoom setting. Both real browser zoom and actual assistive-technology use remain manual.
 
-Run the complete checklist in [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md), plus the sample/network/device procedures in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md). Record the new results separately from Mateo's baseline 73-check review.
+The matching manual checks are Parts 1 and 2 of [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
 
 ### GUI-R01–R13: refinement
 
-The current acceptance map is in [docs/GUI_REFINEMENT.md](docs/GUI_REFINEMENT.md). Component tests are tests/components/Refinement.test.tsx; browser cases are tests/e2e/refinement.spec.ts. Coverage includes sample states and code/preview preservation, toolbar Clear/cancel/Undo/focus, track counts through files/history, headings, large menu targets, code-strip interaction, both themes, readable headers and real vs phantom overflow.
+Each requirement is listed in [Changelog.md](Changelog.md). Component tests are tests/components/Refinement.test.tsx; browser cases are tests/e2e/refinement.spec.ts. Coverage includes sample states and code/preview preservation, toolbar Clear/cancel/Undo/focus, track counts through files/history, headings, large menu targets, code-strip interaction, both themes, readable headers and real vs phantom overflow.
 
 At 1440px the grid must have zero extra scroll range. Narrow/long-content tests require positive scroll ranges and prove that the final drum step and last section remain reachable. This prevents hiding inaccessible content to make a scrollbar disappear. Sample-help tests cover focus, Escape and reactivation. Clear confirmation focuses Undo because Clear becomes disabled after reset.
 
-New manual procedures are in [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_REFINEMENT.md).
+The matching manual checks are Part 4 of [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
 
 ### GUI-R14 and GUI-R15: seeking and following
 
@@ -227,11 +227,11 @@ New manual procedures are in [tests/manual/GUI_REFINEMENT.md](tests/manual/GUI_R
 
 The five new browser transport cases include an actual 128-position, 4096-bar arrangement. Its 400px/640px viewport checks are responsive-width proxies, not a native 200% zoom claim. Existing 125%/150% scaling checks remain separate.
 
-Real-audio JSON evidence is in verification/refinement-real-audio-seek.json and refinement-real-chord-seek.json. The audio-node probe is installed only by the tests. Zero-gain destination connections used by Superdough's silent end-event timers are excluded from the audible-output-root count. One AudioContext is reused; after seeking the old output becomes silent. Selected second-bar notes and G-major chord pitch classes differ from the first bar, with simultaneous starts and remaining held durations. A measured half-second interval at 60 BPM advances about 0.125 cycles. The test also compares the adapter cursor against the scheduled audio onset.
+Each real-audio test writes its raw measurements as a JSON file in Playwright's `test-results/` folder. The audio-node probe is installed only by the tests. Zero-gain destination connections used by Superdough's silent end-event timers are excluded from the audible-output-root count. One AudioContext is reused; after seeking the old output becomes silent. Selected second-bar notes and G-major chord pitch classes differ from the first bar, with simultaneous starts and remaining held durations. A measured half-second interval at 60 BPM advances about 0.125 cycles. The test also compares the adapter cursor against the scheduled audio onset.
 
 These tests demonstrate real scheduling and a nonzero audio graph, not sound heard by a human. The drum WAV is a deterministic synthetic fixture passed through the real decoder/sampler. It is not evidence that remote production drums, piano or VCSL files loaded. No mock adapter is used in those two transport audio cases.
 
-The complete new listening and interaction procedure is tests/manual/PLAYBACK_TRANSPORT.md. Run it as well as GUI_REFINEMENT.md and the original 73-check GUI_REGRESSION.md; record new results for this build.
+The matching listening checks are Part 3 of [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
 
 ### GUI-R16–R24: toolbar, timeline, chords and reordering
 
@@ -243,14 +243,14 @@ All earlier tests are retained. A few expectations were deliberately changed for
 | R17 complete shelf order        | components/V4, e2e/v4                                                                                    | Catalog audition/discovery        |
 | R18 bounded truthful activity   | model/v4 density/holds/masks/mute/solo/gain/long-song; e2e/v4 seek/theme                                 | Visual clarity/native zoom        |
 | R19 exact read-only chords      | model/v4 real voicing/rhythm/range; components/V4 source/history; e2e/v4 rectangles vs oscillator events | Catalog listening and AT          |
-| R21 unchanged onboarding        | Retained guide tests; preservation hash comparison                                                       | Beginner comprehension            |
+| R21 unchanged onboarding        | Retained guide tests                                                                                     | Beginner comprehension            |
 | R22 empty rest code             | model/v4 every catalog sound/parser; components/V4; e2e/v4 real silent engine                            | External REPL/catalog audition    |
 | R23 single-step reorder         | model/v4 identity/data; components/V4 Undo/Redo; e2e/v4 pointer/keyboard/Tab/cancel/live phase           | Touch/autoscroll feel/stress      |
 | R24 full-height code button     | e2e/v4 resize/whole-strip/keyboard; retained responsive tests                                            | Native zoom/mobile devices        |
 
 Pure chord tests use real core/mini/tonal; only an unused Kabelsalat export is mocked for Node module compatibility, and the mock throws if instantiated. Component audio/projection mocks are explicit. Real-engine browser cases verify no AudioContext from viewing, matching chord pitches/onsets, one context, no duplicate voices, and no oscillators for silent mixed tracks. They do not assert human-heard audio or remote samples. Existing real transport/mobile tests were rerun.
 
-Before/after screenshots for these changes are in [docs/screenshots](docs/screenshots) (produced with scripts/capture-v4.mjs).
+The matching manual checks are Part 5 of [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md). Screenshots of the current build are in [docs/screenshots](docs/screenshots) (`npm run build`, then `node scripts/capture-screenshots.mjs`).
 
 ### GUI-R25: single playback and Repeat
 

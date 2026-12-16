@@ -199,7 +199,7 @@ test('R19: real audio voices match the preview exactly and opening Notes creates
   await page.getByRole('button', { name: 'Stop', exact: true }).click();
   await expect(page.getByRole('alert')).toHaveCount(0);
   await writeFile(
-    'verification/v4-chord-audio.json',
+    test.info().outputPath('v4-chord-audio.json'),
     JSON.stringify(
       {
         expected,
