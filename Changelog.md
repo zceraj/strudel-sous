@@ -529,7 +529,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** Whole-song playback plays once from the selected position by default. At the end, the player stops the audio and shows the full duration, and the next Play starts again from bar 1. A **Repeat** button beside Save draft restores continuous playback and can be toggled mid-song without restarting audio. Section loops keep repeating regardless. Repeat is a session preference: it is not saved and defaults to off on reload.
 
-**Reason:** ** TO-DO: Write out reasoning **
+**Reason:** Songs can sometimes be played on loop – making it hard for people to tell when they have ended. Playing once option stops songs at the end. Alternatively, Repeat lets you decide when you wish songs to play continuously.
 
 **Implementation:** The playback adapter filters next-pass events before Strudel schedules them (tests/model/songBoundary.test.ts). The existing audio clock detects completion, and the existing Stop path disconnects the audio. Exported programs and saved compositions keep their format and contents.
 
@@ -541,6 +541,6 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** A sun/moon button in the top bar switches between light and dark. The choice is saved in the browser and applied before the first paint, so there is no flash of the wrong theme. On a first visit, or when storage is blocked, the system setting is still used. Both themes keep the I9 contrast checks (tests/native/contrast.test.mjs, tests/e2e/accessibility.spec.ts). The theme is a view preference and never enters the composition, its files or Undo history.
 
-**Reason:** ** TO-DO: Write out reasoning **
+**Reason:** Users can select a theme to customise their environment (without altering computer settings). Preferences are stored on the machine ensuring uniformity – irrespective of whether users login or not.
 
 **Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.
