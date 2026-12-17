@@ -23,6 +23,7 @@ Open **Project â†’ Load example** on the [live site](https://zceraj.github.
 - **Pocket pastry:** The original three-track beginner starter with drums, bass, and piano, at 104 BPM.
 
 After loading, press **Play**, explore the arrangement, try **Mute/Solo**, or edit individual track patterns. The browser may need a click to enable audio, and some samples require an internet connection on first playback. See [Instructions.md](Instructions.md) for steps.
+
 ## Composer
 
 - Click or drag instruments to add tracks. Guitar leads the searchable shelf; Mallets & Bells are last. Select a track to edit it and highlight its code, including valid silent code for empty instruments.

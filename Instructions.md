@@ -95,6 +95,7 @@ To hear a complete song without first creating one:
 5. Press **Play** to hear the example. Open Tracks or the section timeline to inspect, edit, mute, solo, or seek within the composition. Whole-song **Repeat** is off by default.
 
 The examples are ordinary editable compositions, not prerecorded audio. They use the same Strudel engine as user-created songs. The first playback of sampled instruments may require downloading sounds over the internet. To load your own exported music, use **Project â†’ Import JSON** instead.
+
 ## Quick tour: make your first beat
 
 1. Click **Drum Kit** on the sound shelf. Its drum grid opens below the tracks.

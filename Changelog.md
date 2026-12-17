@@ -554,6 +554,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 **Reason:** A visible theme control lets people choose light or dark appearance without changing operating-system settings or creating an account. The preference is saved in this browser’s local storage for the site; it is not synced across browsers or devices.
 
 **Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.
+
 ## Built-in example composition picker â€” 2026-12-16
 
 **Change:** Expanded the existing Load example feature to support three selectable compositions: Pocket pastry, Groove Build Drop, and Beyond the Horizon.
