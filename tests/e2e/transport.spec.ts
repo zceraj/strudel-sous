@@ -268,7 +268,7 @@ test.describe('real Strudel seeking', () => {
     expect(errors).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
     await writeFile(
-      'verification/refinement-real-audio-seek.json',
+      test.info().outputPath('refinement-real-audio-seek.json'),
       JSON.stringify(
         { first, audible, next, sync, errors, fixture: 'real generated notes and drums; local synthetic WAV' },
         null,
@@ -357,7 +357,7 @@ test.describe('real Strudel seeking', () => {
     expect(errors).toEqual([]);
     await expect(page.getByRole('alert')).toHaveCount(0);
     await writeFile(
-      'verification/refinement-real-chord-seek.json',
+      test.info().outputPath('refinement-real-chord-seek.json'),
       JSON.stringify(
         { held, tempo: { bpm: 60, cycleA: a, cycleB: b, delta: b - a }, final: await probe(page), errors },
         null,
@@ -417,7 +417,7 @@ test('GUI-R25: real playback schedules the final hit, blocks the next pass, disc
   expect(afterToggle.contexts).toBe(1);
   expect(afterToggle.disconnects).toBeGreaterThan(repeating.disconnects);
   await writeFile(
-    'verification/r25-audio.json',
+    test.info().outputPath('r25-audio.json'),
     JSON.stringify({ completed, repeating, afterToggle, notes: all }, null, 2),
   );
 });

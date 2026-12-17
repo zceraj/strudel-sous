@@ -12,8 +12,6 @@
 
 ## GUI redesign — 2026-12-08
 
-**Direction:** Modern & Playful. This revision preserves the final composer's model, controllers, generated-code semantics and version-1 file format.
-
 - Consolidated header/file actions and persistent transport; moved rare project and track commands into keyboard-operable disclosures, with portal positioning, outside dismissal and focus return.
 - Added searchable/collapsible instrument families and tactile family icons, keeping every existing instrument, click and drag workflow.
 - Compacted arrangement and track rows. Numbered bar participation has a shape/pattern distinction from global Mute/Solo. Added copy vs reuse and shared-pattern explanations.
@@ -23,15 +21,13 @@
 - Widened the read-only code panel, added horizontal scrolling and optional wrapping, and preserved exact code export/highlighting.
 - Retained light/dark system themes, improved tokens, focus and smaller-screen organization; kept reduced-motion and forced-colors support.
 - Retained all 207 baseline Vitest tests and extended them with 8 redesign tests; extended 29 browser tests with 9 redesign checks. Updated helpers for the new menus/categories. Added a socket-free Vite/Playwright adapter for restricted environments.
-- Added actual production before/after screenshots, redesign architecture/acceptance notes, verification logs and a complete manual regression checklist.
+- Added screenshots, architecture notes and a complete manual regression checklist.
 
-**Feedback provenance:** A prior team-reported baseline review recorded 72 of 73 manual checks as passing and one tutorial-clarity concern, with no confirmed functional failure. These are reported baseline results, not results of the redesigned or final build; the original completed check-by-check results were not independently reverified in this changelog audit. No new human usability study is claimed. GUI1–GUI9 and their verification limits are described in Testing.md and verification/REDESIGN_RESULTS.md.
+**Feedback provenance:** A prior team-reported baseline review recorded 72 of 73 manual checks as passing and one tutorial-clarity concern, with no confirmed functional failure. These are reported baseline results, not results of the redesigned or final build; the original completed check-by-check results were not independently reverified in this changelog audit. No new human usability study is claimed. GUI1–GUI9 and their tests are described in Testing.md.
 
-**Scope:** No community/authentication/library features, new effects, master volume, audio export or editable-code parser were introduced. Copy sections duplicates participation/length, while track patterns remain shared; reuse references the same section. This makes the existing behavior explicit.
+**Scope:** Per professor advice and recommendation, the scope was shrunk so there are no community/authentication/library features. There are also no new effects, audio export or editable-code parser.
 
-Each entry is dated by when the change was implemented. The requirement changes below were implemented on **2026-12-07**, following the professor's scope feedback. The original Requirements Specification is unchanged; it remains the reference these entries are measured against. Original requirement sentences below are transcribed from that PDF; table priorities are described separately.
-
-The final scope follows the professor: composition first, with no accounts, community publishing or full project library. Baseline snapshot: eabb7a7481830b1a46b64853eaeaf5af1b476811. Requirements not listed as changed retain their original intent: F6–F9, F13, D4, I1, I3, I10, C1–C4. Their implementation/test mapping is in Testing.md. N1–N6 are new ids without collisions.
+The entries below list every change to our Requirements Specification. Most were implemented on 2026-12-07, after the professor's scope feedback. Each entry quotes the original requirement and explains what changed and why. Requirements not listed here were built as written: F6–F9, F13, D4, I1, I3, I10 and C1–C4. N1–N6 are new requirements added during implementation. [Testing.md](Testing.md) maps every requirement to its tests.
 
 ## F1 — 2026-12-07
 
@@ -449,7 +445,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** Remove only obsolete scope placeholders, preserve musical tests and mobile context tests, add model/file/history/guide/adapter/contrast/focus cases, and provide all required root docs.
 
-**Reason:** A test map must describe the actual product. Removed requirements are not passing tests. Full suite execution results, including externally run Chromium checks and setup limitations, are recorded in verification/RESULTS.md.
+**Reason:** A test map must describe the actual product. Removed requirements are not passing tests.
 
 ## GUI1–GUI9 — 2026-12-08 acceptance revisions
 
@@ -469,7 +465,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 ## Targeted GUI refinement — 2026-12-08
 
-**Change:** Implemented GUI-R01–R13 while preserving the original composition model, sound mappings, schema and architecture. Exact sizes are design targets; full test/verification limits are in verification/REFINEMENT_RESULTS.md.
+**Change:** Implemented GUI-R01–R13 while preserving the original composition model, sound mappings, schema and architecture. Exact sizes are design targets; their tests are in Testing.md.
 
 | ID      | Original                                                      | Revised                                                                                              | Reason                                                 | Verification                                                      |
 | ------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------- |
@@ -511,7 +507,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Original:** V3 passed automated suites, but toolbar grouping, instrument discovery, timeline visualization, chord/note visibility, empty code and track movement needed targeted improvements.
 
-**Revised:** All nine requirements implemented without new product scope or file migration. Detailed criteria are in docs/GUI_V4.md.
+**Revised:** All nine requirements implemented without new product scope or file migration. Each is listed in the table below.
 
 | ID  | Original                          | Revised                                                                              | Reason / verification                                                     |
 | --- | --------------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
@@ -555,9 +551,11 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.
 
-## Built-in example composition picker â€” 2026-12-16
+## Built-in example composition picker — 2026-12-16
 
 **Change:** Expanded the existing Load example feature to support three selectable compositions: Pocket pastry, Groove Build Drop, and Beyond the Horizon.
+
+**Original:** Load example always replaced the workspace with one built-in song, the three-track Pocket pastry starter.
 
 **Revised:** Beyond the Horizon is selected by default. Users can choose an example through the Project menu, confirm replacement of the current composition, and explore or edit the loaded tracks and arrangement. The existing Undo functionality is preserved.
 

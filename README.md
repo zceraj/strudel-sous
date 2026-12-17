@@ -12,11 +12,10 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - **Run it locally:** [Instructions.md](Instructions.md)
 - **Evidence and test commands:** [Testing.md](Testing.md)
 - **Scope decisions:** [Changelog.md](Changelog.md)
-- **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md)
 
 ## Try the included compositions
 
-Open **Project â†’ Load example** on the [live site](https://zceraj.github.io/strudel-sous/) to choose a ready-made, editable song. **Beyond the Horizon** is selected initially; you can choose a different example before confirming. Loading an example asks for confirmation and can be undone. Your own JSON files can still be opened through **Project â†’ Import JSON**.
+Open **Project → Load example** on the [live site](https://zceraj.github.io/strudel-sous/) to choose a ready-made, editable song. **Beyond the Horizon** is selected initially; you can choose a different example before confirming. Loading an example asks for confirmation and can be undone. Your own JSON files can still be opened through **Project → Import JSON**.
 
 - **Beyond the Horizon:** A melodic electronic composition at 126 BPM with 10 tracks and five sections (Intro, Verse, Build, Drop, Outro), about 91 seconds long.
 - **Groove Build Drop:** A shorter dance demo at 130 BPM with 10 tracks and five sections, about 37 seconds long.
@@ -36,11 +35,11 @@ After loading, press **Play**, explore the arrangement, try **Mute/Solo**, or ed
 - Save one local draft, export/import versioned JSON, copy code or download the exact shown program as .strudel. No full project library.
 - Purple branding, instrument-family colours, explicit hit markers, accessible control names, visible focus, smaller-screen layouts, reduced-motion support, and light and dark themes. The sun/moon button in the top bar switches between them and remembers the choice; the first visit follows the system setting.
 
-The app is deployed to GitHub Pages from `main` on every push. A 73-check manual review of the composer (72 passes; one tutorial-clarity concern, which led to the current guide) is recorded in [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md).
+The app is deployed to GitHub Pages from `main` on every push. A 73-check manual review of the composer (72 passes; one tutorial-clarity concern, which led to the current guide) is the basis of the manual checklist in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
 
-The V4 transport puts Undo/Redo at the left and one Save draft beside right-side Play/Stop; Tempo stays horizontal. The first-use guide is unchanged. The redesigned studio has a compact persistent transport; a searchable, collapsible sound shelf; compact track menus; numbered per-bar participation; a 16-step drum ruler with beat groups; labeled piano keys; slider-backed synth dials showing real values; and optional code wrapping. Help is a contextual, five-tip guide that opens a real drum editor and marks Kick steps 1 and 9. Project contains import/export and Load example. Clear workspace is next to Undo/Redo in the persistent transport; Cancel returns to Clear and confirmed clearing focuses Undo.
+The transport puts Undo/Redo at the left and one Save draft beside right-side Play/Stop; Tempo stays horizontal. The first-use guide is unchanged. The redesigned studio has a compact persistent transport; a searchable, collapsible sound shelf; compact track menus; numbered per-bar participation; a 16-step drum ruler with beat groups; labeled piano keys; slider-backed synth dials showing real values; and optional code wrapping. Help is a contextual, five-tip guide that opens a real drum editor and marks Kick steps 1 and 9. Project contains import/export and Load example. Clear workspace is next to Undo/Redo in the persistent transport; Cancel returns to Clear and confirmed clearing focuses Undo.
 
-See [docs/GUI_V4.md](docs/GUI_V4.md) for GUI-R16-R24 decisions and [tests/manual/V4_REGRESSION.md](tests/manual/V4_REGRESSION.md) for the new human regression procedure. See [docs/GUI_REFINEMENT.md](docs/GUI_REFINEMENT.md) for earlier refinement decisions and acceptance criteria, [docs/GUI_REDESIGN.md](docs/GUI_REDESIGN.md) for design decisions and traceability, and [tests/manual/GUI_REGRESSION.md](tests/manual/GUI_REGRESSION.md) for the final human regression procedure. Before/after production screenshots are in [docs/screenshots](docs/screenshots).
+Screenshots of the current build (dark, light, chords, notes, medium width and phone) are in [docs/screenshots](docs/screenshots).
 
 ## Architecture and rationale
 
@@ -104,21 +103,20 @@ The JSON envelope contains format, version, savedAt and a validated Project. Cod
 
 ## Source map
 
-| Path                            | Responsibility                                                                                  |
-| ------------------------------- | ----------------------------------------------------------------------------------------------- |
-| src/model/                      | Catalogs, types, project/song transformations, code generation, validation, starter composition |
-| src/controller/                 | Project/history/draft lifecycle, audio scheduling adapter, previews and downloads               |
-| src/components/                 | Existing musical editors plus file actions, guide, confirmations and polished layout            |
-| tests/model/, tests/components/ | Vitest, React Testing Library and the real Strudel mini-notation parser                         |
-| tests/native/                   | Node-only model, mocked adapter and contrast-token checks                                       |
-| tests/e2e/                      | Playwright workspace, files, keyboard/focus and mobile audio-context tests                      |
-| tests/manual/                   | Listening, sample audition, cross-browser and beginner evaluation procedures                    |
-| .github/workflows/ci.yml        | Lint, format, types, unit, browser tests, Pages build and existing deployment workflow          |
-| tests/helpers/                  | strudelSyntax.ts: runs generated programs against Strudel's real mini-notation parser           |
-| docs/                           | Architecture state diagrams, design decisions, playback transport notes, screenshots            |
-| scripts/                        | Screenshot capture, production-build checks and the loader used by the native Node tests        |
-| verification/                   | Logs and results from earlier test, build and audit runs                                        |
-| index.html, vite.config.ts      | App entry (applies the saved theme before first paint) and Vite/Vitest configuration            |
+| Path                            | Responsibility                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------------ |
+| src/model/                      | Catalogs, types, project/song transformations, code generation, validation, example compositions |
+| src/controller/                 | Project/history/draft lifecycle, audio scheduling adapter, previews and downloads                |
+| src/components/                 | Existing musical editors plus file actions, guide, confirmations and polished layout             |
+| tests/model/, tests/components/ | Vitest, React Testing Library and the real Strudel mini-notation parser                          |
+| tests/native/                   | Node-only model, mocked adapter and contrast-token checks                                        |
+| tests/e2e/                      | Playwright workspace, files, keyboard/focus and mobile audio-context tests                       |
+| tests/manual/MANUAL_TESTS.md    | Listening, sample audition, cross-browser and beginner evaluation checklist                      |
+| .github/workflows/ci.yml        | Lint, format, types, unit, browser tests, Pages build and existing deployment workflow           |
+| tests/helpers/                  | strudelSyntax.ts: runs generated programs against Strudel's real mini-notation parser            |
+| docs/                           | Architecture state diagrams, playback transport notes, dependency audit, screenshots             |
+| scripts/                        | Screenshot capture, production-build checks and the loader used by the native Node tests         |
+| index.html, vite.config.ts      | App entry (applies the saved theme before first paint) and Vite/Vitest configuration             |
 
 ## Evolution and limits
 
@@ -132,8 +130,8 @@ Strudel is the underlying music engine: [strudel.cc](https://strudel.cc). API re
 
 GUI-R01-R15 add thin themed scrollbars, readable beat/step labels, aligned Drum type and Sample columns, keyboard/hover Sample help, Single sound vs not-in-kit states, measured overflow corrections, a full lavender code-strip button, larger track options, readable participation instructions and a live track count. Redundant Workspace navigation and the fixed 4/4 display are removed. Musical timing remains four beats per bar. Song playback adds actual audio seeking, a draggable/keyboard seek range, section/bar navigation, current/total one-pass duration and Start. Tracks follow the playing section by default; Follow playback or selecting an editing section lets you inspect another section. Stop retains the cursor; changing song/section-loop scope resets it.
 
-The example-picker build passed 268 unit/component tests, 29 native tests and 68 Chromium tests (365 total). See [Testing.md](Testing.md) for what they cover and which checks remain manual.
+The final build passes 268 unit/component tests, 29 native tests and 68 Chromium tests (365 total). See [Testing.md](Testing.md) for what they cover and which checks remain manual.
 
 **Five development-tool vulnerabilities remain open.** Fresh online audits succeeded on December 13: full audit reports 1 low, 1 moderate and 3 critical package findings; production-only audit reports zero. Affected packages are cross-spawn, tinypool/Vitest, @vitest/mocker and nested minimatch. No dependency or lockfile migration was made in this focused revision. Fresh source-only online npm ci and build now succeed; the older DNS limitation is historical. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md) for findings, exposure and follow-up commands.
 
-Manual acceptance procedures are in [tests/manual/](tests/manual/); logs from earlier verification runs are kept in [verification/](verification/).
+Manual acceptance procedures are in [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md).
