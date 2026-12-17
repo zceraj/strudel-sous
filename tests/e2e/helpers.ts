@@ -32,9 +32,13 @@ export async function stubAudio(page: Page) {
     }),
   );
 }
-export async function loadExample(page: Page) {
+export async function loadExample(page: Page, name = 'Pocket pastry') {
   await projectMenu(page);
   await page.getByRole('button', { name: /^Load example/ }).click();
+  await page
+    .getByRole('dialog')
+    .getByRole('radio', { name: new RegExp('^' + name) })
+    .check();
   await page.getByRole('dialog').getByRole('button', { name: 'Load example', exact: true }).click();
   await expect(page.getByTestId('track')).toHaveCount(3);
 }

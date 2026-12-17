@@ -1,0 +1,1375 @@
+{
+  "format": "strudel-sous",
+  "version": 1,
+  "savedAt": "2026-12-17T02:37:31.255Z",
+  "project": {
+    "name": "Beyond the Horizon",
+    "bpm": 126,
+    "tracks": [
+      {
+        "id": "kick",
+        "name": "Pulse kick",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 0.44,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "bd",
+            "variant": 0,
+            "steps": [
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "clap",
+        "name": "Wide clap",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 0.4,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "cp",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hats",
+        "name": "Shimmer hats",
+        "bars": 2,
+        "muted": false,
+        "solo": false,
+        "volume": 0.35,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "oh",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "piece": "hh",
+            "variant": 0,
+            "steps": [
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "id": "perc",
+        "name": "Syncopated percussion",
+        "bars": 2,
+        "muted": false,
+        "solo": false,
+        "volume": 0.45,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "rim",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bass",
+        "name": "Driving bass",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.45,
+        "type": "instrument",
+        "instrument": "synthbass",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 2,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 33,
+            "step": 2,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 6,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 10,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 14,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 18,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 22,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 26,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 30,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 34,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 38,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 42,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 46,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 50,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 54,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 58,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 62,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 66,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 70,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 74,
+            "len": 2
+          },
+          {
+            "midi": 33,
+            "step": 78,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 82,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 86,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 90,
+            "len": 2
+          },
+          {
+            "midi": 41,
+            "step": 94,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 98,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 102,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 106,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 110,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 114,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 118,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 122,
+            "len": 2
+          },
+          {
+            "midi": 43,
+            "step": 126,
+            "len": 2
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "piano",
+        "name": "Horizon piano",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.45,
+        "type": "instrument",
+        "instrument": "piano",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 3,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 57,
+            "step": 0,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 3,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 6,
+            "len": 2
+          },
+          {
+            "midi": 71,
+            "step": 8,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 12,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 15,
+            "len": 1
+          },
+          {
+            "midi": 53,
+            "step": 16,
+            "len": 4
+          },
+          {
+            "midi": 60,
+            "step": 19,
+            "len": 3
+          },
+          {
+            "midi": 57,
+            "step": 22,
+            "len": 2
+          },
+          {
+            "midi": 64,
+            "step": 24,
+            "len": 4
+          },
+          {
+            "midi": 60,
+            "step": 28,
+            "len": 3
+          },
+          {
+            "midi": 57,
+            "step": 31,
+            "len": 1
+          },
+          {
+            "midi": 55,
+            "step": 32,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 35,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 38,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 40,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 44,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 47,
+            "len": 1
+          },
+          {
+            "midi": 55,
+            "step": 48,
+            "len": 4
+          },
+          {
+            "midi": 62,
+            "step": 51,
+            "len": 3
+          },
+          {
+            "midi": 59,
+            "step": 54,
+            "len": 2
+          },
+          {
+            "midi": 69,
+            "step": 56,
+            "len": 4
+          },
+          {
+            "midi": 62,
+            "step": 60,
+            "len": 3
+          },
+          {
+            "midi": 59,
+            "step": 63,
+            "len": 1
+          },
+          {
+            "midi": 57,
+            "step": 64,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 67,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 70,
+            "len": 2
+          },
+          {
+            "midi": 71,
+            "step": 72,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 76,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 79,
+            "len": 1
+          },
+          {
+            "midi": 53,
+            "step": 80,
+            "len": 4
+          },
+          {
+            "midi": 60,
+            "step": 83,
+            "len": 3
+          },
+          {
+            "midi": 57,
+            "step": 86,
+            "len": 2
+          },
+          {
+            "midi": 64,
+            "step": 88,
+            "len": 4
+          },
+          {
+            "midi": 60,
+            "step": 92,
+            "len": 3
+          },
+          {
+            "midi": 57,
+            "step": 95,
+            "len": 1
+          },
+          {
+            "midi": 55,
+            "step": 96,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 99,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 102,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 104,
+            "len": 4
+          },
+          {
+            "midi": 64,
+            "step": 108,
+            "len": 3
+          },
+          {
+            "midi": 60,
+            "step": 111,
+            "len": 1
+          },
+          {
+            "midi": 55,
+            "step": 112,
+            "len": 4
+          },
+          {
+            "midi": 62,
+            "step": 115,
+            "len": 3
+          },
+          {
+            "midi": 59,
+            "step": 118,
+            "len": 2
+          },
+          {
+            "midi": 69,
+            "step": 120,
+            "len": 4
+          },
+          {
+            "midi": 62,
+            "step": 124,
+            "len": 3
+          },
+          {
+            "midi": 59,
+            "step": 127,
+            "len": 1
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "offbeat",
+        "range": 5
+      },
+      {
+        "id": "pad",
+        "name": "Open sky harmony",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.5,
+        "type": "instrument",
+        "instrument": "softsynth",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 3,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 57,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 64,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 53,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 57,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 55,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 64,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 55,
+            "step": 48,
+            "len": 16
+          },
+          {
+            "midi": 59,
+            "step": 48,
+            "len": 16
+          },
+          {
+            "midi": 62,
+            "step": 48,
+            "len": 16
+          },
+          {
+            "midi": 57,
+            "step": 64,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 64,
+            "len": 16
+          },
+          {
+            "midi": 64,
+            "step": 64,
+            "len": 16
+          },
+          {
+            "midi": 53,
+            "step": 80,
+            "len": 16
+          },
+          {
+            "midi": 57,
+            "step": 80,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 80,
+            "len": 16
+          },
+          {
+            "midi": 55,
+            "step": 96,
+            "len": 16
+          },
+          {
+            "midi": 60,
+            "step": 96,
+            "len": 16
+          },
+          {
+            "midi": 64,
+            "step": 96,
+            "len": 16
+          },
+          {
+            "midi": 55,
+            "step": 112,
+            "len": 16
+          },
+          {
+            "midi": 59,
+            "step": 112,
+            "len": 16
+          },
+          {
+            "midi": 62,
+            "step": 112,
+            "len": 16
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "hold",
+        "range": 5
+      },
+      {
+        "id": "pluck",
+        "name": "Glassy arpeggio",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.4,
+        "type": "instrument",
+        "instrument": "vibraphone",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 4,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 69,
+            "step": 2,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 6,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 10,
+            "len": 2
+          },
+          {
+            "midi": 83,
+            "step": 14,
+            "len": 2
+          },
+          {
+            "midi": 65,
+            "step": 18,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 22,
+            "len": 2
+          },
+          {
+            "midi": 69,
+            "step": 26,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 30,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 34,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 38,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 42,
+            "len": 2
+          },
+          {
+            "midi": 79,
+            "step": 46,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 50,
+            "len": 2
+          },
+          {
+            "midi": 74,
+            "step": 54,
+            "len": 2
+          },
+          {
+            "midi": 71,
+            "step": 58,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 62,
+            "len": 2
+          },
+          {
+            "midi": 69,
+            "step": 66,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 70,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 74,
+            "len": 2
+          },
+          {
+            "midi": 83,
+            "step": 78,
+            "len": 2
+          },
+          {
+            "midi": 65,
+            "step": 82,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 86,
+            "len": 2
+          },
+          {
+            "midi": 69,
+            "step": 90,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 94,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 98,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 102,
+            "len": 2
+          },
+          {
+            "midi": 72,
+            "step": 106,
+            "len": 2
+          },
+          {
+            "midi": 79,
+            "step": 110,
+            "len": 2
+          },
+          {
+            "midi": 67,
+            "step": 114,
+            "len": 2
+          },
+          {
+            "midi": 74,
+            "step": 118,
+            "len": 2
+          },
+          {
+            "midi": 71,
+            "step": 122,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 126,
+            "len": 2
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "lead",
+        "name": "Beyond the Horizon hook",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.45,
+        "type": "instrument",
+        "instrument": "lead",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 5,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 76,
+            "step": 0,
+            "len": 4
+          },
+          {
+            "midi": 79,
+            "step": 6,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 8,
+            "len": 6
+          },
+          {
+            "midi": 79,
+            "step": 14,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 16,
+            "len": 6
+          },
+          {
+            "midi": 72,
+            "step": 24,
+            "len": 4
+          },
+          {
+            "midi": 74,
+            "step": 28,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 30,
+            "len": 2
+          },
+          {
+            "midi": 79,
+            "step": 32,
+            "len": 4
+          },
+          {
+            "midi": 76,
+            "step": 38,
+            "len": 2
+          },
+          {
+            "midi": 84,
+            "step": 40,
+            "len": 6
+          },
+          {
+            "midi": 83,
+            "step": 46,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 48,
+            "len": 4
+          },
+          {
+            "midi": 79,
+            "step": 52,
+            "len": 4
+          },
+          {
+            "midi": 74,
+            "step": 58,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 60,
+            "len": 4
+          },
+          {
+            "midi": 76,
+            "step": 64,
+            "len": 4
+          },
+          {
+            "midi": 79,
+            "step": 70,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 72,
+            "len": 6
+          },
+          {
+            "midi": 84,
+            "step": 78,
+            "len": 2
+          },
+          {
+            "midi": 81,
+            "step": 80,
+            "len": 6
+          },
+          {
+            "midi": 79,
+            "step": 88,
+            "len": 2
+          },
+          {
+            "midi": 76,
+            "step": 90,
+            "len": 4
+          },
+          {
+            "midi": 72,
+            "step": 94,
+            "len": 2
+          },
+          {
+            "midi": 79,
+            "step": 96,
+            "len": 4
+          },
+          {
+            "midi": 81,
+            "step": 102,
+            "len": 2
+          },
+          {
+            "midi": 84,
+            "step": 104,
+            "len": 4
+          },
+          {
+            "midi": 88,
+            "step": 108,
+            "len": 4
+          },
+          {
+            "midi": 86,
+            "step": 112,
+            "len": 4
+          },
+          {
+            "midi": 83,
+            "step": 116,
+            "len": 4
+          },
+          {
+            "midi": 81,
+            "step": 120,
+            "len": 6
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "counter",
+        "name": "Answer melody",
+        "bars": 8,
+        "muted": false,
+        "solo": false,
+        "volume": 0.45,
+        "type": "instrument",
+        "instrument": "puretone",
+        "mode": "notes",
+        "root": 9,
+        "scale": "minor",
+        "octave": 4,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 69,
+            "step": 4,
+            "len": 3
+          },
+          {
+            "midi": 72,
+            "step": 12,
+            "len": 3
+          },
+          {
+            "midi": 69,
+            "step": 20,
+            "len": 3
+          },
+          {
+            "midi": 65,
+            "step": 28,
+            "len": 3
+          },
+          {
+            "midi": 67,
+            "step": 36,
+            "len": 3
+          },
+          {
+            "midi": 72,
+            "step": 44,
+            "len": 3
+          },
+          {
+            "midi": 67,
+            "step": 52,
+            "len": 3
+          },
+          {
+            "midi": 71,
+            "step": 60,
+            "len": 3
+          },
+          {
+            "midi": 69,
+            "step": 68,
+            "len": 3
+          },
+          {
+            "midi": 72,
+            "step": 76,
+            "len": 3
+          },
+          {
+            "midi": 69,
+            "step": 84,
+            "len": 3
+          },
+          {
+            "midi": 65,
+            "step": 92,
+            "len": 3
+          },
+          {
+            "midi": 67,
+            "step": 100,
+            "len": 3
+          },
+          {
+            "midi": 72,
+            "step": 108,
+            "len": 3
+          },
+          {
+            "midi": 67,
+            "step": 116,
+            "len": 3
+          },
+          {
+            "midi": 71,
+            "step": 124,
+            "len": 3
+          }
+        ],
+        "chords": [],
+        "sevenths": true,
+        "style": "beats",
+        "range": 5
+      }
+    ],
+    "sections": [
+      {
+        "id": "horizon-0",
+        "name": "Intro",
+        "bars": 8,
+        "parts": {
+          "kick": [false, false, false, false, false, false, false, false],
+          "clap": [false, false, false, false, false, false, false, false],
+          "hats": [false, false, false, false, false, false, false, false],
+          "perc": [false, false, false, false, false, false, false, false],
+          "bass": [false, false, false, false, false, false, false, false],
+          "piano": [true, true, true, true, true, true, true, true],
+          "pad": [false, false, false, false, true, true, true, true],
+          "pluck": [false, false, false, false, true, true, true, true],
+          "lead": [false, false, false, false, false, false, false, false],
+          "counter": [false, false, false, false, false, false, false, false]
+        }
+      },
+      {
+        "id": "horizon-1",
+        "name": "Verse",
+        "bars": 8,
+        "parts": {
+          "kick": [true, true, true, true, true, true, true, true],
+          "clap": [false, false, false, false, false, false, false, false],
+          "hats": [false, false, false, false, true, true, true, true],
+          "perc": [false, false, false, false, false, false, false, false],
+          "bass": [true, true, true, true, true, true, true, true],
+          "piano": [true, true, true, true, true, true, true, true],
+          "pad": [true, true, true, true, true, true, true, true],
+          "pluck": [true, true, true, true, true, true, true, true],
+          "lead": [false, false, false, false, false, false, false, false],
+          "counter": [false, false, false, false, false, false, false, false]
+        }
+      },
+      {
+        "id": "horizon-2",
+        "name": "Build",
+        "bars": 8,
+        "parts": {
+          "kick": [false, false, false, false, true, true, true, false],
+          "clap": [false, false, false, false, true, true, true, false],
+          "hats": [true, true, true, true, true, true, true, true],
+          "perc": [false, false, false, false, true, true, true, false],
+          "bass": [false, false, false, false, false, false, false, false],
+          "piano": [true, true, true, true, true, true, true, true],
+          "pad": [true, true, true, true, true, true, true, true],
+          "pluck": [true, true, true, true, true, true, true, true],
+          "lead": [true, true, true, true, true, true, true, true],
+          "counter": [false, false, false, false, false, false, false, false]
+        }
+      },
+      {
+        "id": "horizon-3",
+        "name": "Drop",
+        "bars": 16,
+        "parts": {
+          "kick": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "clap": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "hats": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "perc": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "bass": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "piano": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "pad": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "pluck": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "lead": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true],
+          "counter": [
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true,
+            true
+          ]
+        }
+      },
+      {
+        "id": "horizon-4",
+        "name": "Outro",
+        "bars": 8,
+        "parts": {
+          "kick": [false, false, false, false, false, false, false, false],
+          "clap": [false, false, false, false, false, false, false, false],
+          "hats": [false, false, false, false, false, false, false, false],
+          "perc": [false, false, false, false, false, false, false, false],
+          "bass": [false, false, false, false, false, false, false, false],
+          "piano": [true, true, true, true, true, true, true, true],
+          "pad": [true, true, true, true, true, true, true, true],
+          "pluck": [false, false, false, false, false, false, false, false],
+          "lead": [false, false, false, false, true, true, true, true],
+          "counter": [true, true, true, true, true, true, true, true]
+        }
+      }
+    ],
+    "arrangement": ["horizon-0", "horizon-1", "horizon-2", "horizon-3", "horizon-4"]
+  }
+}
