@@ -39,7 +39,7 @@ npx playwright show-report                        # open the HTML report after a
 
 | Command             | A passing run ends with                     | Current result |
 | ------------------- | ------------------------------------------- | -------------- |
-| `npm test`          | `Test Files 12 passed` / `Tests 263 passed` | 263 passed     |
+| `npm test`          | `Test Files 15 passed` / `Tests 263 passed` | 263 passed     |
 | `npm run test:e2e`  | `66 passed`                                 | 66 passed      |
 | `npm run test:pure` | `ℹ pass 29` and `ℹ fail 0`                  | 29 passed      |
 
