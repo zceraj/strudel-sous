@@ -1,6 +1,10 @@
+/**
+ * Reusable accessible action menu for track and project commands, including keyboard dismissal and focus handling.
+ */
 import { useEffect, useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import Icon from './Icon';
+/** Reusable menu with dismissal and focus behavior for editing actions. */
 export default function ActionMenu({
   label,
   children,

@@ -1,3 +1,6 @@
+/**
+ * Playwright automation for capturing repeatable GUI screenshots used in project documentation.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';

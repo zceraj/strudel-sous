@@ -1,3 +1,6 @@
+/**
+ * Top-level studio layout. Connects project state, playback transport, selected editors, help, and generated code without storing music data in presentation components.
+ */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { compositionActivity } from '../model/activity';
 import { playbackBars, timelineSections } from '../controller/transport';
@@ -29,6 +32,7 @@ import TrackList from './TrackList';
 import './App.css';
 import './FinalPolish.css';
 
+/** Composes the full studio UI and wires model, transport, editors, arrangement, and generated code together. */
 export default function App() {
   const chrome = useRef<HTMLDivElement>(null);
   useEffect(() => {

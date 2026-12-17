@@ -1,3 +1,6 @@
+/**
+ * Shared confirmation dialog for destructive operations, with accessible dismissal and action buttons.
+ */
 import { useEffect, useRef } from 'react';
 
 interface Props {
@@ -7,6 +10,7 @@ interface Props {
   onConfirm: () => void;
   onCancel: () => void;
 }
+/** Accessible confirmation surface for actions that may discard or replace data. */
 export default function ConfirmDialog({ title, children, confirm, onConfirm, onCancel }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);

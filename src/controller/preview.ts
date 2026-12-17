@@ -24,6 +24,7 @@ function instrumentVoice(t: InstrumentTrack) {
   return inst.tones && t.tone > 0 ? { s: inst.sound, n: t.tone } : { s: inst.sound };
 }
 
+/** Plays selected MIDI notes immediately through the shared preview engine; used by piano roll and instrument editing. */
 export function previewNotes(t: InstrumentTrack, midis: number[], duration = 0.6) {
   const gain = (t.volume * 0.8) / Math.max(1, midis.length / 2);
   quiet(preview(midis.map((note) => ({ ...instrumentVoice(t), note, gain, duration }))));
@@ -44,6 +45,7 @@ export function chordPreviewNotes(t: InstrumentTrack, degree: number): number[] 
 
 export const previewChord = (t: InstrumentTrack, degree: number) => previewNotes(t, chordPreviewNotes(t, degree), 0.8);
 
+/** Auditions a drum sample in the currently selected kit without changing composition playback. */
 export function previewDrum(t: DrumTrack, row: DrumRow) {
   if (!kitCount(t.kit, row.piece)) return;
   const s = t.kit ? `${t.kit}_${row.piece}` : row.piece;

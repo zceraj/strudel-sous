@@ -1,3 +1,4 @@
+/* Generated-code panel sizing, collapse states, and narrow-screen layout. */
 .code-panel {
   grid-area: code;
   width: clamp(340px, 26vw, 480px);

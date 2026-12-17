@@ -1,3 +1,6 @@
+/**
+ * 16-step drum sequencer editor. Displays each drum row and forwards user changes without directly modifying shared project state.
+ */
 import { useState } from 'react';
 import { previewDrum } from '../controller/preview';
 import { DRUM_PIECES, STEPS_PER_BAR, emptySteps, kitCount, kitLabel, type DrumRow, type DrumTrack } from '../model';

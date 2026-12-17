@@ -1,3 +1,6 @@
+/**
+ * Arrangement editor. Manages song and section labels, section order, duplication, duration, and per-track participation.
+ */
 import {
   SECTION_BAR_OPTIONS,
   SECTION_NAMES,

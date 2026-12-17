@@ -1,3 +1,6 @@
+/**
+ * Local TypeScript declaration for the @strudel/web module used by dynamic audio loading.
+ */
 // @strudel/web ships without TypeScript types. Declare just what we use; see src/controller/strudelEngine.ts.
 declare module '@strudel/web' {
   export function initStrudel(options?: unknown): Promise<unknown> | unknown;

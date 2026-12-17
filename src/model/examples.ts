@@ -1,3 +1,6 @@
+/**
+ * Sample composition factory used by the Load example action and introductory demonstrations.
+ */
 import { createDrumTrack, createInstrumentTrack, createProject } from './project';
 import { addToSection } from './song';
 import type { Project } from './types';

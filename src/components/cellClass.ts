@@ -1,3 +1,6 @@
+/**
+ * Presentation helpers for step-cell CSS classes and the currently visible playback step.
+ */
 import { STEPS_PER_BEAT } from '../model';
 
 /** CSS classes for a step cell: on/off, every-other-beat shading, playhead. */

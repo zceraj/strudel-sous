@@ -1,3 +1,6 @@
+/**
+ * Project-level actions such as JSON import/export and example loading. Delegates validation and state changes to the project layer.
+ */
 import { useRef, useState } from 'react';
 import { downloadText } from '../controller/download';
 import { MAX_FILE_BYTES, parseProject, serializeProject, type Project } from '../model';
@@ -13,6 +16,7 @@ interface Props {
   onReplace: (p: Project) => void;
   onExample: () => void;
 }
+/** Exposes save/import/export/example actions; parsing and validation remain in the model layer. */
 export default function CompositionActions(p: Props) {
   const file = useRef<HTMLInputElement>(null);
   const request = useRef(0);

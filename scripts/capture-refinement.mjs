@@ -1,3 +1,6 @@
+/**
+ * Playwright screenshot utility for comparing specific refinement states of the studio interface.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';

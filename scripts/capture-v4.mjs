@@ -1,3 +1,6 @@
+/**
+ * Playwright screenshot utility for the historical V4 before/after UI comparison.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from '@playwright/test';

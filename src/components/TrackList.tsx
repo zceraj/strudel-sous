@@ -1,3 +1,6 @@
+/**
+ * Track overview, controls, and arrangement participation grid. Forwards edits via callbacks rather than mutating model objects.
+ */
 import { useMemo, useState, type CSSProperties } from 'react';
 import { useTrackReorder } from '../controller/useTrackReorder';
 import type { TrackChanges } from '../controller/useProject';

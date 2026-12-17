@@ -1,3 +1,6 @@
+/**
+ * Asynchronously projects chord definitions into individual notes using Strudel pattern evaluation for piano-roll reference and previews.
+ */
 import { CHORD_STYLES, chordProgression, type InstrumentTrack, type Note } from '../model';
 
 interface Hap {

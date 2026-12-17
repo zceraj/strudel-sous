@@ -1,3 +1,6 @@
+/**
+ * Instrument shelf for adding tracks. Groups instruments and exposes drag-and-drop or click-based creation.
+ */
 import { useState } from 'react';
 import { DRUM_KITS, INSTRUMENT_GROUPS } from '../model';
 import Icon, { type IconName } from './Icon';
@@ -64,6 +67,7 @@ const categories: ShelfGroup[] = [
   { ...strings, instruments: strings.instruments.filter((i) => i.id !== 'guitar') },
   ...['winds', 'mallets'].map((category) => INSTRUMENT_GROUPS.find((g) => g.category === category)!),
 ];
+/** Groups available sounds and reports selected or dragged instruments to the parent. */
 export default function Palette({ onAdd }: Props) {
   const [search, setSearch] = useState('');
   const [closed, setClosed] = useState<Record<string, boolean>>({ mallets: true, winds: true, strings: true });

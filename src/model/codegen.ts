@@ -1,3 +1,6 @@
+/**
+ * Pure Strudel program generator. Converts validated project tracks and song arrangement into runnable code.
+ */
 import {
   CHORD_SETS,
   CHORD_STYLES,

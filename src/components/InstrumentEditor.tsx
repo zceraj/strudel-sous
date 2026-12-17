@@ -1,3 +1,6 @@
+/**
+ * Pitched-instrument editing surface for chords, individual notes, sound options, and preview actions.
+ */
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { CHORD_RANGES, CHORD_STYLES, INSTRUMENTS, NOTE_NAMES, SCALES, type InstrumentTrack } from '../model';
 import { chordProjection, type ChordSource } from '../controller/chordProjection';

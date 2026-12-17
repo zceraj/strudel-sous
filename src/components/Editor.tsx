@@ -1,3 +1,6 @@
+/**
+ * Dispatches the selected track to the drum editor or pitched-instrument editor, keeping the main layout independent of track type.
+ */
 import type { PlayPosition } from '../controller/usePlayback';
 import type { TrackChanges } from '../controller/useProject';
 import type { Track } from '../model';

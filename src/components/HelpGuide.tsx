@@ -1,3 +1,6 @@
+/**
+ * Contextual first-run tutorial for composing and playing music; tracks guided steps separately from the composition itself.
+ */
 import type { Project, Track } from '../model';
 import { HELP_KEY } from '../controller/helpPreferences';
 import Icon from './Icon';
@@ -32,6 +35,7 @@ interface Props {
   onOpenDrums: () => void;
   onClose: () => void;
 }
+/** Provides a guided beginner walkthrough using the current project and selected editor context. */
 export default function HelpGuide({ project, selected, step, onStep, onOpenDrums, onClose }: Props) {
   const [title, detail] = lessons[step];
   const drums = project.tracks.find((t) => t.type === 'drums');

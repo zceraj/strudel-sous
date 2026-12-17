@@ -1,3 +1,6 @@
+/**
+ * Pure immutable track duplication and reordering utilities for the project model.
+ */
 import { createId } from './project';
 import type { Project } from './types';
 
@@ -18,6 +21,7 @@ export function duplicateTrack(p: Project, id: string): Project {
   };
 }
 
+/** Moves the selected track by one position while preserving the other tracks. */
 export function moveTrack(p: Project, id: string, by: -1 | 1): Project {
   const at = p.tracks.findIndex((t) => t.id === id);
   const to = at + by;

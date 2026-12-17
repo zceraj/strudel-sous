@@ -1,3 +1,4 @@
+/* Song timeline, progress, seek affordances, and responsive behavior. */
 .playback-timeline {
   border-top: 1px solid var(--line);
   padding-top: 12px;

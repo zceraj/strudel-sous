@@ -1,3 +1,6 @@
+/**
+ * Pure activity summaries used to visualize which tracks and time slots contain musical events.
+ */
 import { kitCount, STEPS_PER_BAR, styleHits } from './catalog';
 import { isSong, sectionById } from './song';
 import type { Project, Track } from './types';

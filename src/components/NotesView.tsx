@@ -1,3 +1,6 @@
+/**
+ * Piano-roll editor and read-only note viewer; maps notes and timing to selectable grid cells and keyboard controls.
+ */
 import { useEffect, useRef, useState } from 'react';
 import { previewNotes } from '../controller/preview';
 import {

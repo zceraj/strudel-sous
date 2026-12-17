@@ -1,3 +1,6 @@
+/**
+ * Pure conversions between arrangement sections, Strudel cycles/bars, seeking positions, and elapsed playback time.
+ */
 import { MAX_BARS, STEPS_PER_BAR, sectionById, songBars, type Project } from '../model';
 
 export const SEEK_STEP = 1 / STEPS_PER_BAR;
@@ -8,6 +11,7 @@ export interface TimelineSection {
   start: number;
   bars: number;
 }
+/** Maps the ordered song arrangement into contiguous cycle ranges for the playback timeline. */
 export function timelineSections(project: Project): TimelineSection[] {
   let start = 0;
   return project.arrangement.flatMap((id, index) => {
@@ -22,15 +26,18 @@ export const playbackBars = (p: Project, only?: { sectionId: string }) =>
   (only && sectionById(p, only.sectionId)?.bars) ||
   songBars(p) ||
   Math.max(1, ...p.tracks.map((t) => t.bars), p.tracks.length ? 0 : MAX_BARS);
+/** Wraps an arbitrary playback cycle into the current song or section length. */
 export function wrapCycle(cycle: number, bars: number): number {
   if (!Number.isFinite(cycle) || !Number.isFinite(bars) || bars <= 0) return 0;
   return ((cycle % bars) + bars) % bars;
 }
+/** Clamps a requested seek to a valid playable cycle; unlike playback progress, seeking must not wrap the endpoint unexpectedly. */
 export function seekCycle(cycle: number, bars: number): number {
   if (!Number.isFinite(cycle)) return 0;
   return Math.max(0, Math.min(Math.round(cycle / SEEK_STEP) * SEEK_STEP, Math.max(0, bars - SEEK_STEP)));
 }
 export const cycleSeconds = (cycle: number, bpm: number) => (cycle * 240) / bpm;
+/** Formats playback duration for the transport display. */
 export function formatPlaybackTime(seconds: number): string {
   const tenths = Math.floor(Math.max(0, seconds) * 10 + 1e-7),
     hours = Math.floor(tenths / 36000);

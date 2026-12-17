@@ -1,3 +1,4 @@
+/* Chord block timeline visuals and resize/selection affordances. */
 .chords-view {
   display: flex;
   flex-direction: column;
