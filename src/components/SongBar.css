@@ -1,3 +1,4 @@
+/* Song arrangement cards, section controls, and duration visuals. */
 .song-bar {
   display: flex;
   flex-direction: column;

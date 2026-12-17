@@ -43,3 +43,38 @@
     gap: 12px;
   }
 }
+
+/* Accessible in-dialog built-in composition selector. */
+.example-choices {
+  margin: 12px 0;
+  padding: 0;
+  border: 0;
+}
+.example-choices legend {
+  font-weight: 700;
+  margin-bottom: 8px;
+}
+.example-choice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+  padding: 9px 6px;
+  border-radius: 8px;
+}
+.example-choice:focus-within {
+  outline: 2px solid var(--focus-ring, currentColor);
+  outline-offset: 1px;
+}
+.example-choice input {
+  margin-top: 4px;
+  flex-shrink: 0;
+  accent-color: var(--accent, #8d65d6);
+}
+.example-choice span {
+  display: grid;
+  gap: 3px;
+}
+.example-choice small {
+  font-size: 0.85em;
+}

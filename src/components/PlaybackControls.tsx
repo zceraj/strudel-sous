@@ -1,3 +1,6 @@
+/**
+ * Transport toolbar for tempo, play/stop, whole-song Repeat, save, undo/redo, and clear confirmation. Playback logic stays in its controller.
+ */
 import { useRef, useState } from 'react';
 import ConfirmDialog from './ConfirmDialog';
 import Icon from './Icon';
@@ -24,6 +27,7 @@ interface Props {
   onClear: () => void;
   canClear: boolean;
 }
+/** Renders transport controls and user feedback. The Repeat toggle delegates to the playback hook; clearing requires confirmation and restores focus to Undo. */
 export default function PlaybackControls(p: Props) {
   const undo = useRef<HTMLButtonElement>(null);
   const [confirmClear, setConfirmClear] = useState(false);

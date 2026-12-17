@@ -1,3 +1,6 @@
+/**
+ * Node ESM registration hook that lets native Node tests import the TypeScript sources they exercise.
+ */
 // Node's TypeScript stripping lets pure model checks run even without downloaded npm dependencies.
 // This does not replace the TypeScript compiler, Strudel parser, React tests or browser tests.
 import { registerHooks, stripTypeScriptTypes } from 'node:module';

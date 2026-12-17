@@ -1,3 +1,6 @@
+/**
+ * React project controller. Owns composition state, undo/redo history, generated Strudel code, drafts, and persistent edits.
+ */
 import { useEffect, useMemo, useState } from 'react';
 import {
   addToSection,

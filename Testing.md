@@ -33,17 +33,17 @@ npx playwright test --headed                      # watch the browser
 npx playwright show-report                        # open the HTML report after a run
 ```
 
-`npm run test:e2e` starts the dev server on port 5173 itself. If another server is already using that port, Playwright reuses it. On Linux, use `npx playwright install --with-deps chromium` if system libraries are missing.
+`npm run test:e2e` starts the dev server on port 5173 itself. If another server is already using that port, Playwright reuses it. Stop it first: a dev server started before `npm ci` can serve stale packages and make the real-audio tests fail. On Linux, use `npx playwright install --with-deps chromium` if system libraries are missing.
 
 ## Reading the results
 
 | Command             | A passing run ends with                     | Current result |
 | ------------------- | ------------------------------------------- | -------------- |
-| `npm test`          | `Test Files 12 passed` / `Tests 263 passed` | 263 passed     |
-| `npm run test:e2e`  | `66 passed`                                 | 66 passed      |
+| `npm test`          | `Test Files 16 passed` / `Tests 268 passed` | 268 passed     |
+| `npm run test:e2e`  | `68 passed`                                 | 68 passed      |
 | `npm run test:pure` | `ℹ pass 29` and `ℹ fail 0`                  | 29 passed      |
 
-That is 358 automated tests, with none skipped, `todo` or `fixme`. Test names describe the behavior they check, and the ones written for a specific requirement start with its ID (for example `F12: …` or `I4 / F7: …`). The tables below map each requirement to its tests, so a failing name leads back to the requirement it protects. Vitest prints the failing assertion with a diff. Playwright lists each test as it runs and writes an HTML report to `playwright-report/` (`npx playwright show-report`), showing the failing step and the error.
+That is 365 automated tests, with none skipped, `todo` or `fixme`. Test names describe the behavior they check, and the ones written for a specific requirement start with its ID (for example `F12: …` or `I4 / F7: …`). The tables below map each requirement to its tests, so a failing name leads back to the requirement it protects. Vitest prints the failing assertion with a diff. Playwright lists each test as it runs and writes an HTML report to `playwright-report/` (`npx playwright show-report`), showing the failing step and the error.
 
 ## Test organization
 
@@ -57,6 +57,7 @@ Frameworks: **Vitest** with **React Testing Library** (jsdom) for model and comp
 | tests/model/persistence.test.ts                                                       | Vitest       | Save/load round trips, timestamps, and rejection of corrupt, oversized or unsupported files                                          |
 | tests/model/transport.test.ts, songBoundary.test.ts                                   | Vitest       | Seeking, bar/time conversion and the end-of-song boundary, using real Strudel pattern objects                                        |
 | tests/model/v4.test.ts                                                                | Vitest       | Timeline activity drawing, chord preview voicings, silent code for empty tracks and track reordering                                 |
+| tests/model/examples.test.ts                                                          | Vitest       | The three built-in example songs: order, tempo, track and section counts, and a JSON import round trip                               |
 | tests/components/App.test.tsx                                                         | Vitest + RTL | The main composing flows through the real UI: add tracks, drum grid, notes, chords, tempo, mute/solo, code panel, playback controls  |
 | tests/components/FinalFeatures.test.tsx                                               | Vitest + RTL | Guide, save/autosave, unsaved-work warning, import confirmation, track rename/duplicate/delete, Undo/Redo                            |
 | tests/components/Redesign, Refinement, Transport, V4, NavBar, ThemeToggle `.test.tsx` | Vitest + RTL | Later GUI requirements: sound search, menus, sample help, Clear, seek timeline, Follow, Repeat, reorder, top bar and theme switch    |
@@ -68,9 +69,9 @@ Frameworks: **Vitest** with **React Testing Library** (jsdom) for model and comp
 | tests/e2e/app_setup.spec.ts                                                           | Playwright   | The app loads                                                                                                                        |
 | tests/native/*.test.mjs                                                               | node:test    | Model and engine adapter logic without a browser: 500-track stress, failed storage writes, playback race conditions, contrast ratios |
 | tests/helpers/strudelSyntax.ts                                                        | (helper)     | `validateStrudel`: runs generated programs against a fake Strudel API, parsing every mini-notation string with Strudel's real parser |
-| tests/manual/                                                                         | (checklists) | Step-by-step human checks for what automation cannot prove; see below                                                                |
+| tests/manual/MANUAL_TESTS.md                                                          | (checklist)  | Step-by-step human checks for what automation cannot prove; see below                                                                |
 
-Tests are independent: each component test renders a fresh App with storage cleared, and each browser test gets a fresh page. Component tests replace the audio engine with a mock (`vi.mock`); browser tests either stub it with `page.route` or, in the real-engine suites, run the real engine with local fixture samples.
+Tests are independent: each component test renders a fresh App with storage cleared, and each browser test gets a fresh page. Component tests replace the audio engine with a mock (`vi.mock`); browser tests either stub it with `page.route` or, in the real-engine suites, run the real engine. Those suites answer remote sample requests with empty sample lists; the transport audio tests also serve one synthetic local drum sample.
 
 ## Requirement traceability
 
@@ -143,7 +144,7 @@ Every retained requirement has at least one named automated test, and all of the
 | N3  | Latest-request playback, cancellation, retries and context ownership | native/engine: eleven tests; components/FinalFeatures loading cancellation; mobile-audio suite         | Real network races/device audio        |
 | N4  | Bounded Undo/Redo for composition edits                              | components/FinalFeatures: “F22/N4…”; e2e/composition-files: undo after delete                          | Drag history granularity               |
 | N5  | Notes/chords modes, held notes, musical typing and recording         | components/App: Notes keyboard and Chords suites; model/codegen note/chord/loop tests                  | Keyboard timing/preview and real notes |
-| N6  | Original starter composition and safe replacement                    | e2e/composition-files: load/cancel example; native composition round-trip                              | Listening and beginner learning        |
+| N6  | Three built-in example songs and safe replacement                    | e2e/composition-files: choose/load/cancel example; model/examples; native composition round-trip       | Listening and beginner learning        |
 
 Removed requirements: **F1, F2, F3, F17, F18, F19, F20, F23, D5, D6, D7**. Each has an individual entry in [Changelog.md](Changelog.md). Their placeholder tests were removed rather than left skipped, because the features no longer exist. F5 and F14–F16 were reimplemented for the revised flow; I8 and I12 keep their revised single-workspace and file meaning.
 
@@ -151,17 +152,17 @@ Removed requirements: **F1, F2, F3, F17, F18, F19, F20, F23, D5, D6, D7**. Each 
 
 Automated tests prove the program, the UI state and the audio scheduling. They cannot hear sound or judge whether something is clear to a person. These checks are manual. Each takes a minute or two in Chrome on the [live site](https://zceraj.github.io/strudel-sous/) or `npm run dev`.
 
-| What                         | Requirements      | How to check it                                                                                                                                                                                                                        |
-| ---------------------------- | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Audible sound and timing     | F7, F10, F11, F12 | **Project > Load example**, confirm, press **Play**. You should hear drums, bass and piano in time. Mute the drums: they go silent and the rest keeps playing. Solo the piano: only piano plays. **Stop** silences everything at once. |
-| Tempo and instrument sounds  | F9, F10, I11      | While playing, raise **Tempo** by about 40 BPM: the music speeds up without stopping. Change the drum kit and a piano track's instrument: the sound changes, the rhythm does not.                                                      |
-| Remote samples load          | F11, C2           | On a first visit, pick an instrument you have not played yet and press Play. "Loading" shows briefly, then sound starts within a few seconds.                                                                                          |
-| Browser's leave-page warning | F15               | Make an edit without saving, then close the tab. The browser asks whether to leave. Its wording is controlled by the browser.                                                                                                          |
-| Saved work survives restart  | D2, F14, F16      | Make a beat, press **Save draft**, quit the browser completely and reopen the page. The beat is still there.                                                                                                                           |
-| Screen reader                | I3, I9, I10       | With VoiceOver (macOS: Cmd+F5) or NVDA, Tab to a drum step: it announces the drum and step number (for example "Kick step 1") and whether it is on, and pressing Space announces the change.                                           |
-| Real browser zoom            | I9                | Zoom to 200% (Cmd/Ctrl +). Every control is still reachable; grids scroll inside their own areas.                                                                                                                                      |
-| Safari, Firefox, phones      | C1                | Repeat the first row in Safari and Firefox, and on an iPhone with silent mode off. Automated browser tests run only in Chromium (plus its phone emulation).                                                                            |
-| Beginner comprehension       | F5, I1, I2, C3    | Give someone new the app with no explanation and ask them to make a beat. Note where they get stuck. The tutorial wording was revised after the last round of this check.                                                              |
+| What                         | Requirements      | How to check it                                                                                                                                                                                                                                                     |
+| ---------------------------- | ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Audible sound and timing     | F7, F10, F11, F12 | **Project → Load example**, choose **Pocket pastry**, confirm and press **Play**. You should hear drums, bass and piano in time. Mute the drums: they go silent and the rest keeps playing. Solo the piano: only piano plays. **Stop** silences everything at once. |
+| Tempo and instrument sounds  | F9, F10, I11      | While playing, raise **Tempo** by about 40 BPM: the music speeds up without stopping. Change the drum kit and a piano track's instrument: the sound changes, the rhythm does not.                                                                                   |
+| Remote samples load          | F11, C2           | On a first visit, pick an instrument you have not played yet and press Play. "Loading" shows briefly, then sound starts within a few seconds.                                                                                                                       |
+| Browser's leave-page warning | F15               | Make an edit without saving, then close the tab. The browser asks whether to leave. Its wording is controlled by the browser.                                                                                                                                       |
+| Saved work survives restart  | D2, F14, F16      | Make a beat, press **Save draft**, quit the browser completely and reopen the page. The beat is still there.                                                                                                                                                        |
+| Screen reader                | I3, I9, I10       | With VoiceOver (macOS: Cmd+F5) or NVDA, Tab to a drum step: it announces the drum and step number (for example "Kick step 1") and whether it is on, and pressing Space announces the change.                                                                        |
+| Real browser zoom            | I9                | Zoom to 200% (Cmd/Ctrl +). Every control is still reachable; grids scroll inside their own areas.                                                                                                                                                                   |
+| Safari, Firefox, phones      | C1                | Repeat the first row in Safari and Firefox, and on an iPhone with silent mode off. Automated browser tests run only in Chromium (plus its phone emulation).                                                                                                         |
+| Beginner comprehension       | F5, I1, I2, C3    | Give someone new the app with no explanation and ask them to make a beat. Note where they get stuck. The tutorial wording was revised after the last round of this check.                                                                                           |
 
 The full checklist, with expected results for each step, is [tests/manual/MANUAL_TESTS.md](tests/manual/MANUAL_TESTS.md). It has five parts:
 

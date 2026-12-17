@@ -1,3 +1,6 @@
+/**
+ * JSON import/export and saved-draft validation. Rejects unsupported values and limits data sizes before rebuilding project data.
+ */
 import {
   BAR_OPTIONS,
   SECTION_BAR_OPTIONS,
@@ -168,10 +171,12 @@ export function validateProject(value: unknown): Project {
   };
 }
 
+/** Serializes a validated project with format/version metadata for portable JSON export. */
 export function serializeProject(project: Project, savedAt = new Date().toISOString()): string {
   const file: CompositionFile = { format: 'strudel-sous', version: 1, savedAt, project: validateProject(project) };
   return JSON.stringify(file, null, 2);
 }
+/** Parses exported JSON, checks format and version, and validates every accepted project field. */
 export function parseProject(raw: string): CompositionFile {
   if (new TextEncoder().encode(raw).length > MAX_FILE_BYTES) throw new Error('Composition file exceeds 2 MB.');
   let value: unknown;
@@ -187,6 +192,7 @@ export function parseProject(raw: string): CompositionFile {
   return { format: 'strudel-sous', version: 1, savedAt: file.savedAt, project: validateProject(file.project) };
 }
 export type DraftStorage = Pick<Storage, 'getItem' | 'setItem'>;
+/** Reads and validates the current browser draft, returning null when no draft exists. */
 export function readDraft(storage: DraftStorage): CompositionFile | null {
   const raw = storage.getItem(DRAFT_KEY);
   return raw == null ? null : parseProject(raw);

@@ -1,3 +1,6 @@
+/**
+ * Browser-based smoke test that validates a built production app and its configured deployment path.
+ */
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';

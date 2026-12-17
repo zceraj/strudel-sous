@@ -1,3 +1,6 @@
+/**
+ * One-shot song-boundary tracking. Keeps scheduler look-ahead distinct from audible playback when switching Repeat on or off.
+ */
 import type { SeekHap, SeekSpan } from './seekPattern';
 
 // The existing engine owns one scheduler. Its query horizon can be ahead of audible time.
@@ -6,6 +9,7 @@ let queriedThrough = 0;
 let end: number | null = null;
 const epsilon = 1e-9;
 
+/** Updates the next stop boundary in bar/cycle units. If the scheduler has queried past a boundary, move the stop to a future cycle rather than skipping scheduled first-bar events. */
 export function updateSongBoundary(length: number, at: number, repeat: boolean): void {
   // A queried boundary is committed. Previously skipped first-bar events cannot be replayed.
   if (bars === length && end !== null && (!repeat || queriedThrough > end + epsilon)) return;
@@ -18,6 +22,7 @@ export function updateSongBoundary(length: number, at: number, repeat: boolean):
   end = queriedThrough > next + epsilon ? Math.ceil((queriedThrough - epsilon) / length) * length : next;
 }
 
+/** Forgets the previous song boundary and scheduler horizon before a fresh start or seek. */
 export function resetSongBoundary(): void {
   bars = null;
   queriedThrough = 0;
@@ -32,6 +37,7 @@ export interface ScheduledPattern {
   ) => unknown;
 }
 
+/** Filters only whole-song scheduled events at or after the end boundary. Section loops and other pattern contexts remain independent. */
 export function boundSongPattern(pattern: ScheduledPattern, offset: number) {
   if (bars === null) return pattern;
   return pattern.withHaps((haps, state) => {

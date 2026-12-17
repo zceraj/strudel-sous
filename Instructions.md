@@ -30,7 +30,7 @@ npm ci
 npm run dev
 ```
 
-`npm ci` installs the exact versions in `package-lock.json` (343 packages).
+`npm ci` installs the exact versions in `package-lock.json`.
 
 ### What you should see
 
@@ -55,9 +55,9 @@ The preview runs at <http://localhost:4173/>.
 ## Running the tests
 
 ```sh
-npm test                        # 263 unit and component tests (Vitest), about 15 s
+npm test                        # 268 unit and component tests (Vitest), about 15 s
 npx playwright install chromium # once, downloads the test browser
-npm run test:e2e                # 66 browser tests (Playwright); starts the dev server itself
+npm run test:e2e                # 68 browser tests (Playwright); starts the dev server itself
 npm run test:pure               # 29 native Node tests; needs Node 22.15+
 ```
 
@@ -74,15 +74,27 @@ npm run build
 
 ## Known issues
 
-- **Port 5173 must be free** for `npm run test:e2e`, which starts its own dev server there. Stop any running `npm run dev` first, or Playwright reuses it.
+- **Port 5173 must be free** for `npm run test:e2e`, which starts its own dev server there. Stop any running `npm run dev` first. Otherwise Playwright reuses it, and a server started before `npm ci` can serve stale packages that make the real-audio tests fail.
 - **npm 11 prints `npm warn install-scripts … esbuild`** during `npm ci`. This is harmless: esbuild's platform binary installs without that script, and the app builds and runs normally. Nothing needs approving.
 - **Linux:** if Playwright reports missing system libraries, run `npx playwright install --with-deps chromium`.
 - **`npm run test:pure` fails with "does not provide an export named 'registerHooks'"** on Node older than 22.15. Upgrade Node. The app and the other suites are unaffected.
 - **No sound on the first Play:** samples download the first time an instrument plays, which can take a few seconds. Sound needs internet access. On iPhone, turn off silent mode.
 - **Safari and Firefox** are not covered by the automated browser tests, which run only in Chromium. Check them by hand (see Testing.md).
-- **Saved drafts live in this browser only.** Private windows or clearing site data delete them. Use **Project > Export JSON** to keep a copy.
+- **Saved drafts live in this browser only.** Private windows or clearing site data delete them. Use **Project → Export JSON** to keep a copy.
 - **One tab at a time:** two tabs editing the same draft will overwrite each other.
 - `npm audit` reports five findings in development-only test tools and none in the shipped app. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).
+
+## Load an included composition
+
+To hear a complete song without first creating one:
+
+1. Open the [live Strudel SOUS site](https://zceraj.github.io/strudel-sous/) or run it locally.
+2. Open **Project → Load example**.
+3. **Beyond the Horizon** is preselected (126 BPM, 10 tracks, about 91 seconds). Alternatively select **Groove Build Drop** (130 BPM, 10 tracks, about 37 seconds) or the original **Pocket pastry** beginner starter (104 BPM, three tracks).
+4. Select **Load example** and confirm replacement of the current workspace. You can use **Undo** to return to your previous composition.
+5. Press **Play** to hear the example. Open Tracks or the section timeline to inspect, edit, mute, solo, or seek within the composition. Whole-song **Repeat** is off by default.
+
+The examples are ordinary editable compositions, not prerecorded audio. They use the same Strudel engine as user-created songs. The first playback of sampled instruments may require downloading sounds over the internet. To load your own exported music, use **Project → Import JSON** instead.
 
 ## Quick tour: make your first beat
 
@@ -92,7 +104,7 @@ npm run build
 4. Add **Grand Piano** and pick the **Pop** chord progression. Open **Notes** to see the chords on a piano roll, or choose **Edit independent notes** to draw your own melody. Exactly one of the two plays.
 5. Try **Tempo**, a track's volume, **Mute** and **Solo**. Watch the code panel update after every change.
 6. Use the **+** beside the sections to add a section, then each track's numbered bars to choose where it plays. **Repeat** makes the whole song loop instead of playing once.
-7. **Save draft** keeps your work in this browser. **Project** has Export/Import JSON and **Load example**, a finished three-track song.
+7. **Save draft** keeps your work in this browser. **Project** has Export/Import JSON and **Load example**, which offers three finished songs.
 
 Other controls:
 

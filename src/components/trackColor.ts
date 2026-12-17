@@ -1,3 +1,6 @@
+/**
+ * Maps track types and instruments to consistent accent colors and human-readable subtitles.
+ */
 import { INSTRUMENTS, type Track } from '../model';
 
 /** CSS class that sets var(--type): drums, or the instrument's category (keys, mallets, strings, winds, synths). */

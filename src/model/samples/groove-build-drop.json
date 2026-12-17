@@ -1,0 +1,889 @@
+{
+  "format": "strudel-sous",
+  "version": 1,
+  "savedAt": "2026-12-15T03:25:17.485Z",
+  "project": {
+    "name": "Groove Build Drop (Demo)",
+    "bpm": 130,
+    "tracks": [
+      {
+        "id": "kick",
+        "name": "Kick",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 1.1,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "bd",
+            "variant": 0,
+            "steps": [
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hats",
+        "name": "Hi-hats",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 0.35,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "hh",
+            "variant": 0,
+            "steps": [true, true, true, true, true, true, true, true, true, true, true, true, true, true, true, true]
+          }
+        ]
+      },
+      {
+        "id": "perc",
+        "name": "Claps & rims",
+        "bars": 2,
+        "muted": false,
+        "solo": false,
+        "volume": 0.6,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "oh",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false
+            ]
+          },
+          {
+            "piece": "cp",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true
+            ]
+          },
+          {
+            "piece": "rim",
+            "variant": 0,
+            "steps": [
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false,
+              false,
+              true,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "roll",
+        "name": "Snare roll",
+        "bars": 4,
+        "muted": false,
+        "solo": false,
+        "volume": 0.55,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "sd",
+            "variant": 0,
+            "steps": [
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              false,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              false,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true,
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "id": "crash",
+        "name": "Crash",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 0.8,
+        "type": "drums",
+        "kit": "RolandTR909",
+        "rows": [
+          {
+            "piece": "cr",
+            "variant": 0,
+            "steps": [
+              true,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false,
+              false
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sub",
+        "name": "Sub drop",
+        "bars": 1,
+        "muted": false,
+        "solo": false,
+        "volume": 0.9,
+        "type": "instrument",
+        "instrument": "puretone",
+        "mode": "notes",
+        "root": 0,
+        "scale": "minor",
+        "octave": 1,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 36,
+            "step": 0,
+            "len": 16
+          }
+        ],
+        "chords": [],
+        "sevenths": false,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "bass",
+        "name": "Bassline",
+        "bars": 2,
+        "muted": false,
+        "solo": false,
+        "volume": 0.6,
+        "type": "instrument",
+        "instrument": "synthbass",
+        "mode": "notes",
+        "root": 0,
+        "scale": "minor",
+        "octave": 1,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 36,
+            "step": 0,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 4,
+            "len": 2
+          },
+          {
+            "midi": 48,
+            "step": 6,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 10,
+            "len": 2
+          },
+          {
+            "midi": 39,
+            "step": 12,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 16,
+            "len": 2
+          },
+          {
+            "midi": 36,
+            "step": 20,
+            "len": 2
+          },
+          {
+            "midi": 48,
+            "step": 22,
+            "len": 2
+          },
+          {
+            "midi": 31,
+            "step": 26,
+            "len": 2
+          },
+          {
+            "midi": 34,
+            "step": 28,
+            "len": 2
+          }
+        ],
+        "chords": [],
+        "sevenths": false,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "stabs",
+        "name": "Stabs",
+        "bars": 4,
+        "muted": false,
+        "solo": false,
+        "volume": 0.3,
+        "type": "instrument",
+        "instrument": "lead",
+        "mode": "notes",
+        "root": 0,
+        "scale": "minor",
+        "octave": 3,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 0,
+        "notes": [
+          {
+            "midi": 60,
+            "step": 1,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 1,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 1,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 5,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 5,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 5,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 7,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 7,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 7,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 10,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 10,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 10,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 17,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 17,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 17,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 21,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 21,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 21,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 23,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 23,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 23,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 26,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 26,
+            "len": 1
+          },
+          {
+            "midi": 67,
+            "step": 26,
+            "len": 1
+          },
+          {
+            "midi": 58,
+            "step": 33,
+            "len": 1
+          },
+          {
+            "midi": 62,
+            "step": 33,
+            "len": 1
+          },
+          {
+            "midi": 65,
+            "step": 33,
+            "len": 1
+          },
+          {
+            "midi": 58,
+            "step": 37,
+            "len": 1
+          },
+          {
+            "midi": 62,
+            "step": 37,
+            "len": 1
+          },
+          {
+            "midi": 65,
+            "step": 37,
+            "len": 1
+          },
+          {
+            "midi": 58,
+            "step": 39,
+            "len": 1
+          },
+          {
+            "midi": 62,
+            "step": 39,
+            "len": 1
+          },
+          {
+            "midi": 65,
+            "step": 39,
+            "len": 1
+          },
+          {
+            "midi": 58,
+            "step": 42,
+            "len": 1
+          },
+          {
+            "midi": 62,
+            "step": 42,
+            "len": 1
+          },
+          {
+            "midi": 65,
+            "step": 42,
+            "len": 1
+          },
+          {
+            "midi": 56,
+            "step": 49,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 49,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 49,
+            "len": 1
+          },
+          {
+            "midi": 56,
+            "step": 53,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 53,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 53,
+            "len": 1
+          },
+          {
+            "midi": 56,
+            "step": 55,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 55,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 55,
+            "len": 1
+          },
+          {
+            "midi": 56,
+            "step": 58,
+            "len": 1
+          },
+          {
+            "midi": 60,
+            "step": 58,
+            "len": 1
+          },
+          {
+            "midi": 63,
+            "step": 58,
+            "len": 1
+          }
+        ],
+        "chords": [],
+        "sevenths": false,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "vox",
+        "name": "Lead vox",
+        "bars": 4,
+        "muted": false,
+        "solo": false,
+        "volume": 0.3,
+        "type": "instrument",
+        "instrument": "synthbass",
+        "mode": "notes",
+        "root": 0,
+        "scale": "minor",
+        "octave": 4,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 5,
+        "notes": [
+          {
+            "midi": 67,
+            "step": 0,
+            "len": 4
+          },
+          {
+            "midi": 75,
+            "step": 8,
+            "len": 4
+          },
+          {
+            "midi": 74,
+            "step": 12,
+            "len": 4
+          },
+          {
+            "midi": 72,
+            "step": 16,
+            "len": 4
+          },
+          {
+            "midi": 70,
+            "step": 32,
+            "len": 4
+          },
+          {
+            "midi": 74,
+            "step": 40,
+            "len": 4
+          },
+          {
+            "midi": 72,
+            "step": 44,
+            "len": 4
+          },
+          {
+            "midi": 68,
+            "step": 48,
+            "len": 4
+          },
+          {
+            "midi": 67,
+            "step": 56,
+            "len": 4
+          }
+        ],
+        "chords": [],
+        "sevenths": false,
+        "style": "beats",
+        "range": 5
+      },
+      {
+        "id": "choir",
+        "name": "Choir",
+        "bars": 4,
+        "muted": false,
+        "solo": false,
+        "volume": 0.2,
+        "type": "instrument",
+        "instrument": "softsynth",
+        "mode": "notes",
+        "root": 0,
+        "scale": "minor",
+        "octave": 4,
+        "tone": 0,
+        "fm": 0,
+        "vibrato": 4,
+        "notes": [
+          {
+            "midi": 72,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 75,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 79,
+            "step": 0,
+            "len": 16
+          },
+          {
+            "midi": 72,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 75,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 79,
+            "step": 16,
+            "len": 16
+          },
+          {
+            "midi": 70,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 74,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 77,
+            "step": 32,
+            "len": 16
+          },
+          {
+            "midi": 68,
+            "step": 48,
+            "len": 16
+          },
+          {
+            "midi": 72,
+            "step": 48,
+            "len": 16
+          },
+          {
+            "midi": 75,
+            "step": 48,
+            "len": 16
+          }
+        ],
+        "chords": [],
+        "sevenths": false,
+        "style": "beats",
+        "range": 5
+      }
+    ],
+    "sections": [
+      {
+        "id": "intro",
+        "name": "Intro",
+        "bars": 4,
+        "parts": {
+          "choir": [true, true, true, true],
+          "stabs": [false, false, true, true],
+          "hats": [false, false, true, true],
+          "bass": [false, false, false, true]
+        }
+      },
+      {
+        "id": "groove",
+        "name": "Groove",
+        "bars": 4,
+        "parts": {
+          "kick": [true, true, true, true],
+          "hats": [true, true, true, true],
+          "perc": [true, true, true, true],
+          "bass": [true, true, true, true],
+          "stabs": [true, true, true, true],
+          "vox": [true, true, true, true],
+          "choir": [true, true, true, true]
+        }
+      },
+      {
+        "id": "build",
+        "name": "Build",
+        "bars": 4,
+        "parts": {
+          "kick": [true, true, false, false],
+          "hats": [true, true, true, true],
+          "roll": [true, true, true, true],
+          "bass": [true, true, true, true],
+          "stabs": [true, true, true, true],
+          "vox": [true, true, true, true],
+          "choir": [true, true, true, true]
+        }
+      },
+      {
+        "id": "drop",
+        "name": "Drop",
+        "bars": 4,
+        "parts": {
+          "crash": [true, false, false, false],
+          "sub": [true, false, false, false],
+          "kick": [true, true, true, true],
+          "hats": [true, true, true, true],
+          "perc": [true, true, true, true],
+          "bass": [true, true, true, true],
+          "stabs": [true, true, true, true],
+          "vox": [true, true, true, true],
+          "choir": [true, true, true, true]
+        }
+      },
+      {
+        "id": "outro",
+        "name": "Outro",
+        "bars": 4,
+        "parts": {
+          "choir": [true, true, true, true],
+          "vox": [true, true, true, true],
+          "kick": [true, true, false, false],
+          "hats": [true, true, false, false],
+          "crash": [true, false, false, false]
+        }
+      }
+    ],
+    "arrangement": ["intro", "groove", "build", "drop", "outro"]
+  }
+}

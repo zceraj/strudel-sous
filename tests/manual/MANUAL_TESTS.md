@@ -141,7 +141,7 @@ Result: ______ Participant context and observations: ______
 | M42   | Play the imported composition and compare against the original.           | Audio, control values and arrangement remain equivalent.                                                    |              |
 | M43   | Copy code, paste into a text editor and compare.                          | The shown program matches, allowing Windows newline normalization. Clipboard failure has a useful fallback. |              |
 | M44   | Download code, enable/disable Wrap lines, collapse/reopen the code panel. | The downloaded text stays exact; wrapping/scrolling only changes presentation.                              |              |
-| M45   | Load example from Project, inspect and play its three tracks.             | Replacement asks first. The example remains editable and Undo can restore the prior workspace.              |              |
+| M45   | Load each example from Project, inspect and play it.                      | Replacement asks first. The example remains editable and Undo can restore the prior workspace.              |              |
 
 ### Robustness — 8 checks
 

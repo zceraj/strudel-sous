@@ -1,3 +1,6 @@
+/**
+ * Pure factories and resizing helpers for projects, drum tracks, and instrument tracks.
+ */
 import { CHORD_FIRST, DEFAULT_DRUM_ROWS, DEFAULT_KIT, EIGHTHS_PER_BAR, INSTRUMENTS, STEPS_PER_BAR } from './catalog';
 import { startSong } from './song';
 import { newId } from './ids';

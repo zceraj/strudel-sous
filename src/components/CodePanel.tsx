@@ -1,3 +1,6 @@
+/**
+ * Read-only generated Strudel code viewer with selection, copying, and responsive display controls.
+ */
 import Icon from './Icon';
 import { useRef, useState } from 'react';
 import type { CodeLine } from '../model';

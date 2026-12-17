@@ -1,3 +1,6 @@
+/**
+ * Theme preference read/write helper with safe browser-storage access and DOM application.
+ */
 export type Theme = 'light' | 'dark';
 export const THEME_KEY = 'strudel-sous:theme';
 
@@ -12,6 +15,7 @@ export function initialTheme(): Theme {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
+/** Applies the chosen visual theme to the document root and attempts to save the preference. */
 export function applyTheme(theme: Theme) {
   document.documentElement.dataset.theme = theme;
   try {

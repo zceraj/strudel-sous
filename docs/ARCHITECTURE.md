@@ -59,7 +59,7 @@ Initialization reads one browser draft and validates it using the same schema as
 | View code                              | derive CodeLine[]                       | Exact playback program, selected-track metadata; collapse without changing music         |
 | Undo/Redo                              | bounded past/present/future snapshots   | New edit clears redo; music only, not UI selection, engine state or save timestamp       |
 | Clear workspace                        | confirmation then reset composition     | One empty Intro; name/tempo retained; playback stopped; Undo available                   |
-| Load example                           | confirmation then createExample         | Original three-track composition; playback stopped; Undo available                       |
+| Load example                           | choose example, confirm, exampleProject | Chosen example (Beyond the Horizon by default); playback stopped; Undo available         |
 
 ## Extension boundaries
 

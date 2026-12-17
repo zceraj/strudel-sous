@@ -1,3 +1,6 @@
+/**
+ * Project icon registry and reusable SVG icon component, so navigation and editor controls share consistent visuals.
+ */
 import type { CSSProperties } from 'react';
 
 const paths = {

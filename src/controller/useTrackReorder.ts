@@ -1,3 +1,6 @@
+/**
+ * Keyboard and pointer drag-and-drop coordination for track reordering; keeps focus and drop targets accessible.
+ */
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { Track } from '../model';
 

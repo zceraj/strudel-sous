@@ -1,3 +1,6 @@
+/**
+ * Only module that talks to @strudel/web. Handles lazy audio initialization, evaluation, playback, stopping, and previews.
+ */
 import { boundSongPattern, resetSongBoundary, type ScheduledPattern } from './songBoundary';
 import { prepareSeekPattern, type SeekPattern, type SeekSpan } from './seekPattern';
 
@@ -155,6 +158,7 @@ export async function play(code: string, startCycle?: number): Promise<void> {
   await task;
 }
 
+/** Invalidates in-flight playback and preview operations, clears the boundary, and silences the Strudel engine. */
 export function stop(): void {
   ++revision;
   ++previewRevision;

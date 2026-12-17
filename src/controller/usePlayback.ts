@@ -1,3 +1,6 @@
+/**
+ * React transport hook. Owns ephemeral playback, Repeat, seeking, async cancellation, and position polling without entering undo history.
+ */
 import { useEffect, useRef, useState } from 'react';
 import type { PlayPosition } from '../model';
 import { getCycle, play, stop } from './strudelEngine';

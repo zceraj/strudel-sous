@@ -1,3 +1,6 @@
+/**
+ * Studio top navigation and Help entry point. Receives optional child controls from the parent.
+ */
 import { useState, type ReactNode } from 'react';
 import Icon from './Icon';
 import ThemeToggle from './ThemeToggle';

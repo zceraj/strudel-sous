@@ -1,3 +1,6 @@
+/**
+ * Light/dark theme switch; stores the visual preference separately from the musical project.
+ */
 import { useEffect, useState } from 'react';
 import { applyTheme, initialTheme, type Theme } from '../controller/theme';
 import Icon from './Icon';

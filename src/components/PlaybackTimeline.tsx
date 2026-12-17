@@ -1,3 +1,6 @@
+/**
+ * Interactive song-progress timeline for seeking and following playback, with keyboard-accessible navigation.
+ */
 import { useEffect, useId, useMemo, useRef, type CSSProperties } from 'react';
 import { cycleSeconds, formatPlaybackTime, SEEK_STEP, seekCycle, type TimelineSection } from '../controller/transport';
 import Icon from './Icon';

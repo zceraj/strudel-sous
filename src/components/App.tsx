@@ -5,7 +5,9 @@ import PlaybackTimeline from './PlaybackTimeline';
 import { usePlayback } from '../controller/usePlayback';
 import { useProject } from '../controller/useProject';
 import {
-  createExample,
+  EXAMPLE_OPTIONS,
+  exampleProject,
+  type ExampleId,
   createTrackFromSpec,
   isSong,
   LIMITS,
@@ -46,6 +48,7 @@ export default function App() {
   const [help, setHelp] = useState(firstVisit);
   const [guideStep, setGuideStep] = useState(0);
   const [examplePending, setExamplePending] = useState(false);
+  const [exampleChoice, setExampleChoice] = useState<ExampleId>('horizon');
   const [actionError, setActionError] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(project.tracks[0]?.id ?? null);
   const selected = project.tracks.find((t) => t.id === selectedId);
@@ -182,18 +185,36 @@ export default function App() {
       )}
       {examplePending && (
         <ConfirmDialog
-          title="Load the example composition?"
+          title="Choose an example composition"
           confirm="Load example"
           onCancel={() => setExamplePending(false)}
           onConfirm={() => {
-            replace(createExample());
+            replace(exampleProject(exampleChoice));
             setExamplePending(false);
           }}
         >
           <p>
-            “Pocket pastry” combines a drum groove, bass melody and piano chords. This replaces your workspace. Export
-            JSON first for a separate backup; Undo can restore the previous composition.
+            Select a ready-made song to listen to, explore, or edit. This replaces your workspace; export JSON first for
+            a separate backup. Undo can restore your previous composition.
           </p>
+          <fieldset className="example-choices">
+            <legend>Example compositions</legend>
+            {EXAMPLE_OPTIONS.map((option) => (
+              <label key={option.id} className="example-choice">
+                <input
+                  type="radio"
+                  name="example-composition"
+                  value={option.id}
+                  checked={exampleChoice === option.id}
+                  onChange={() => setExampleChoice(option.id)}
+                />
+                <span>
+                  <strong>{option.name}</strong>
+                  <small>{option.detail}</small>
+                </span>
+              </label>
+            ))}
+          </fieldset>
         </ConfirmDialog>
       )}
       <main className="app-main" id="composer" tabIndex={-1}>

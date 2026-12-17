@@ -1,3 +1,6 @@
+/**
+ * Shared editor widgets, including beat groups, step rulers, field controls, loop length, and bar navigation.
+ */
 import { useState, type ReactNode } from 'react';
 import type { TrackChanges } from '../controller/useProject';
 import { BAR_OPTIONS, STEPS_PER_BAR, STEPS_PER_BEAT, resizeLosesContent, resizeTrack, type Track } from '../model';

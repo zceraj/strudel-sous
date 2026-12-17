@@ -1,3 +1,6 @@
+/**
+ * Editable chord-block timeline. Converts pointer and keyboard actions into track changes while constraining chord placement and duration.
+ */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { chordPreviewNotes, previewChord, previewNotes } from '../controller/preview';
 import {

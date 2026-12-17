@@ -1,3 +1,6 @@
+/**
+ * Track action menu for renaming, reordering, duplicating, and deleting a track.
+ */
 import { useState } from 'react';
 import type { TrackChanges } from '../controller/useProject';
 import type { Track } from '../model';
