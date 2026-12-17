@@ -20,7 +20,7 @@ for (const colorScheme of ['light', 'dark'] as const) {
     const cancel = page.getByRole('dialog').getByRole('button', { name: 'Cancel' });
     await expect(cancel).toBeFocused();
     await page.keyboard.press('Shift+Tab');
-    await expect(page.getByRole('dialog').getByRole('button', { name: 'Load example', exact: true })).toBeFocused();
+    await expect(page.getByRole('dialog').getByRole('radio', { name: /^Beyond the Horizon/ })).toBeFocused();
     await page.keyboard.press('Tab');
     await expect(cancel).toBeFocused();
     await page.keyboard.press('Escape');

@@ -84,6 +84,17 @@ npm run build
 - **One tab at a time:** two tabs editing the same draft will overwrite each other.
 - `npm audit` reports five findings in development-only test tools and none in the shipped app. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md).
 
+## Load an included composition
+
+To hear a complete song without first creating one:
+
+1. Open the [live Strudel SOUS site](https://zceraj.github.io/strudel-sous/) or run it locally.
+2. Open **Project â†’ Load example**.
+3. **Beyond the Horizon** is preselected (126 BPM, 10 tracks, about 91 seconds). Alternatively select **Groove Build Drop** (130 BPM, 10 tracks, about 37 seconds) or the original **Pocket pastry** beginner starter (104 BPM, three tracks).
+4. Select **Load example** and confirm replacement of the current workspace. You can use **Undo** to return to your previous composition.
+5. Press **Play** to hear the example. Open Tracks or the section timeline to inspect, edit, mute, solo, or seek within the composition. Whole-song **Repeat** is off by default.
+
+The examples are ordinary editable compositions, not prerecorded audio. They use the same Strudel engine as user-created songs. The first playback of sampled instruments may require downloading sounds over the internet. To load your own exported music, use **Project â†’ Import JSON** instead.
 ## Quick tour: make your first beat
 
 1. Click **Drum Kit** on the sound shelf. Its drum grid opens below the tracks.

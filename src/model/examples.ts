@@ -1,9 +1,23 @@
-/**
- * Sample composition factory used by the Load example action and introductory demonstrations.
- */
 import { createDrumTrack, createInstrumentTrack, createProject } from './project';
 import { addToSection } from './song';
 import type { Project } from './types';
+import { validateProject } from './persistence';
+import beyondTheHorizon from './samples/beyond-the-horizon.json' with { type: 'json' };
+import grooveBuildDrop from './samples/groove-build-drop.json' with { type: 'json' };
+
+export type ExampleId = 'horizon' | 'groove' | 'pocket';
+export const EXAMPLE_OPTIONS: ReadonlyArray<{ id: ExampleId; name: string; detail: string }> = [
+  { id: 'horizon', name: 'Beyond the Horizon', detail: '126 BPM · 10 tracks · 91-second melodic song' },
+  { id: 'groove', name: 'Groove Build Drop', detail: '130 BPM · 10 tracks · 37-second dance demo' },
+  { id: 'pocket', name: 'Pocket pastry', detail: '104 BPM · 3 tracks · beginner starter' },
+];
+
+/** Validate bundled examples through the exact same boundary as user-imported JSON. */
+export function exampleProject(id: ExampleId): Project {
+  if (id === 'horizon') return validateProject(beyondTheHorizon.project);
+  if (id === 'groove') return validateProject(grooveBuildDrop.project);
+  return createExample();
+}
 
 /** Original starter composition; built through the same model as users' edits. */
 export function createExample(): Project {

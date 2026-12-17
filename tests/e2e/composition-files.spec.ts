@@ -75,3 +75,25 @@ test('N4: cancelling example replacement, deleting, and undoing preserve work', 
   await page.getByRole('button', { name: 'Undo', exact: true }).click();
   await expect(page.getByTestId('track')).toHaveCount(1);
 });
+
+test('Examples: Beyond the Horizon is preselected, and alternatives remain available', async ({ page }) => {
+  await projectMenu(page);
+  await page.getByRole('button', { name: /^Load example/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose an example composition' });
+  await expect(dialog.getByRole('radio', { name: /^Beyond the Horizon/ })).toBeChecked();
+  await expect(dialog.getByRole('radio', { name: /^Groove Build Drop/ })).toBeVisible();
+  await expect(dialog.getByRole('radio', { name: /^Pocket pastry/ })).toBeVisible();
+  await dialog.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.getByTestId('track')).toHaveCount(10);
+  await expect(page.getByText('Pulse kick', { exact: true }).first()).toBeVisible();
+});
+
+test('Examples: choosing Groove Build Drop opens an editable ten-track project', async ({ page }) => {
+  await projectMenu(page);
+  await page.getByRole('button', { name: /^Load example/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose an example composition' });
+  await dialog.getByRole('radio', { name: /^Groove Build Drop/ }).check();
+  await dialog.getByRole('button', { name: 'Load example' }).click();
+  await expect(page.getByTestId('track')).toHaveCount(10);
+  await expect(page.getByText('Claps & rims', { exact: true }).first()).toBeVisible();
+});

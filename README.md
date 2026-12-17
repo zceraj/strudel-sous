@@ -14,6 +14,15 @@ Strudel SOUS is a visual composer and a bridge to the Strudel language. Users bu
 - **Scope decisions:** [Changelog.md](Changelog.md)
 - **Actual verification status:** [verification/R25_RESULTS.md](verification/R25_RESULTS.md)
 
+## Try the included compositions
+
+Open **Project â†’ Load example** on the [live site](https://zceraj.github.io/strudel-sous/) to choose a ready-made, editable song. **Beyond the Horizon** is selected initially; you can choose a different example before confirming. Loading an example asks for confirmation and can be undone. Your own JSON files can still be opened through **Project â†’ Import JSON**.
+
+- **Beyond the Horizon:** A melodic electronic composition at 126 BPM with 10 tracks and five sections (Intro, Verse, Build, Drop, Outro), about 91 seconds long.
+- **Groove Build Drop:** A shorter dance demo at 130 BPM with 10 tracks and five sections, about 37 seconds long.
+- **Pocket pastry:** The original three-track beginner starter with drums, bass, and piano, at 104 BPM.
+
+After loading, press **Play**, explore the arrangement, try **Mute/Solo**, or edit individual track patterns. The browser may need a click to enable audio, and some samples require an internet connection on first playback. See [Instructions.md](Instructions.md) for steps.
 ## Composer
 
 - Click or drag instruments to add tracks. Guitar leads the searchable shelf; Mallets & Bells are last. Select a track to edit it and highlight its code, including valid silent code for empty instruments.
@@ -122,7 +131,7 @@ Strudel is the underlying music engine: [strudel.cc](https://strudel.cc). API re
 
 GUI-R01-R15 add thin themed scrollbars, readable beat/step labels, aligned Drum type and Sample columns, keyboard/hover Sample help, Single sound vs not-in-kit states, measured overflow corrections, a full lavender code-strip button, larger track options, readable participation instructions and a live track count. Redundant Workspace navigation and the fixed 4/4 display are removed. Musical timing remains four beats per bar. Song playback adds actual audio seeking, a draggable/keyboard seek range, section/bar navigation, current/total one-pass duration and Start. Tracks follow the playing section by default; Follow playback or selecting an editing section lets you inspect another section. Stop retains the cursor; changing song/section-loop scope resets it.
 
-The final build passes 263 unit/component tests, 29 native tests and 66 Chromium tests (358 total). See [Testing.md](Testing.md) for what they cover and which checks remain manual.
+The example-picker build passed 268 unit/component tests, 29 native tests and 68 Chromium tests (365 total). See [Testing.md](Testing.md) for what they cover and which checks remain manual.
 
 **Five development-tool vulnerabilities remain open.** Fresh online audits succeeded on December 13: full audit reports 1 low, 1 moderate and 3 critical package findings; production-only audit reports zero. Affected packages are cross-spawn, tinypool/Vitest, @vitest/mocker and nested minimatch. No dependency or lockfile migration was made in this focused revision. Fresh source-only online npm ci and build now succeed; the older DNS limitation is historical. See [docs/DEPENDENCY_SECURITY.md](docs/DEPENDENCY_SECURITY.md) for findings, exposure and follow-up commands.
 

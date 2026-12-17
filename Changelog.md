@@ -1,5 +1,15 @@
 # Strudel SOUS changelog
 
+## Initial implementation baseline — 2026-12-03
+
+**Status:** Existing implementation baseline used for subsequent development and refinement.
+
+**Implementation:** The project already included a React and TypeScript interface integrated with Strudel, visual music composition tools, instrument tracks, drum patterns, melodic editing, playback controls, generated Strudel code, and song arrangement functionality.
+
+**Development context:** This baseline served as the foundation for the final implementation. Rather than rebuilding the application, subsequent revisions focused on improving usability, completing functional requirements, strengthening automated testing, and refining the graphical interface.
+
+**Reason:** Preserving the existing musical composition functionality allowed development to concentrate on improving the user experience, reliability, and accessibility while maintaining compatibility with the established project architecture.
+
 ## GUI redesign — 2026-12-08
 
 **Direction:** Modern & Playful. This revision preserves the final composer's model, controllers, generated-code semantics and version-1 file format.
@@ -15,7 +25,7 @@
 - Retained all 207 baseline Vitest tests and extended them with 8 redesign tests; extended 29 browser tests with 9 redesign checks. Updated helpers for the new menus/categories. Added a socket-free Vite/Playwright adapter for restricted environments.
 - Added actual production before/after screenshots, redesign architecture/acceptance notes, verification logs and a complete manual regression checklist.
 
-**Feedback provenance:** Mateo reported 72/73 baseline manual checks passing, with tutorial clarity requiring improvement and no confirmed functional failure. No new human usability findings are invented. New GUI requirements GUI1–GUI9 and the verification limits are in Testing.md and verification/REDESIGN_RESULTS.md.
+**Feedback provenance:** A prior team-reported baseline review recorded 72 of 73 manual checks as passing and one tutorial-clarity concern, with no confirmed functional failure. These are reported baseline results, not results of the redesigned or final build; the original completed check-by-check results were not independently reverified in this changelog audit. No new human usability study is claimed. GUI1–GUI9 and their verification limits are described in Testing.md and verification/REDESIGN_RESULTS.md.
 
 **Scope:** No community/authentication/library features, new effects, master volume, audio export or editable-code parser were introduced. Copy sections duplicates participation/length, while track patterns remain shared; reuse references the same section. This makes the existing behavior explicit.
 
@@ -491,7 +501,7 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** Add actual musical seeking before/during playback, a draggable/keyboard timeline, occurrence/bar navigation, one-pass time/duration, Start, retained Stop position and explicit whole-song/section-loop scope. Tracks follow the playing occurrence by default; Follow playback or manual section selection permits independent inspection. Scope changes reset transport; the selected section loop stays pinned while inspecting elsewhere.
 
-**Reason:** User testing of longer compositions exposed unnecessary replay and mismatched editing context. These are targeted composition improvements authorized in addition to R01–R13.
+**Reason:** Review of longer-composition workflows exposed unnecessary replay from the beginning and a mismatch between the section being edited and the section playing. These are targeted composition improvements in addition to R01–R13; this entry does not imply that a separate human usability study was conducted for this revision.
 
 **Implementation decision:** The installed Cyclist has no public cycle setter. Apply a time shift to the complete evaluated pattern through editPattern, evaluate without autostart, serialize/latest-request guard evaluation and scheduler start, and disconnect old output/queued tails. Chase held notes/chords once with their remaining duration. Retain the original data schema, model, generator and project history. See docs/PLAYBACK_TRANSPORT.md.
 
@@ -529,18 +539,27 @@ The final scope follows the professor: composition first, with no accounts, comm
 
 **Revised:** Whole-song playback plays once from the selected position by default. At the end, the player stops the audio and shows the full duration, and the next Play starts again from bar 1. A **Repeat** button beside Save draft restores continuous playback and can be toggled mid-song without restarting audio. Section loops keep repeating regardless. Repeat is a session preference: it is not saved and defaults to off on reload.
 
-**Reason:** Songs can sometimes be played on loop – making it hard for people to tell when they have ended. Playing once option stops songs at the end. Alternatively, Repeat lets you decide when you wish songs to play continuously.
+**Reason:** Continuous whole-song looping made it difficult to recognize natural song completion and required manual Stop. Single playback makes the end of an arrangement explicit, while the optional Repeat control preserves continuous listening and remains independent of deliberate section looping.
 
 **Implementation:** The playback adapter filters next-pass events before Strudel schedules them (tests/model/songBoundary.test.ts). The existing audio clock detects completion, and the existing Stop path disconnects the audio. Exported programs and saved compositions keep their format and contents.
 
 ## I9 / F20 · Light and dark theme switch — 2026-12-14
 
-**Change:** Revised I9 and the replacement for F20. Added a manual light/dark switch.
+**Change:** Extended the I9 appearance implementation with a manual light/dark switch. F20 (account-profile editing) remains removed; this is a local view preference rather than restored profile functionality.
 
 **Original:** Light and dark themes followed the operating system's appearance setting only. Changing it meant changing the computer's setting. F20, which would have held preferences in a user profile, was removed with accounts.
 
 **Revised:** A sun/moon button in the top bar switches between light and dark. The choice is saved in the browser and applied before the first paint, so there is no flash of the wrong theme. On a first visit, or when storage is blocked, the system setting is still used. Both themes keep the I9 contrast checks (tests/native/contrast.test.mjs, tests/e2e/accessibility.spec.ts). The theme is a view preference and never enters the composition, its files or Undo history.
 
-**Reason:** Users can select a theme to customise their environment (without altering computer settings). Preferences are stored on the machine ensuring uniformity – irrespective of whether users login or not.
+**Reason:** A visible theme control lets people choose light or dark appearance without changing operating-system settings or creating an account. The preference is saved in this browser’s local storage for the site; it is not synced across browsers or devices.
 
 **Tests:** tests/components/ThemeToggle.test.tsx and tests/components/NavBar.test.tsx.
+## Built-in example composition picker â€” 2026-12-16
+
+**Change:** Expanded the existing Load example feature to support three selectable compositions: Pocket pastry, Groove Build Drop, and Beyond the Horizon.
+
+**Revised:** Beyond the Horizon is selected by default. Users can choose an example through the Project menu, confirm replacement of the current composition, and explore or edit the loaded tracks and arrangement. The existing Undo functionality is preserved.
+
+**Reason:** Complete examples let first-time users and instructors explore the music creation, arrangement, playback, and editing capabilities without building a song from scratch. The original beginner starter remains available.
+
+**Verification:** 268 Vitest tests, 29 native Node tests, and 68 Playwright browser tests passed (365 total), including example selection and keyboard-accessibility checks in light and dark themes. Manual end-to-end listening remains a separate check.
